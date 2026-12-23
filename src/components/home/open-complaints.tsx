@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ChevronRight, Ticket } from "lucide-react";
-import { StatusBadge } from "@/components/common/badges";
 import type { MyTicket } from "@/lib/tickets/queries";
 import { HomeCard } from "./home-card";
+import { WindowProgress } from "./window-progress";
 
 const SHOWN = 3;
 
@@ -20,13 +20,15 @@ export function OpenComplaints({ tickets }: { tickets: MyTicket[] }) {
           {tickets.slice(0, SHOWN).map((t) => (
             <li key={t.id}>
               <Link href={`/tickets/${t.ticket_no}`} className="flex items-center gap-3 p-4 transition-colors hover:bg-surface-2">
-                <span className="min-w-0 flex-1 space-y-1">
+                <span className="min-w-0 flex-1 space-y-2">
                   {/* A safety report's title is not shown here: others may see a student's home screen. */}
                   <span className="line-clamp-2 font-bold text-text">{t.is_confidential ? "Confidential report" : t.title}</span>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={t.status} />
-                    <span className="font-mono text-xs text-text-muted">{t.ticket_no}</span>
+                  <span className="block font-mono text-xs text-text-muted">
+                    {t.ticket_no}
+                    {t.status === "Reopened" && " · Reopened"}
+                    {t.status === "Resolved" && " · Please confirm it's fixed"}
                   </span>
+                  <WindowProgress status={t.status} />
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-text-muted" />
               </Link>

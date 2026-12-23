@@ -7,7 +7,18 @@ import { campusNow, formatClock, MEAL_LABELS, mealStatus } from "@/config/mess";
 import type { MenuData } from "@/lib/mess/types";
 
 /** Compact home card: the meal being served (or next), its dishes, and a link to the full week. */
-export function TodayMenuCard({ menu, messLabel, nowIso }: { menu: MenuData; messLabel: string; nowIso: string }) {
+export function TodayMenuCard({
+  menu,
+  messLabel,
+  nowIso,
+  checkedAt,
+}: {
+  menu: MenuData;
+  messLabel: string;
+  nowIso: string;
+  /** When this meal was checked ("19:35"). Mess checks are not built yet: pass it only from a real record. */
+  checkedAt?: string | null;
+}) {
   const [now, setNow] = useState(() => campusNow(new Date(nowIso)));
   useEffect(() => {
     setNow(campusNow());
@@ -30,10 +41,18 @@ export function TodayMenuCard({ menu, messLabel, nowIso }: { menu: MenuData; mes
 
   return (
     <HomeCard title="Today's meals" icon={UtensilsCrossed} tone="warning" href="/hostel/mess">
-      <div className="p-4">
+      <div className="flex items-center gap-3 p-4">
+        <div className="min-w-0 flex-1">
         <p className={status.state === "now" ? "font-extrabold text-success-fg" : "font-extrabold text-text"}>{headline}</p>
         <p className="line-clamp-2 text-sm text-text">{dishes || "No menu has been added for this meal yet."}</p>
         <p className="text-xs font-semibold text-text-muted">{messLabel}</p>
+        </div>
+        {checkedAt && (
+          <p className="shrink-0 -rotate-6 rounded-md border-2 border-dashed border-success-fg px-2 py-1 text-center text-xs font-extrabold text-success-fg">
+            ✓ Checked
+            <span className="block">{formatClock(checkedAt)}</span>
+          </p>
+        )}
       </div>
     </HomeCard>
   );

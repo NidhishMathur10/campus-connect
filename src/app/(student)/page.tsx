@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Dumbbell, Plus } from "lucide-react";
 import { HomeCard } from "@/components/home/home-card";
+import { HostelAtNight } from "@/components/home/hostel-at-night";
 import { OpenComplaints } from "@/components/home/open-complaints";
 import { LandingPage } from "@/components/landing/landing-page";
 import { TodayMenuCard } from "@/components/mess/today-menu-card";
@@ -27,12 +28,14 @@ export default async function StudentHome() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-3xl font-extrabold tracking-tight text-text">Hi {firstName}</h1>
 
+      {/* Red banner, only while an urgent alert is unacknowledged */}
+      <UrgentNotices profile={profile} allHref="/hostel/notices" />
+
+      <HostelAtNight room={profile.room} open={tickets.filter((t) => !t.is_confidential).length} />
+
       <Button asChild className="h-14 w-full rounded-lg text-base font-extrabold hover:shadow-none">
         <Link href="/report"><Plus className="size-6" /> Report a problem</Link>
       </Button>
-
-      {/* Red banner, only while an urgent alert is unacknowledged */}
-      <UrgentNotices profile={profile} allHref="/hostel/notices" />
 
       <OpenComplaints tickets={tickets} />
 

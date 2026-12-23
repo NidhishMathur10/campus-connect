@@ -23,7 +23,7 @@ for (const n of [
   "text", "text-muted", "text-inverse", "text-inverse-muted",
   "primary", "primary-fg", "accent-fg", "accent-text",
   "input-bg", "input-border", "placeholder", "border", "ring", "star",
-  "info-on-inverse", "warning-on-inverse", "highlight", "accent-sky", "urgent-strip", "urgent-strip-fg",
+  "info-on-inverse", "warning-on-inverse", "highlight", "accent-sky", "urgent-strip", "urgent-strip-fg", "lit", "lit-line", "lit-text", "window",
   "danger-solid", "danger-solid-fg", "warning-solid", "warning-solid-fg", "success-solid", "success-solid-fg", "whatsapp", "whatsapp-fg", "scrim",
 ]) alias(n, n);
 theme.push(

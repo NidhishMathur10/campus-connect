@@ -47,6 +47,10 @@
   --color-accent-sky: var(--accent-sky);
   --color-urgent-strip: var(--urgent-strip);
   --color-urgent-strip-fg: var(--urgent-strip-fg);
+  --color-lit: var(--lit);
+  --color-lit-line: var(--lit-line);
+  --color-lit-text: var(--lit-text);
+  --color-window: var(--window);
   --color-danger-solid: var(--danger-solid);
   --color-danger-solid-fg: var(--danger-solid-fg);
   --color-warning-solid: var(--warning-solid);
@@ -219,6 +223,10 @@
   --warning-on-inverse: #fcd34d;
   --danger-solid: #dc2626;
   --danger-solid-fg: #ffffff;
+  --lit: #f5b841;
+  --lit-line: #8a5300;
+  --lit-text: #8a5300;
+  --window: #dedbef;
   --urgent-strip: #dc2626;
   --urgent-strip-fg: #ffffff;
   --warning-solid: #b45309;
@@ -340,6 +348,10 @@
   --warning-on-inverse: #fcd34d;
   --danger-solid: #dc2626;
   --danger-solid-fg: #ffffff;
+  --lit: #f5b841;
+  --lit-line: #7a4a05;
+  --lit-text: #f5b841;
+  --window: #1f2b45;
   --urgent-strip: #7f1d1d;
   --urgent-strip-fg: #fee2e2;
   --warning-solid: #b45309;
