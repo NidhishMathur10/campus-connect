@@ -20,8 +20,6 @@ export interface Profile {
   /** Buildings this staff member covers; auto-assignment tries them first. */
   preferred_buildings: string[];
   last_assigned_at: string | null;
-  /** Teachers: the subjects they answer doubts for ("Ask my teacher"). */
-  subjects: string[];
   role: Role;
   department: string | null;
   hostel: string | null;
@@ -73,8 +71,6 @@ export interface Ticket {
   is_confidential: boolean;
   /** Safety & Security: only arc and dean may see who reported it. */
   hide_identity: boolean;
-  /** Formal concern about a teacher: only the HOD / Dean see it, through audited server pages. */
-  teacher_complaint: boolean;
   reporter_id: string;
   original_text: string;
   language: string;
@@ -148,7 +144,7 @@ export interface Escalation {
   ticket_id: string | null;
   hotspot_key: string | null;
   reason: EscalationReason;
-  target_role: "dean" | "hod";
+  target_role: "dean";
   headline: string | null;
   brief: string | null;
   recommended_action: string | null;
@@ -173,52 +169,10 @@ export interface HotspotInsight {
   generated_at: string;
 }
 
-/** Soft-delete + moderation fields shared by questions, answers and comments. */
-export interface Moderated {
-  /** Gemini moderation was unavailable when posted — a teacher should check it. */
-  pending_review: boolean;
-  /** Hidden by a teacher (soft delete). */
-  hidden: boolean;
-  hidden_reason: string | null;
-}
-
-export interface Question extends Moderated {
-  id: string;
-  author_id: string;
-  subject: string;
-  title: string;
-  body: string;
-  status: "open" | "answered";
-  best_answer_id: string | null;
-  upvotes: number;
-  /** Made public from a private doubt: shown as "Anonymous student". */
-  anonymous: boolean;
-  /** When the first teacher answer was posted. */
-  answered_at: string | null;
-  created_at: string;
-}
-
-export interface Answer extends Moderated {
-  id: string;
-  question_id: string;
-  author_id: string;
-  body: string;
-  upvotes: number;
-  created_at: string;
-}
-
-export interface AnswerComment extends Moderated {
-  id: string;
-  answer_id: string;
-  author_id: string;
-  body: string;
-  created_at: string;
-}
-
 export interface AppNotification {
   id: string;
   user_id: string;
-  kind: "answer" | "best_answer" | "comment" | "ticket" | "lost_found" | "doubt" | "notice" | "sports";
+  kind: "ticket" | "lost_found" | "notice" | "sports";
   title: string;
   body: string | null;
   link: string | null;

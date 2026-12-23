@@ -19,7 +19,7 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
 }
 
 export default async function EscalationPage({ params }: { params: Promise<{ id: string }> }) {
-  const profile = await requireProfile(["warden", "dean", "hod"]);
+  const profile = await requireProfile(["warden", "dean"]);
   const { id } = await params;
   const viewer = { id: profile.id, role: profile.role, department: profile.department };
   const detail = await getEscalationDetail(id, viewer);
@@ -136,7 +136,7 @@ export default async function EscalationPage({ params }: { params: Promise<{ id:
               status={e.status}
               directive={e.directive}
               allClosed={allClosed}
-              targetLabel={e.target_role === "dean" ? "Dean" : "HOD"}
+              targetLabel="Dean"
             />
           ) : (
             <p className="text-sm text-text-muted">

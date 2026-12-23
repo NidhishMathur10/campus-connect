@@ -28,11 +28,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, FacultyBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, StatusBadge, WaitingBadge } from "@/components/common/badges";
+import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, StatusBadge, WaitingBadge } from "@/components/common/badges";
 import { DEMO_MODE } from "@/config/assignment";
 import { simulateDeadlinePassed } from "@/lib/assignment-actions";
 import { WhatsAppShareButton } from "@/components/common/whatsapp-share";
-import { ROLE_LABELS } from "@/config/roles";
 import { SimpleSelect } from "@/components/common/simple-select";
 import { SafetyBadge } from "@/components/tickets/ai-bits";
 import { TicketTimeline } from "@/components/tickets/ticket-timeline";
@@ -478,7 +477,7 @@ function ActionsPanel({
 }
 
 // ---------------------------------------------------------------------------
-// Escalation (warden → Dean for hostel, HOD for academic) + links
+// Escalation (warden → Dean) + links
 // ---------------------------------------------------------------------------
 function EscalationPanel({
   detail,
@@ -495,7 +494,7 @@ function EscalationPanel({
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const canEscalate = canEscalateManually(viewer, ticket);
-  const target = ticket.module === "hostel" ? "Dean" : "HOD";
+  const target = "Dean";
   const hasActive = escalations.some((e) => e.status !== "resolved");
   if (!canEscalate && escalations.length === 0) return null;
 
@@ -692,7 +691,6 @@ function DrawerBody({
               {ticket.assigned_auto && ticket.assigned_to && <AutoAssignedBadge />}
               <ReassignedBadge count={ticket.reassign_count} />
               {ticket.sla_paused_at && <WaitingBadge reason={ticket.waiting_reason} />}
-              <FacultyBadge reporter={detail.faculty_reporter} />
               {ai?.is_safety_hazard && <SafetyBadge />}
               {ticket.is_confidential && <ConfidentialBadge />}
               {ai?.moderation === "unchecked" && <NotModeratedBadge />}
@@ -788,9 +786,7 @@ function DrawerBody({
             <p className="text-text-muted">
               {reporterHidden
                 ? "The student asked to hide their name. Only the Anti-Ragging Committee and the Dean can see who reported this."
-                : detail.faculty_reporter
-                  ? `${ROLE_LABELS[detail.faculty_reporter.role]} (faculty)`
-                  : [reporter?.roll_no && `Roll ${reporter.roll_no}`, reporter?.hostel, reporter?.wing, reporter?.room && `Room ${reporter.room}`]
+                : [reporter?.roll_no && `Roll ${reporter.roll_no}`, reporter?.hostel, reporter?.wing, reporter?.room && `Room ${reporter.room}`]
                     .filter(Boolean)
                     .join(" · ") || "No profile details"}
             </p>
@@ -806,7 +802,7 @@ function DrawerBody({
             hidden={reporterHidden || ticket.is_confidential || ticket.module === "security"}
           />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-accent px-3 py-1 text-xs font-bold text-info-fg">
-            <Users className="size-3.5" /> <Bump value={affected} /> {detail.faculty_reporter ? "reporter" : "student"}{affected === 1 ? "" : "s"} affected
+            <Users className="size-3.5" /> <Bump value={affected} /> student{affected === 1 ? "" : "s"} affected
           </span>
         </div>
       </Section>

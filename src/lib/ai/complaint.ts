@@ -9,14 +9,12 @@ import {
   type Priority,
   type TicketModule,
 } from "@/config/routing";
-import type { ReporterAudience } from "@/config/faculty";
 import { PHOTO_LEVELS, TEXT_LEVELS, type ModerationResult } from "@/config/moderation";
 import type { PhotoAnalysis } from "@/lib/types";
 
 /**
  * Shared (client + server) shapes for the complaint AI flow.
- * Module-agnostic: the hostel and academic modules differ only in the routing guide
- * and building list passed in.
+ * The hostel and safety modules differ in the routing guide passed in.
  */
 
 export interface ComplaintLocation {
@@ -36,7 +34,7 @@ export interface FollowUpAnswer {
 
 /** Request body for POST /api/ai/analyze. */
 export const AnalyzeRequestSchema = z.object({
-  module: z.enum(["hostel", "academic", "security"]),
+  module: z.enum(["hostel", "security"]),
   text: z.string().trim().min(3, "Please describe the problem").max(2000),
   location: z.object({
     building: z.string().nullable(),
@@ -72,8 +70,8 @@ export const PhotoModerationSchema = z.object({
 });
 
 /** What Gemini must return (converted to a JSON response schema). */
-export function buildAnalysisSchema(module: TicketModule, audience: ReporterAudience = "student", hasPhoto = false) {
-  const categories = categoriesFor(module, audience) as [string, ...string[]];
+export function buildAnalysisSchema(module: TicketModule, hasPhoto = false) {
+  const categories = categoriesFor(module) as [string, ...string[]];
   const fieldScore = z.object({
     category: z.number().min(0).max(1),
     department: z.number().min(0).max(1),
@@ -108,9 +106,6 @@ export function buildAnalysisSchema(module: TicketModule, audience: ReporterAudi
     department: z.enum(DEPARTMENTS),
     priority: z.enum(PRIORITIES),
     is_safety_hazard: z.boolean(),
-    disrupts_class: z
-      .boolean()
-      .describe("Faculty reports only: true if the reporter says a class/lecture/lab is happening now or soon and this problem affects it. Always false otherwise"),
     is_emergency: z
       .boolean()
       .describe("true ONLY if the student seems to be in immediate danger right now (being attacked, followed, trapped, threatened at this moment)"),
@@ -181,7 +176,7 @@ export type AnalyzeResponse =
 // Duplicates
 // ---------------------------------------------------------------------------
 export const DuplicateRequestSchema = z.object({
-  module: z.enum(["hostel", "academic"]),
+  module: z.enum(["hostel"]),
   category: z.string().min(1),
   building: z.string().nullable(),
   floor: z.string().nullable(),

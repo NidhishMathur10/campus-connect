@@ -42,7 +42,7 @@ for (const a of DEMO_ACCOUNTS) {
     else if (!canAccess(role, href)) bad.push(`${href}:not in ROUTE_ACCESS`);
   }
   // Forbidden pages must bounce
-  const forbidden = ["/subjects", "/lost-found/desk"].filter((p) => !canAccess(role, p));
+  const forbidden = ["/insights", "/lost-found/desk"].filter((p) => !canAccess(role, p));
   for (const p of forbidden) {
     const r = await fetch(BASE + p, { headers: { cookie }, redirect: "manual" });
     if (!(r.status >= 300 && r.status < 400 && (r.headers.get("location") ?? "").includes("denied=1"))) bad.push(`${p} not blocked (${r.status})`);

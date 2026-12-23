@@ -7,7 +7,7 @@ import { getMyTicket, trackTicket } from "@/lib/tickets/queries";
 import { TrackedTicketView, TicketDetail } from "./ticket-detail";
 import { TrackBox } from "./track-box";
 
-/** One ticket for its reporter (full view) or anyone else (basic tracking view). Students and faculty share it. */
+/** One ticket for its reporter (full view) or anyone else (basic tracking view). */
 export async function TicketPage({
   rawTicketNo,
   viewerId,

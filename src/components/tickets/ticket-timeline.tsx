@@ -35,11 +35,9 @@ const EVENT_META: Record<TicketEventType, { icon: LucideIcon; color: string; lab
         ? "Internal note"
         : e.actor_role === "dean"
           ? "Directive from the Dean"
-          : e.actor_role === "hod"
-            ? "Directive from the HOD"
-            : e.actor_role === "student"
-              ? "Note"
-              : "Note from staff",
+          : e.actor_role === "student"
+            ? "Note"
+            : "Note from staff",
   },
   duplicate_flagged: { icon: Copy, color: "bg-warning-bg text-warning-fg", label: () => "Flagged as possible duplicate" },
   merged: {

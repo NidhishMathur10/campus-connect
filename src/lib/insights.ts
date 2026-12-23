@@ -11,12 +11,9 @@ const DAY = 86_400_000;
 export const INSIGHT_WINDOWS = [7, 30] as const;
 export type InsightWindow = (typeof INSIGHT_WINDOWS)[number];
 
-/** Warden → hostel, HOD → academic, Dean → chosen module (null = both). */
-export function insightsModule(viewer: Viewer, requested: string | undefined): TicketModule | null | "forbidden" {
-  if (viewer.role === "warden") return "hostel";
-  if (viewer.role === "hod") return "academic";
-  if (viewer.role === "dean") return requested === "hostel" || requested === "academic" ? requested : null;
-  return "forbidden";
+/** Warden and Dean both see hostel charts; safety reports only appear as separate counts (Dean). */
+export function insightsModule(viewer: Viewer): "hostel" | "forbidden" {
+  return viewer.role === "warden" || viewer.role === "dean" ? "hostel" : "forbidden";
 }
 
 type Row = Pick<
@@ -140,7 +137,7 @@ export async function getInsights(module: TicketModule | null, days: InsightWind
     if (idx >= 0) daily[idx].count++;
   }
 
-  // Hotspots: (a) the same place (hostel room / common area, or academic block + floor) with 2+ tickets in
+  // Hotspots: (a) the same place (hostel room / common area) with 2+ tickets in
   // the window; (b) FLOOR-LEVEL: 3+ different rooms on one floor, same category, within 7 days.
   const visible = all.filter((x) => x.status !== "Merged" && x.duplicate_status !== "merged");
   const groups = new Map<string, Row[]>();

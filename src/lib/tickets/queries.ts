@@ -21,9 +21,7 @@ export async function followedTicketIds(userId: string): Promise<string[]> {
 }
 
 /**
- * Tickets the user reported or follows. Students are limited to exactly those by RLS; the
- * explicit filter also keeps HOD / Academic Office users (who can see their department's
- * tickets) to their own reports.
+ * Tickets the user reported or follows. Students are limited to exactly those by RLS.
  * Active = still being worked on (incl. Resolved awaiting confirmation); Completed = Closed + Merged.
  */
 export async function listMyTickets(userId: string, filter: TicketFilter): Promise<MyTicket[]> {
@@ -70,8 +68,7 @@ export async function getVisibleTicket(
     .select("*")
     .eq("ticket_id", ticket.id)
     .order("created_at", { ascending: true });
-  // Reporters never see internal-only events (RLS hides them from students and teachers;
-  // HOD / Academic Office users could otherwise read them as staff).
+  // Reporters never see internal-only events (RLS hides them from students too).
   const visibleEvents = ((events ?? []) as TicketEvent[]).filter(
     (e) => !e.is_internal && !INTERNAL_EVENT_TYPES.includes(e.type),
   );
@@ -89,7 +86,7 @@ export async function getVisibleTicket(
 }
 
 /**
- * A ticket the user reported or follows, with its timeline (faculty "My Reports" detail).
+ * A ticket the user reported or follows, with its timeline (student ticket detail).
  * Returns null for anyone else's ticket, even if their staff role could read it.
  */
 export async function getMyTicket(
@@ -128,7 +125,6 @@ export async function trackTicket(
     .select("id, ticket_no, module, title, category, department, priority, status, building, floor, escalated, created_at, updated_at")
     .eq("ticket_no", ticketNo)
     .neq("module", "security") // safety reports are never trackable by others
-    .eq("teacher_complaint", false) // nor are concerns about a teacher
     .maybeSingle();
   if (!data) return null;
   const ticket = data as TrackedTicket;
@@ -149,7 +145,7 @@ export async function trackTicket(
     actor_id: null,
     note: null,
     is_internal: false,
-    actor_name: e.actor_role === "student" ? "A student" : e.actor_role === "teacher" ? "A faculty member" : e.actor_name,
+    actor_name: e.actor_role === "student" ? "A student" : e.actor_name,
   }));
   return { ticket, events: safe };
 }

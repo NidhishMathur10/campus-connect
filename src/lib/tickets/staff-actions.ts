@@ -426,7 +426,7 @@ export async function dismissDuplicate(ticketId: string): Promise<ActionResult> 
 }
 
 // ---------------------------------------------------------------------------
-// Manual escalation: warden → Dean (hostel); Academic Office / HOD → HOD inbox (academic)
+// Manual escalation: warden → Dean (hostel)
 // ---------------------------------------------------------------------------
 export async function escalateTicket(ticketId: string, reason: string): Promise<ActionResult> {
   const why = reason.trim();
@@ -440,7 +440,7 @@ export async function escalateTicket(ticketId: string, reason: string): Promise<
   const ticket = data as Ticket | null;
   if (!ticket) return { ok: false, error: "That ticket no longer exists." };
   if (!canEscalateManually(profile, ticket)) {
-    return { ok: false, error: "Only the warden (hostel), the Academic Office or the HOD (academic) can escalate this ticket." };
+    return { ok: false, error: "Only the warden can escalate this ticket." };
   }
 
   const res = await createManualEscalation({

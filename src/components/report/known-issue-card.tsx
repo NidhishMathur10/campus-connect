@@ -19,7 +19,7 @@ export function KnownIssueCard({
   floor,
   hindi,
 }: {
-  module: "hostel" | "academic";
+  module: "hostel";
   category: string;
   building: string | null;
   floor: string | null;

@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const { userId, profile } = await getCurrentProfile();
   if (!userId || !profile) return reply({ ok: false, error: "Please log in again." }, 401);
   if (!LF_REPORTER_ROLES.includes(profile.role)) {
-    return reply({ ok: false, error: "Only students and faculty can post lost or found items." }, 403);
+    return reply({ ok: false, error: "Only students can post lost or found items." }, 403);
   }
 
   const parsed = LfAnalyzeRequestSchema.safeParse(await request.json().catch(() => null));

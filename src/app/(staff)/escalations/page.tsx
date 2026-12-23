@@ -23,7 +23,7 @@ const TABS: { value: EscalationTab; label: string }[] = [
 ];
 
 export default async function EscalationsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const profile = await requireProfile(["warden", "dean", "hod"]);
+  const profile = await requireProfile(["warden", "dean"]);
   const { tab: raw } = await searchParams;
   const tab = TABS.find((t) => t.value === raw)?.value ?? "active";
   const viewer = { id: profile.id, role: profile.role, department: profile.department };
@@ -34,8 +34,7 @@ export default async function EscalationsPage({ searchParams }: { searchParams: 
 
   // Briefs normally get written in the background; catch any that were missed (older than a minute).
   const missing = items.filter(briefMissing).map((e) => e.id);
-  const isTarget = profile.role === "dean" || profile.role === "hod";
-  const inbox = profile.role === "hod" ? TARGET_LABELS.hod : TARGET_LABELS.dean;
+  const isTarget = profile.role === "dean";
 
   const cards = stats
     ? [
@@ -56,7 +55,7 @@ export default async function EscalationsPage({ searchParams }: { searchParams: 
   return (
     <>
       <PageHeader
-        eyebrow={isTarget ? `${inbox} · ${profile.role === "hod" ? "Academic" : "Hostel & Campus + Safety"}` : "Hostel escalations · view only"}
+        eyebrow={isTarget ? `${TARGET_LABELS.dean} · Hostel & Campus + Safety` : "Hostel escalations · view only"}
         title={isTarget ? `Good to see you, ${profile.full_name}` : "Escalations"}
         description="Recurring problems, repeated reopens, missed deadlines and manual escalations — each with an AI-written brief."
         actions={<LiveRefresh className="self-center" />}

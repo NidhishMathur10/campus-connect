@@ -7,17 +7,16 @@ import { createClient } from "@/lib/supabase/server";
 import type { Viewer } from "@/lib/tickets/access";
 import type { Escalation, EscalationStatus, Ticket, TicketEvent } from "@/lib/types";
 
-/** Whose inbox: Dean → hostel + safety escalations, HOD → academic, warden → hostel (view only). */
+/** Whose inbox: Dean → hostel + safety escalations, warden → hostel (view only). */
 export function escalationModules(viewer: Viewer): TicketModule[] {
   if (viewer.role === "dean") return ["hostel", "security"];
   if (viewer.role === "warden") return ["hostel"];
-  if (viewer.role === "hod") return ["academic"];
   return [];
 }
 
-/** Only the target (Dean / HOD) acknowledges, adds directives and resolves. */
+/** Only the target (Dean) acknowledges, adds directives and resolves. */
 export function canActOnEscalation(viewer: Viewer, esc: Pick<Escalation, "target_role">): boolean {
-  return (viewer.role === "dean" && esc.target_role === "dean") || (viewer.role === "hod" && esc.target_role === "hod");
+  return viewer.role === "dean" && esc.target_role === "dean";
 }
 
 export type EscalationTab = "active" | EscalationStatus | "all";
@@ -31,7 +30,7 @@ export interface EscalationListItem extends Escalation {
 export async function listEscalations(viewer: Viewer, tab: EscalationTab): Promise<EscalationListItem[]> {
   const modules = escalationModules(viewer);
   if (modules.length === 0) return [];
-  const supabase = await createClient(); // RLS: dean/hod/warden only see their part
+  const supabase = await createClient(); // RLS: dean/warden only see their part
   let q = supabase.from("escalations").select("*").in("module", modules).order("created_at", { ascending: false }).limit(100);
   if (tab === "active") q = q.in("status", ["open", "acknowledged"]);
   else if (tab !== "all") q = q.eq("status", tab);
@@ -106,7 +105,7 @@ export interface HomeStats {
   avgRating: number | null;
 }
 
-/** Key numbers for the Dean/HOD home (top of the Escalations page). */
+/** Key numbers for the Dean home (top of the Escalations page). */
 export async function getHomeStats(viewer: Viewer): Promise<HomeStats | null> {
   const modules = escalationModules(viewer);
   if (modules.length === 0) return null;

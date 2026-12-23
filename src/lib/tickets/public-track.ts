@@ -32,9 +32,6 @@ const DEPARTMENT_SHORT: Record<string, string> = {
   Housekeeping: "Housekeeping staff",
   "IT Cell": "IT Cell staff",
   "Mess Committee": "Mess Committee",
-  "Lab In-charge": "Lab staff",
-  "Library Staff": "Library staff",
-  "Academic Office": "Academic Office",
   "Warden (manual triage)": "Warden",
 };
 
@@ -42,17 +39,12 @@ function genericActor(role: Role | null, department: string): string {
   switch (role) {
     case "student":
       return "Student";
-    case "teacher":
-      return "Faculty";
     case "staff":
-    case "academic_office":
       return DEPARTMENT_SHORT[department] ?? "Staff";
     case "warden":
       return "Warden";
     case "dean":
       return "Dean's office";
-    case "hod":
-      return "Head of Department";
     case null:
       return "CampusConnect";
     default:
@@ -73,7 +65,6 @@ export async function publicTrack(
     .select("id, ticket_no, module, category, building, status, priority, created_at, department")
     .eq("ticket_no", ticketNo)
     .neq("module", "security")
-    .eq("teacher_complaint", false)
     .maybeSingle();
   if (!data) return null;
 

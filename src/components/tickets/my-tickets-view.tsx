@@ -15,7 +15,7 @@ const FILTERS: { value: TicketFilter; label: string }[] = [
 ];
 
 /**
- * "My Tickets" (students) / "My Reports" (faculty): the same cards and live timeline links,
+ * "My Tickets": the same cards and live timeline links,
  * only the wording and base path differ.
  */
 export async function MyTicketsView({

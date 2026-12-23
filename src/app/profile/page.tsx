@@ -4,7 +4,6 @@ import { EmailForm } from "@/components/profile/email-form";
 import { WhatsappForm } from "@/components/profile/whatsapp-form";
 import { InstallApp, PushToggle } from "@/components/push/push-controls";
 import { collegeEmailDomain } from "@/config/email";
-import { isFaculty } from "@/config/faculty";
 import { ROLE_LABELS } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
 
@@ -17,7 +16,6 @@ export default async function ProfilePage() {
     ["Role", ROLE_LABELS[profile.role]],
     ["Roll number", profile.roll_no],
     ["Department", profile.department],
-    ["My subjects", profile.role === "teacher" && profile.subjects?.length ? profile.subjects.join(", ") : null],
     ["Hostel", [profile.hostel, profile.wing, profile.room && `Room ${profile.room}`].filter(Boolean).join(" · ") || null],
   ];
 
@@ -42,7 +40,7 @@ export default async function ProfilePage() {
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <p className="eyebrow">College email</p>
         <p className="text-sm text-text-muted">
-          Ticket updates and answers are emailed here. It must be a college address (@{collegeEmailDomain()}).
+          Ticket updates are emailed here. It must be a college address (@{collegeEmailDomain()}).
         </p>
         <EmailForm initialEmail={profile.email ?? ""} domain={collegeEmailDomain()} />
       </section>
@@ -58,13 +56,11 @@ export default async function ProfilePage() {
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <p className="eyebrow">Phone notifications &amp; app</p>
         <p className="text-sm text-text-muted">
-          {profile.role === "student" || isFaculty(profile.role)
+          {profile.role === "student"
             ? "Get a notification on this phone when your ticket changes. Works best once the app is installed."
             : "Get a notification on this phone the moment a job is assigned to you. Staff rarely check email, so turn this on."}
         </p>
-        <PushToggle
-          audience={profile.role === "student" || isFaculty(profile.role) ? "student" : "staff"}
-        />
+        <PushToggle audience={profile.role === "student" ? "student" : "staff"} />
         <InstallApp />
       </section>
     </div>

@@ -162,11 +162,10 @@ export async function needHelp(ticketId: string, kind: HelpKind): Promise<Action
     if (ticket.module === "security" || ticket.is_confidential) {
       return { ok: false, error: "Safety reports can't be sent on from here. Please ask your supervisor." };
     }
-    // Hostel: the warden's triage lane. Academic: the Academic Office.
-    const target = ticket.module === "hostel" ? TRIAGE_DEPARTMENT : "Academic Office";
+    // Back to the warden's triage lane.
     res = await overrideTicketField(ticket.id, {
       field: "department",
-      value: target,
+      value: TRIAGE_DEPARTMENT,
       reason: `Not a ${ticket.department} job (flagged by ${profile.full_name})`,
     });
     if (res.ok) {

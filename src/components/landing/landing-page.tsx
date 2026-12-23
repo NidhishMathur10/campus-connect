@@ -4,16 +4,16 @@ import {
   BellRing,
   Copy,
   GitMerge,
-  GraduationCap,
   Languages,
   Lock,
   Mail,
+  Megaphone,
   PackageSearch,
   ScanSearch,
   ShieldAlert,
   ShieldCheck,
   TrendingUp,
-  UserCog,
+  Utensils,
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
@@ -39,10 +39,10 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: Languages, title: "Hindi + English", text: "Write in either language — tickets are always summarised in English." },
   { icon: Copy, title: "Duplicate detection + Me too", text: "Already reported? Join the existing ticket with one tap." },
   { icon: GitMerge, title: "Merge with shared updates", text: "Staff merge duplicates and everyone affected gets the same updates." },
-  { icon: UserCog, title: "Faculty reporting", text: "Teachers and staff report classroom and lab issues the same way." },
   { icon: Lock, title: "Confidential Safety", text: "Ragging, harassment and threats reach only the right committee." },
-  { icon: TrendingUp, title: "Auto-escalation", text: "Recurring, reopened and overdue issues go to the Dean or HOD." },
-  { icon: GraduationCap, title: "Education Q&A", text: "An open board for doubts, answered by classmates and teachers." },
+  { icon: TrendingUp, title: "Auto-escalation", text: "Recurring, reopened and overdue issues go to the Dean." },
+  { icon: Utensils, title: "Mess menu", text: "The week's menu on your phone, with meal ratings for the Mess Committee." },
+  { icon: Megaphone, title: "Notices", text: "Urgent alerts and known issues for your hostel, in English or Hindi." },
   { icon: PackageSearch, title: "Lost & Found", text: "AI matches what students lost with what others found, photos included." },
   { icon: ShieldCheck, title: "Safe claiming", text: "Owners prove it is theirs and collect from the Security Office. Valuables stay hidden." },
   { icon: BellRing, title: "Live tracking", text: "Status changes appear instantly on every device." },
@@ -73,7 +73,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 text-center sm:px-6 sm:pt-20 sm:pb-24">
             <p className="eyebrow animate-slide-up">{COLLEGE_NAME} · CampusConnect</p>
             <h1 className="mx-auto mt-4 max-w-[18ch] text-center text-[clamp(2.25rem,6vw,5rem)] leading-[1.05] font-extrabold tracking-tight text-balance text-text sm:max-w-[22ch]">
-              <AnimatedWords text="Every campus complaint, tracked to resolution" />
+              <AnimatedWords text="Every hostel complaint, tracked to resolution" />
             </h1>
             <p className="mx-auto mt-5 max-w-2xl animate-slide-up text-base text-text-muted [animation-delay:700ms] sm:text-lg">
               Say what&apos;s wrong in your own words — Hindi or English, with or without a photo. AI turns it into a
@@ -136,7 +136,7 @@ export function LandingPage() {
         {/* Features */}
         <section aria-labelledby="features-title" className="bg-surface-inverse py-16 text-text-inverse sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <p className="eyebrow text-center text-info-on-inverse">Built for the whole campus</p>
+            <p className="eyebrow text-center text-info-on-inverse">Built for hostel life</p>
             <h2 id="features-title" className="mt-2 text-center text-2xl font-extrabold tracking-tight sm:text-4xl">
               Everything a complaint needs
             </h2>
@@ -178,7 +178,7 @@ export function LandingPage() {
 
       <footer className="border-t border-border px-4 py-8 text-center text-sm text-text-muted">
         <Logo className="justify-center" />
-        <p className="mt-2">{COLLEGE_NAME} · Every campus complaint, tracked to resolution.</p>
+        <p className="mt-2">{COLLEGE_NAME} · Every hostel complaint, tracked to resolution.</p>
       </footer>
     </div>
   );

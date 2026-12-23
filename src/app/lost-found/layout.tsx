@@ -4,7 +4,7 @@ import { LF_ALL_ROLES } from "@/config/lost-found";
 import { ROLE_LABELS, type Role } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
 
-/** Lost & Found is open to students (student shell) and faculty / security / warden (staff shell). */
+/** Lost & Found is open to students (student shell) and security / warden (staff shell). */
 export default async function LostFoundLayout({ children }: { children: React.ReactNode }) {
   const profile = await requireProfile(LF_ALL_ROLES);
   if (profile.role === "student") {

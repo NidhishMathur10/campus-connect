@@ -1,14 +1,13 @@
 import { floorFromRoom, FLOORS, HOSTEL_BUILDINGS, HOSTELS } from "./locations";
-import { ACADEMIC_CATEGORIES, HOSTEL_CATEGORIES } from "./routing";
+import { HOSTEL_CATEGORIES } from "./routing";
 import type { Role } from "./roles";
 
 /** Notice board (CLAUDE.md §23). */
-export const NOTICE_MODULES = ["hostel", "academic", "all", "safety"] as const;
+export const NOTICE_MODULES = ["hostel", "all", "safety"] as const;
 export type NoticeModule = (typeof NOTICE_MODULES)[number];
 
 export const NOTICE_MODULE_LABELS: Record<NoticeModule, string> = {
   hostel: "Hostel & Campus",
-  academic: "Education",
   all: "Whole campus",
   safety: "Safety alert (campus-wide)",
 };
@@ -29,18 +28,13 @@ export type NoticeStatus = (typeof NOTICE_STATUSES)[number];
 /**
  * Who a notice is for. Mirrors `notice_audience_matches()` in schema.sql.
  * `buildings` (hostels), `floors` and `wings` narrow the audience by the student's profile; an empty list
- * means "no restriction". `subjects` and `blocks` are tags: students have no enrolment data, so they
- * label the notice (and, for blocks, let a known issue match a report) without hiding it.
+ * means "no restriction".
  */
 export interface NoticeAudience {
   all?: boolean;
   buildings?: string[];
   floors?: string[];
   wings?: string[];
-  subjects?: string[];
-  blocks?: string[];
-  /** Floors of the blocks (academic known issues). A tag like `blocks`: never narrows by a student profile. */
-  block_floors?: string[];
 }
 
 export const AUDIENCE_ALL: NoticeAudience = { all: true };
@@ -54,7 +48,6 @@ export { HOSTELS };
 /** Categories a known issue can be about (routing-guide categories, minus the catch-all "Other"). */
 export const KNOWN_ISSUE_CATEGORIES = {
   hostel: HOSTEL_CATEGORIES.filter((c) => c !== "Other"),
-  academic: ACADEMIC_CATEGORIES.filter((c) => c !== "Other"),
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -65,17 +58,12 @@ export interface PosterRule {
   modules: NoticeModule[];
   types: NoticeType[];
   /** What the audience picker offers. */
-  audience: "hostel" | "academic" | "campus" | "all-only";
-  /** Teachers may only target subjects they teach. */
-  ownSubjectsOnly?: boolean;
+  audience: "hostel" | "campus" | "all-only";
 }
 
 export const POSTER_RULES: Partial<Record<Role, PosterRule>> = {
   warden: { modules: ["hostel"], types: ["notice", "urgent", "known_issue", "event"], audience: "hostel" },
-  hod: { modules: ["academic"], types: ["notice", "urgent", "known_issue", "event"], audience: "academic" },
-  academic_office: { modules: ["academic"], types: ["notice", "urgent", "known_issue", "event"], audience: "academic" },
-  teacher: { modules: ["academic"], types: ["notice", "urgent", "event"], audience: "academic", ownSubjectsOnly: true },
-  dean: { modules: ["all", "hostel", "academic", "safety"], types: ["notice", "urgent", "known_issue", "event"], audience: "campus" },
+  dean: { modules: ["all", "hostel", "safety"], types: ["notice", "urgent", "known_issue", "event"], audience: "campus" },
   security_officer: { modules: ["safety"], types: ["urgent", "notice"], audience: "all-only" },
 };
 
@@ -86,7 +74,7 @@ export function posterRule(role: Role | null | undefined): PosterRule | null {
 }
 
 /** Modules a student sees on a module page: that module, "all" and campus-wide safety alerts. */
-export function modulesForPage(page: "hostel" | "academic"): NoticeModule[] {
+export function modulesForPage(page: "hostel"): NoticeModule[] {
   return [page, "all", "safety"];
 }
 
@@ -130,15 +118,11 @@ export function describeAudience(audience: NoticeAudience | null | undefined): s
   if (!audience || audience.all) return "Everyone";
   const parts: string[] = [];
   const buildings = list(audience.buildings);
-  const blocks = list(audience.blocks);
-  const floors = [...list(audience.floors), ...list(audience.block_floors)];
+  const floors = list(audience.floors);
   const wings = list(audience.wings);
-  const subjects = list(audience.subjects);
   if (buildings.length) parts.push(buildings.join(", "));
-  if (blocks.length) parts.push(blocks.join(", "));
   if (wings.length) parts.push(wings.join(", "));
   if (floors.length) parts.push(`${floorRange(floors)} floor${floors.length > 1 ? "s" : ""}`);
-  if (subjects.length) parts.push(`Subjects: ${subjects.join(", ")}`);
   return parts.join(" · ") || "Everyone";
 }
 
@@ -160,8 +144,8 @@ export function knownIssueCoversPlace(
   place: { building: string | null; floor: string | null },
 ): boolean {
   if (!audience || audience.all) return true;
-  const places = [...list(audience.buildings), ...list(audience.blocks)];
-  const floors = [...list(audience.floors), ...list(audience.block_floors)];
+  const places = list(audience.buildings);
+  const floors = list(audience.floors);
   if (places.length > 0 && !(place.building && places.includes(place.building))) return false;
   if (floors.length > 0 && !(place.floor && floors.includes(place.floor))) return false;
   return true;

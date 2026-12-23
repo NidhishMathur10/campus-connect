@@ -2,16 +2,15 @@ import { CountText } from "@/components/motion/count-text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, Clock, Inbox, Lock, MessagesSquare, Star, Ticket } from "lucide-react";
+import { CheckCircle2, Clock, Inbox, Lock, Star, Ticket } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { DailyLine, RankedBars, StatusBars } from "@/components/insights/charts";
 import { Hotspots } from "@/components/insights/hotspots";
-import { MODULE_LABELS, type TicketModule } from "@/config/routing";
+import { MODULE_LABELS } from "@/config/routing";
 import { requireProfile } from "@/lib/auth";
 import { checkEscalations } from "@/lib/escalations";
 import { runSlaWatcher } from "@/lib/sla-watcher";
 import { getInsights, getSecurityCounts, INSIGHT_WINDOWS, insightsModule, type InsightWindow } from "@/lib/insights";
-import { getQaStats } from "@/lib/qa/queries";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Insights" };
@@ -60,31 +59,23 @@ function Pills<T extends string | number>({
   );
 }
 
-export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ module?: string; days?: string }> }) {
-  const profile = await requireProfile(["warden", "dean", "hod"]);
+export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const profile = await requireProfile(["warden", "dean"]);
   const sp = await searchParams;
   const viewer = { id: profile.id, role: profile.role, department: profile.department };
-  const scopeModule = insightsModule(viewer, sp.module);
+  const scopeModule = insightsModule(viewer);
   if (scopeModule === "forbidden") redirect("/");
   const days: InsightWindow = sp.days === "7" ? 7 : 30;
 
   await runSlaWatcher();
   await checkEscalations();
-  const [data, security, qa] = await Promise.all([
+  const [data, security] = await Promise.all([
     getInsights(scopeModule, days),
     profile.role === "dean" ? getSecurityCounts(days) : Promise.resolve(null),
-    // Q&A belongs to the Education module: HOD always, Dean on "All" / "Academic".
-    scopeModule !== "hostel" && profile.role !== "warden" ? getQaStats(days) : Promise.resolve(null),
   ]);
   const { stats } = data;
 
-  const qs = (m: TicketModule | "all" | null, d: number) => {
-    const p = new URLSearchParams();
-    if (m && m !== "all") p.set("module", m);
-    if (d !== 30) p.set("days", String(d));
-    const s = p.toString();
-    return s ? `/insights?${s}` : "/insights";
-  };
+  const qs = (d: number) => (d === 30 ? "/insights" : `/insights?days=${d}`);
 
   const cards = [
     { label: `Tickets (${days}d)`, value: String(stats.total), icon: Ticket, tone: "text-text" },
@@ -103,23 +94,12 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   return (
     <>
       <PageHeader
-        eyebrow={scopeModule ? MODULE_LABELS[scopeModule] : "All modules"}
+        eyebrow={MODULE_LABELS[scopeModule]}
         title="Insights"
         description="Recurring issues, hotspots and how fast things get fixed."
         actions={
           <div className="flex flex-wrap gap-2">
-            {profile.role === "dean" && (
-              <Pills
-                options={[
-                  { value: "all", label: "All" },
-                  { value: "hostel", label: "Hostel" },
-                  { value: "academic", label: "Academic" },
-                ]}
-                value={scopeModule ?? "all"}
-                href={(m) => qs(m as TicketModule | "all", days)}
-              />
-            )}
-            <Pills options={INSIGHT_WINDOWS.map((d) => ({ value: d, label: `Last ${d} days` }))} value={days} href={(d) => qs(scopeModule, d)} />
+            <Pills options={INSIGHT_WINDOWS.map((d) => ({ value: d, label: `Last ${d} days` }))} value={days} href={qs} />
           </div>
         }
       />
@@ -175,34 +155,6 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
               ))}
             </div>
             <RankedBars data={security.byCategory} />
-          </div>
-        </Panel>
-      )}
-
-      {qa && (
-        <Panel title={`Open Q&A · ${days} days`} subtitle="Student questions on the Education Q&A board." className="mt-5">
-          <div className="grid gap-5 md:grid-cols-[1fr_1fr]">
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { label: "Questions this week", value: String(qa.questionsThisWeek), icon: MessagesSquare, tone: "text-text" },
-                { label: "Answered", value: qa.answeredPct == null ? "—" : `${qa.answeredPct}%`, icon: CheckCircle2, tone: "text-success-fg" },
-                { label: "First teacher answer", value: hoursLabel(qa.avgFirstTeacherAnswerHours), icon: Clock, tone: "text-violet-fg", hint: "average wait" },
-                { label: "Still unanswered", value: String(qa.unanswered), icon: Inbox, tone: "text-prio-high-fg" },
-              ].map(({ label, value, icon: Icon, tone, hint }) => (
-                <div key={label} className="rounded-2xl bg-surface-accent p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="eyebrow">{label}</p>
-                    <Icon className={cn("size-4", tone)} />
-                  </div>
-                  <p className={cn("mt-1 text-2xl font-extrabold", tone)}>{value}</p>
-                  {hint && <p className="text-xs text-text-muted">{hint}</p>}
-                </div>
-              ))}
-            </div>
-            <div>
-              <p className="eyebrow mb-2">Top subjects</p>
-              <RankedBars data={qa.topSubjects} />
-            </div>
           </div>
         </Panel>
       )}

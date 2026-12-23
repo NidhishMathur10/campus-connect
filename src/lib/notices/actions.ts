@@ -20,7 +20,7 @@ import { knownIssueCategoryOk, NoticeInputSchema, sanitiseAudience, type NoticeI
 const BUCKET = "notice-attachments";
 
 function refresh(id?: string) {
-  for (const p of ["/notices", "/hostel", "/hostel/notices", "/education", "/education/notices", "/"]) revalidatePath(p);
+  for (const p of ["/notices", "/hostel", "/hostel/notices", "/"]) revalidatePath(p);
   if (id) revalidatePath(`/notices/${id}`);
 }
 
@@ -57,7 +57,7 @@ function buildRow(profile: Profile, input: NoticeInput): { ok: true; row: Record
   if (Number.isNaN(expires.getTime())) expires = defaultExpiry(input.type, eventAt);
   if (expires.getTime() <= Date.now()) return { ok: false, error: "The expiry time is already in the past." };
 
-  const audience = sanitiseAudience(rule, input.audience, profile.subjects ?? []);
+  const audience = sanitiseAudience(rule, input.audience);
   return {
     ok: true,
     row: {
@@ -259,7 +259,7 @@ export async function followKnownIssue(id: string): Promise<ActionResult<{ follo
 }
 
 export async function findKnownIssuesAction(q: {
-  module: "hostel" | "academic";
+  module: "hostel";
   category: string;
   building: string | null;
   floor: string | null;

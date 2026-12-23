@@ -76,7 +76,7 @@ export function TicketDetail({
   events: TicketEvent[];
   viewerId: string;
   mergedInto: string | null;
-  /** "/tickets" for students, "/reports" for faculty. */
+  /** Where the ticket list lives ("/tickets"). */
   basePath?: string;
 }) {
   const isReporter = ticket.reporter_id === viewerId;

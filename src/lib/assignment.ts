@@ -119,11 +119,10 @@ export async function pickAssignee(
   return { id: top.id, name: top.full_name, reason: parts.join(", ") };
 }
 
-/** Who hears about SLA problems and missing staff: the warden (hostel) or the HOD (academic). Safety: nobody. */
+/** Who hears about SLA problems and missing staff: the warden. Safety: nobody. */
 export async function adminRecipientIds(admin: Admin, module: Ticket["module"]): Promise<string[]> {
-  const role = module === "hostel" ? "warden" : module === "academic" ? "hod" : null;
-  if (!role) return [];
-  const { data } = await admin.from("profiles").select("id").eq("role", role);
+  if (module !== "hostel") return [];
+  const { data } = await admin.from("profiles").select("id").eq("role", "warden");
   return (data ?? []).map((p) => p.id as string);
 }
 

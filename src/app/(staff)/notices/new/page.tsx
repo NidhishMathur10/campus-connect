@@ -12,7 +12,7 @@ export default async function NewNoticePage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="Notice board" title="New notice" description="Write it roughly, improve it with AI, check it, then publish." />
-      <NoticeComposer userId={profile.id} rule={rule} teacherSubjects={profile.subjects ?? []} />
+      <NoticeComposer userId={profile.id} rule={rule} />
     </div>
   );
 }

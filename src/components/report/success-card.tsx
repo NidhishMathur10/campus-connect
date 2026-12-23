@@ -21,7 +21,7 @@ export function SuccessCard({
   followed: boolean;
   /** Safety & Security report (no public tracking). */
   confidential?: boolean;
-  /** Where "Track this ticket" goes ("/tickets" for students, "/reports" for faculty). */
+  /** Where "Track this ticket" goes ("/tickets"). */
   trackBase?: string;
   /** Ticket title for the WhatsApp message, when known. */
   title?: string;

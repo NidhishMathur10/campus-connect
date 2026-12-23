@@ -9,7 +9,7 @@ import { generateStructured, type AiResult } from "./gemini";
 export const ImproveNoticeRequestSchema = z.object({
   text: z.string().trim().min(5).max(4000),
   type: z.enum(["notice", "urgent", "known_issue", "event"]),
-  module: z.enum(["hostel", "academic", "all", "safety"]),
+  module: z.enum(["hostel", "all", "safety"]),
   /** Plain-language audience, e.g. "New Hostel · 2nd–5th floors". */
   audience: z.string().trim().max(300).optional(),
   category: z.string().trim().max(60).optional(),

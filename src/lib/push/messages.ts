@@ -1,4 +1,3 @@
-import { isFaculty } from "@/config/faculty";
 import type { Role } from "@/config/roles";
 
 /** Payload the service worker (public/sw.js) turns into a notification. */
@@ -30,9 +29,9 @@ export function staffTicketPath(role: Role | string, ticketNo: string): string {
   return role === "staff" || role === "security_officer" ? `/jobs/${ticketNo}` : `/staff?t=${ticketNo}`;
 }
 
-/** Where a reporter follows a ticket: students /tickets, faculty /reports. */
+/** Where a reporter follows a ticket: /tickets. */
 export function reporterTicketPath(role: Role | string, ticketNo: string): string {
-  return `${isFaculty(role as Role) ? "/reports" : "/tickets"}/${ticketNo}`;
+  return `/tickets/${ticketNo}`;
 }
 
 interface TicketLike {

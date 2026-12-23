@@ -2,7 +2,16 @@
 -- CampusConnect — Supabase schema
 -- Paste this whole file into Supabase → SQL Editor → New query → Run.
 -- Safe to re-run: it only creates what is missing and replaces policies.
+-- Hostel-only system: use a NEW Supabase project (see the guard below).
 -- =====================================================================
+
+-- Guard: never apply this to the hackathon (hostel + education) database. Its confidential teacher
+-- concerns rely on policies this file no longer has, so running it there would expose them to the Dean.
+do $$ begin
+  if to_regclass('public.questions') is not null then
+    raise exception 'This database holds the hackathon version. Create a new Supabase project for hostel-only.';
+  end if;
+end $$;
 
 create extension if not exists pgcrypto;
 
@@ -10,11 +19,11 @@ create extension if not exists pgcrypto;
 -- Enums
 -- ---------------------------------------------------------------------
 do $$ begin
-  create type public.user_role as enum ('student','staff','warden','dean','hod','teacher','academic_office');
+  create type public.user_role as enum ('student','staff','warden','dean');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type public.ticket_module as enum ('hostel','academic');
+  create type public.ticket_module as enum ('hostel');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
@@ -40,15 +49,11 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 do $$ begin
-  create type public.escalation_target as enum ('dean','hod');
+  create type public.escalation_target as enum ('dean');
 exception when duplicate_object then null; end $$;
 
 do $$ begin
   create type public.escalation_status as enum ('open','acknowledged','resolved');
-exception when duplicate_object then null; end $$;
-
-do $$ begin
-  create type public.question_status as enum ('open','answered');
 exception when duplicate_object then null; end $$;
 
 -- Phase 5A: Safety & Security module. New enum values are only compared as text
@@ -129,8 +134,6 @@ create table if not exists public.ticket_events (
 -- Phase 5A: confidential safety reports + PIN for public tracking.
 alter table public.tickets add column if not exists is_confidential boolean not null default false;
 alter table public.tickets add column if not exists hide_identity   boolean not null default false;
--- Formal concern about a teacher (HOD/Dean server pages only; see the teacher feedback section at the end).
-alter table public.tickets add column if not exists teacher_complaint boolean not null default false;
 
 -- 4 characters without look-alikes (no O/0/I/1).
 create or replace function public.gen_tracking_pin()
@@ -198,78 +201,11 @@ create table if not exists public.hotspot_insights (
   generated_at   timestamptz not null default now()
 );
 
-create table if not exists public.questions (
-  id             uuid primary key default gen_random_uuid(),
-  author_id      uuid not null references public.profiles(id) on delete cascade,
-  subject        text not null,
-  title          text not null,
-  body           text not null,
-  status         public.question_status not null default 'open',
-  best_answer_id uuid,
-  upvotes        int not null default 0,
-  created_at     timestamptz not null default now()
-);
-
-create table if not exists public.answers (
-  id          uuid primary key default gen_random_uuid(),
-  question_id uuid not null references public.questions(id) on delete cascade,
-  author_id   uuid not null references public.profiles(id) on delete cascade,
-  body        text not null,
-  created_at  timestamptz not null default now()
-);
-
-do $$ begin
-  alter table public.questions
-    add constraint questions_best_answer_fk foreign key (best_answer_id)
-    references public.answers(id) on delete set null;
-exception when duplicate_object then null; end $$;
-
--- Short comments under an answer (Q&A "comments").
-create table if not exists public.answer_comments (
-  id         uuid primary key default gen_random_uuid(),
-  answer_id  uuid not null references public.answers(id) on delete cascade,
-  author_id  uuid not null references public.profiles(id) on delete cascade,
-  body       text not null,
-  created_at timestamptz not null default now()
-);
-
-create table if not exists public.question_votes (
-  question_id uuid not null references public.questions(id) on delete cascade,
-  user_id     uuid not null references public.profiles(id) on delete cascade,
-  created_at  timestamptz not null default now(),
-  primary key (question_id, user_id)
-);
-
--- Phase 5B: Q&A moderation, answer votes, notifications.
--- pending_review = Gemini moderation was unavailable, so a teacher should look at it.
--- hidden = soft-deleted by a teacher (with a reason).
-alter table public.questions       add column if not exists pending_review boolean not null default false;
-alter table public.questions       add column if not exists hidden         boolean not null default false;
-alter table public.questions       add column if not exists hidden_reason  text;
-alter table public.questions       add column if not exists hidden_by      uuid references public.profiles(id) on delete set null;
--- First teacher answer (for "avg time to first teacher answer" on Insights).
-alter table public.questions       add column if not exists answered_at    timestamptz;
-alter table public.answers         add column if not exists pending_review boolean not null default false;
-alter table public.answers         add column if not exists hidden         boolean not null default false;
-alter table public.answers         add column if not exists hidden_reason  text;
-alter table public.answers         add column if not exists hidden_by      uuid references public.profiles(id) on delete set null;
-alter table public.answers         add column if not exists upvotes        int not null default 0;
-alter table public.answer_comments add column if not exists pending_review boolean not null default false;
-alter table public.answer_comments add column if not exists hidden         boolean not null default false;
-alter table public.answer_comments add column if not exists hidden_reason  text;
-
-create table if not exists public.answer_votes (
-  answer_id  uuid not null references public.answers(id) on delete cascade,
-  user_id    uuid not null references public.profiles(id) on delete cascade,
-  created_at timestamptz not null default now(),
-  primary key (answer_id, user_id)
-);
-
--- In-app bell: "Prof. Das answered your question", ticket status changes.
+-- In-app bell: ticket status changes, notices, Lost & Found.
 create table if not exists public.notifications (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null references public.profiles(id) on delete cascade,
-  kind       text not null,           -- 'answer' | 'best_answer' | 'comment' | 'ticket'
+  kind       text not null,           -- 'ticket' | 'lost_found' | 'notice' | 'sports'
   title      text not null,
   body       text,
   link       text,
@@ -324,9 +260,6 @@ create unique index if not exists escalations_one_open_hotspot
   on public.escalations (hotspot_key, reason) where status = 'open' and hotspot_key is not null;
 create unique index if not exists escalations_one_open_ticket
   on public.escalations (ticket_id, reason) where status = 'open' and ticket_id is not null;
-create index if not exists questions_subject_idx   on public.questions (subject, created_at desc);
-create index if not exists answers_question_idx    on public.answers (question_id, created_at);
-create index if not exists answer_comments_answer_idx on public.answer_comments (answer_id, created_at);
 create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
 
 -- Email notifications: contact address on the profile (college domain, checked by the app),
@@ -391,18 +324,15 @@ create or replace function public.can_view_ticket(
 returns boolean language sql stable security definer set search_path = public as $$
   select case
     when p_reporter = auth.uid() then true
-    -- The Dean reads everything except teacher concerns (those go through audited server pages).
-    when public.app_role()::text = 'dean' then
-      not exists (select 1 from public.tickets t where t.id = p_id and t.teacher_complaint)
+    when public.app_role()::text = 'dean' then true
     when exists (select 1 from public.tickets t where t.id = p_id and t.is_confidential) then
       (public.app_role()::text = 'arc' and p_department = public.app_department())
       or (public.app_role()::text = 'security_officer' and p_assigned = auth.uid())
     else
       exists (select 1 from public.ticket_followers f where f.ticket_id = p_id and f.user_id = auth.uid())
-      or (public.app_role()::text in ('staff','academic_office','security_officer','arc')
+      or (public.app_role()::text in ('staff','security_officer','arc')
           and (p_department = public.app_department() or p_assigned = auth.uid()))
       or (public.app_role()::text = 'warden' and p_module::text = 'hostel')
-      or (public.app_role()::text = 'hod' and p_module::text = 'academic')
   end
 $$;
 
@@ -410,7 +340,7 @@ create or replace function public.can_manage_ticket(
   p_department text, p_assigned uuid, p_module public.ticket_module)
 returns boolean language sql stable security definer set search_path = public as $$
   select
-    (public.app_role()::text in ('staff','academic_office','security_officer','arc')
+    (public.app_role()::text in ('staff','security_officer','arc')
      and (p_department = public.app_department() or p_assigned = auth.uid()))
     or (public.app_role()::text = 'warden' and p_module::text = 'hostel')
 $$;
@@ -452,38 +382,6 @@ create trigger tickets_touch_updated_at
   before update on public.tickets
   for each row execute function public.touch_updated_at();
 
--- Keep questions.upvotes in sync with question_votes.
-create or replace function public.sync_question_upvotes()
-returns trigger language plpgsql security definer set search_path = public as $$
-declare qid uuid := coalesce(new.question_id, old.question_id);
-begin
-  update public.questions
-     set upvotes = (select count(*) from public.question_votes v where v.question_id = qid)
-   where id = qid;
-  return null;
-end $$;
-
-drop trigger if exists question_votes_sync on public.question_votes;
-create trigger question_votes_sync
-  after insert or delete on public.question_votes
-  for each row execute function public.sync_question_upvotes();
-
--- Keep answers.upvotes in sync with answer_votes.
-create or replace function public.sync_answer_upvotes()
-returns trigger language plpgsql security definer set search_path = public as $$
-declare aid uuid := coalesce(new.answer_id, old.answer_id);
-begin
-  update public.answers
-     set upvotes = (select count(*) from public.answer_votes v where v.answer_id = aid)
-   where id = aid;
-  return null;
-end $$;
-
-drop trigger if exists answer_votes_sync on public.answer_votes;
-create trigger answer_votes_sync
-  after insert or delete on public.answer_votes
-  for each row execute function public.sync_answer_upvotes();
-
 -- Phase 5B: bell notification for the reporter (and "Me too" followers) whenever a
 -- student-visible status change / merge / escalation is logged on their ticket.
 create or replace function public.notify_ticket_event()
@@ -501,15 +399,12 @@ begin
     else t.ticket_no || ' was escalated for priority attention'
   end;
   insert into public.notifications (user_id, kind, title, body, link)
-  -- Students track in /tickets, faculty (teacher / HOD / academic office reporters) in /reports.
-  select r.uid, 'ticket', msg, t.title,
-         case when p.role::text in ('teacher','hod','academic_office') then '/reports/' else '/tickets/' end || t.ticket_no
+  select r.uid, 'ticket', msg, t.title, '/tickets/' || t.ticket_no
   from (
     select t.reporter_id as uid
     union
     select f.user_id from public.ticket_followers f where f.ticket_id = t.id and not t.is_confidential
   ) r
-  left join public.profiles p on p.id = r.uid
   where r.uid is distinct from new.actor_id;
   return null;
 end $$;
@@ -527,7 +422,7 @@ $$;
 revoke all on function public.reset_ticket_seq() from public, anon, authenticated;
 grant execute on function public.reset_ticket_seq() to service_role;
 
--- Public-safe author info for Q&A (name + role only, never roll number).
+-- Public-safe profile info (name + role only, never roll number).
 -- Security officers get no student rows (so "Hide my name" reports can't be traced).
 create or replace view public.public_profiles as
   select id, full_name, role from public.profiles
@@ -544,12 +439,7 @@ alter table public.tickets          enable row level security;
 alter table public.ticket_events    enable row level security;
 alter table public.ticket_followers enable row level security;
 alter table public.escalations      enable row level security;
-alter table public.questions        enable row level security;
-alter table public.answers          enable row level security;
-alter table public.answer_comments  enable row level security;
-alter table public.question_votes   enable row level security;
 alter table public.hotspot_insights enable row level security;
-alter table public.answer_votes     enable row level security;
 alter table public.notifications    enable row level security;
 alter table public.email_log        enable row level security;
 alter table public.moderation_log   enable row level security;
@@ -572,7 +462,7 @@ drop policy if exists "tickets_update" on public.tickets;
 create policy "tickets_select" on public.tickets for select to authenticated
   using (public.can_view_ticket(id, reporter_id, department, assigned_to, module));
 create policy "tickets_insert" on public.tickets for insert to authenticated
-  with check (reporter_id = auth.uid() and public.app_role()::text in ('student','teacher','hod','academic_office'));
+  with check (reporter_id = auth.uid() and public.app_role()::text = 'student');
 create policy "tickets_update" on public.tickets for update to authenticated
   using (public.can_manage_ticket(department, assigned_to, module))
   with check (public.can_manage_ticket(department, assigned_to, module));
@@ -584,9 +474,8 @@ create policy "events_select" on public.ticket_events for select to authenticate
   using (
     exists (select 1 from public.tickets t where t.id = ticket_id and public.can_view_ticket(t.id, t.reporter_id, t.department, t.assigned_to, t.module))
     and (
-      -- Staff see everything, except on tickets they reported themselves (faculty reporters).
-      (public.app_role()::text not in ('student','teacher')
-        and not exists (select 1 from public.tickets t where t.id = ticket_id and t.reporter_id = auth.uid()))
+      -- Staff see everything.
+      public.app_role()::text <> 'student'
       or (type not in ('override','duplicate_flagged','duplicate_dismissed') and not is_internal)
     )
   );
@@ -601,75 +490,34 @@ drop policy if exists "followers_select" on public.ticket_followers;
 drop policy if exists "followers_insert" on public.ticket_followers;
 drop policy if exists "followers_delete" on public.ticket_followers;
 create policy "followers_select" on public.ticket_followers for select to authenticated
-  using (user_id = auth.uid() or public.app_role()::text not in ('student','teacher'));
+  using (user_id = auth.uid() or public.app_role()::text <> 'student');
 create policy "followers_insert" on public.ticket_followers for insert to authenticated
   with check (user_id = auth.uid());
 create policy "followers_delete" on public.ticket_followers for delete to authenticated
   using (user_id = auth.uid());
 
--- escalations: dean sees all; hod academic; warden hostel. Dean/HOD acknowledge their own.
+-- escalations: dean sees all; warden hostel. The Dean acknowledges.
 drop policy if exists "escalations_select" on public.escalations;
 drop policy if exists "escalations_insert" on public.escalations;
 drop policy if exists "escalations_update" on public.escalations;
 create policy "escalations_select" on public.escalations for select to authenticated
   using (
     public.app_role() = 'dean'
-    or (public.app_role() = 'hod' and module = 'academic')
     or (public.app_role() = 'warden' and module = 'hostel')
   );
 create policy "escalations_insert" on public.escalations for insert to authenticated
   with check (
-    (public.app_role() = 'warden' and module = 'hostel')
-    or (public.app_role() = 'hod' and module = 'academic')
+    public.app_role() = 'warden' and module = 'hostel'
   );
 create policy "escalations_update" on public.escalations for update to authenticated
   using (
-    (public.app_role() = 'dean' and target_role = 'dean')
-    or (public.app_role() = 'hod' and target_role = 'hod')
+    public.app_role() = 'dean' and target_role = 'dean'
   );
 
 -- hotspot_insights: read by admins; written only by the server (service role).
 drop policy if exists "hotspot_insights_select" on public.hotspot_insights;
 create policy "hotspot_insights_select" on public.hotspot_insights for select to authenticated
-  using (public.app_role() in ('warden','dean','hod'));
-
--- Q&A: every signed-in user can read; authors write their own.
-drop policy if exists "questions_select" on public.questions;
-drop policy if exists "questions_insert" on public.questions;
-drop policy if exists "questions_update" on public.questions;
--- Posts hidden by a teacher stay visible to their author and to teachers/admins only.
-create policy "questions_select" on public.questions for select to authenticated
-  using (not hidden or author_id = auth.uid() or public.app_role()::text in ('teacher','academic_office','hod','dean'));
-create policy "questions_insert" on public.questions for insert to authenticated with check (author_id = auth.uid());
-create policy "questions_update" on public.questions for update to authenticated using (author_id = auth.uid());
-
-drop policy if exists "answers_select" on public.answers;
-drop policy if exists "answers_insert" on public.answers;
--- Posts hidden by a teacher stay visible to their author and to teachers/admins only.
-create policy "answers_select" on public.answers for select to authenticated
-  using (not hidden or author_id = auth.uid() or public.app_role()::text in ('teacher','academic_office','hod','dean'));
-create policy "answers_insert" on public.answers for insert to authenticated with check (author_id = auth.uid());
-
-drop policy if exists "answer_comments_select" on public.answer_comments;
-drop policy if exists "answer_comments_insert" on public.answer_comments;
--- Posts hidden by a teacher stay visible to their author and to teachers/admins only.
-create policy "answer_comments_select" on public.answer_comments for select to authenticated
-  using (not hidden or author_id = auth.uid() or public.app_role()::text in ('teacher','academic_office','hod','dean'));
-create policy "answer_comments_insert" on public.answer_comments for insert to authenticated with check (author_id = auth.uid());
-
-drop policy if exists "votes_select" on public.question_votes;
-drop policy if exists "votes_insert" on public.question_votes;
-drop policy if exists "votes_delete" on public.question_votes;
-create policy "votes_select" on public.question_votes for select to authenticated using (true);
-create policy "votes_insert" on public.question_votes for insert to authenticated with check (user_id = auth.uid());
-create policy "votes_delete" on public.question_votes for delete to authenticated using (user_id = auth.uid());
-
-drop policy if exists "answer_votes_select" on public.answer_votes;
-drop policy if exists "answer_votes_insert" on public.answer_votes;
-drop policy if exists "answer_votes_delete" on public.answer_votes;
-create policy "answer_votes_select" on public.answer_votes for select to authenticated using (true);
-create policy "answer_votes_insert" on public.answer_votes for insert to authenticated with check (user_id = auth.uid());
-create policy "answer_votes_delete" on public.answer_votes for delete to authenticated using (user_id = auth.uid());
+  using (public.app_role() in ('warden','dean'));
 
 -- notifications: each user reads / marks read only their own (rows are written by the server).
 drop policy if exists "notifications_select" on public.notifications;
@@ -729,7 +577,7 @@ create policy "complaint_photos_delete" on storage.objects for delete to authent
   using (bucket_id = 'complaint-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- =====================================================================
--- Lost & Found (students + faculty report, the security_officer manages)
+-- Lost & Found (students report, the security_officer manages)
 -- Safe to re-run. All app reads/writes go through server code; RLS is the safety net.
 -- Students only ever read their OWN rows here: the public listing is built on the server
 -- (sanitised: no names, no brand/marks or real photo for sensitive items).
@@ -826,7 +674,7 @@ create policy "lf_items_select" on public.lost_found_items for select to authent
   using (reporter_id = auth.uid() or public.app_role()::text in ('security_officer','warden'));
 create policy "lf_items_insert" on public.lost_found_items for insert to authenticated
   with check (reporter_id = auth.uid()
-              and public.app_role()::text in ('student','teacher','hod','academic_office'));
+              and public.app_role()::text = 'student');
 create policy "lf_items_update" on public.lost_found_items for update to authenticated
   using (public.app_role()::text = 'security_officer');
 
@@ -864,172 +712,6 @@ revoke all on function public.reset_lost_found_seq() from public, anon, authenti
 grant execute on function public.reset_lost_found_seq() to service_role;
 
 -- =====================================================================
--- Ask my teacher (private doubts). Safe to re-run.
--- profiles.subjects = the subjects a teacher answers (edited by the warden / HOD on /subjects).
--- A thread is visible only to its student, the teacher(s) mapped to its subject, and the HOD.
--- =====================================================================
-alter table public.profiles  add column if not exists subjects  text[] not null default '{}';
--- A doubt made public keeps the asker's id for moderation but is shown as "Anonymous student".
-alter table public.questions add column if not exists anonymous boolean not null default false;
-
-create table if not exists public.doubt_threads (
-  id                 uuid primary key default gen_random_uuid(),
-  student_id         uuid not null references public.profiles(id) on delete cascade,
-  subject            text not null,
-  title              text not null,
-  status             text not null default 'open' check (status in ('open','answered','closed')),
-  photo_path         text,
-  photo_url          text,
-  -- Making it public: none -> requested (teacher picked an answer) -> published | declined (student decides).
-  public_status      text not null default 'none' check (public_status in ('none','requested','published','declined')),
-  public_message_id  uuid,
-  public_question_id uuid references public.questions(id) on delete set null,
-  last_sender        text not null default 'student' check (last_sender in ('student','teacher')),
-  last_message_at    timestamptz not null default now(),
-  reminder_sent_at   timestamptz,
-  answered_at        timestamptz,
-  closed_at          timestamptz,
-  created_at         timestamptz not null default now()
-);
-create index if not exists doubt_threads_student_idx on public.doubt_threads (student_id, last_message_at desc);
-create index if not exists doubt_threads_subject_idx on public.doubt_threads (subject, status, last_message_at);
-
-create table if not exists public.doubt_messages (
-  id             uuid primary key default gen_random_uuid(),
-  thread_id      uuid not null references public.doubt_threads(id) on delete cascade,
-  author_id      uuid references public.profiles(id) on delete set null,
-  sender         text not null check (sender in ('student','teacher','system')),
-  body           text not null,
-  pending_review boolean not null default false,
-  created_at     timestamptz not null default now()
-);
-create index if not exists doubt_messages_thread_idx on public.doubt_messages (thread_id, created_at);
-
-create or replace function public.is_subject_teacher(p_subject text)
-returns boolean language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and role::text = 'teacher' and p_subject = any(subjects))
-$$;
-
-alter table public.doubt_threads  enable row level security;
-alter table public.doubt_messages enable row level security;
-
-drop policy if exists "doubt_threads_select" on public.doubt_threads;
-drop policy if exists "doubt_threads_insert" on public.doubt_threads;
-drop policy if exists "doubt_threads_update" on public.doubt_threads;
-create policy "doubt_threads_select" on public.doubt_threads for select to authenticated
-  using (student_id = auth.uid() or public.app_role()::text = 'hod' or public.is_subject_teacher(subject));
-create policy "doubt_threads_insert" on public.doubt_threads for insert to authenticated
-  with check (student_id = auth.uid() and public.app_role()::text = 'student');
-create policy "doubt_threads_update" on public.doubt_threads for update to authenticated
-  using (student_id = auth.uid() or public.is_subject_teacher(subject));
-
-drop policy if exists "doubt_messages_select" on public.doubt_messages;
-drop policy if exists "doubt_messages_insert" on public.doubt_messages;
--- The sub-selects run under the caller's RLS, so thread visibility is enforced here too.
-create policy "doubt_messages_select" on public.doubt_messages for select to authenticated
-  using (exists (select 1 from public.doubt_threads t where t.id = thread_id));
-create policy "doubt_messages_insert" on public.doubt_messages for insert to authenticated
-  with check (author_id = auth.uid() and sender <> 'system'
-              and exists (select 1 from public.doubt_threads t
-                          where t.id = thread_id and (t.student_id = auth.uid() or public.is_subject_teacher(t.subject))));
-
-
--- =====================================================================
--- Anonymous teacher feedback + formal concerns. Safe to re-run.
--- teacher_feedback.student_id exists only to enforce one rating per (student, teacher, subject, term);
--- the server never selects it for anyone else. Concerns are confidential academic tickets
--- (tickets.teacher_complaint) read through server pages by the HOD and Dean; the reporter's id lives in
--- teacher_concern_identity, which has RLS on and NO policies (service role only).
--- =====================================================================
-create table if not exists public.teacher_feedback (
-  id              uuid primary key default gen_random_uuid(),
-  student_id      uuid not null references public.profiles(id) on delete cascade,
-  teacher_id      uuid not null references public.profiles(id) on delete cascade,
-  subject         text not null,
-  term            text not null,
-  clarity         int not null check (clarity between 1 and 5),
-  doubt_solving   int not null check (doubt_solving between 1 and 5),
-  punctuality     int not null check (punctuality between 1 and 5),
-  fairness        int not null check (fairness between 1 and 5),
-  respect         int not null check (respect between 1 and 5),
-  comment         text,
-  -- Gemini's neutral one-line summary of the comment (abusive wording removed), for the HOD.
-  neutral_summary text,
-  moderation      text not null default 'passed' check (moderation in ('passed','unchecked')),
-  created_at      timestamptz not null default now(),
-  unique (student_id, teacher_id, subject, term)
-);
-create index if not exists teacher_feedback_teacher_idx on public.teacher_feedback (teacher_id, subject, term);
-
--- Cached Gemini themes per teacher/subject/term; regenerated when response_count changes.
-create table if not exists public.feedback_summaries (
-  teacher_id     uuid not null references public.profiles(id) on delete cascade,
-  subject        text not null,
-  term           text not null,
-  response_count int  not null,
-  summary        jsonb not null,
-  model          text,
-  generated_at   timestamptz not null default now(),
-  primary key (teacher_id, subject, term)
-);
-
-create table if not exists public.teacher_concerns (
-  id               uuid primary key default gen_random_uuid(),
-  ticket_id        uuid not null unique references public.tickets(id) on delete cascade,
-  teacher_id       uuid not null references public.profiles(id) on delete cascade,
-  subject          text not null,
-  term             text not null,
-  concern_category text not null,
-  happened_when    text,
-  neutral_summary  text,
-  moderation       text not null default 'passed' check (moderation in ('passed','unchecked')),
-  acknowledged_at  timestamptz,
-  escalated_at     timestamptz,
-  escalation_reason text,
-  created_at       timestamptz not null default now()
-);
-create index if not exists teacher_concerns_open_idx on public.teacher_concerns (created_at) where acknowledged_at is null;
-
-create table if not exists public.teacher_concern_identity (
-  concern_id  uuid primary key references public.teacher_concerns(id) on delete cascade,
-  reporter_id uuid not null references public.profiles(id) on delete cascade,
-  teacher_id  uuid not null,
-  term        text not null,
-  created_at  timestamptz not null default now()
-);
-create index if not exists teacher_concern_identity_limit_idx on public.teacher_concern_identity (reporter_id, teacher_id, term);
-
--- Every time the Dean opens a reporter's identity (never for ratings): who, when, why.
-create table if not exists public.identity_reveal_log (
-  id            uuid primary key default gen_random_uuid(),
-  ticket_id     uuid references public.tickets(id) on delete set null,
-  ticket_no     text not null,
-  revealed_by   uuid references public.profiles(id) on delete set null,
-  revealer_name text not null,
-  reason        text not null,
-  created_at    timestamptz not null default now()
-);
-
-alter table public.teacher_feedback         enable row level security;
-alter table public.feedback_summaries       enable row level security;
-alter table public.teacher_concerns         enable row level security;
-alter table public.teacher_concern_identity enable row level security;
-alter table public.identity_reveal_log      enable row level security;
-
-drop policy if exists "teacher_feedback_select" on public.teacher_feedback;
-drop policy if exists "teacher_concerns_select" on public.teacher_concerns;
-drop policy if exists "identity_reveal_log_select" on public.identity_reveal_log;
--- A student can only see that they rated (their own row). Teachers, HOD and Dean read aggregates through
--- the server, which selects only non-identifying columns. feedback_summaries / identity: no policies.
-create policy "teacher_feedback_select" on public.teacher_feedback for select to authenticated using (student_id = auth.uid());
-create policy "teacher_concerns_select" on public.teacher_concerns for select to authenticated
-  using (public.app_role()::text in ('hod','dean'));
-create policy "identity_reveal_log_select" on public.identity_reveal_log for select to authenticated
-  using (public.app_role()::text = 'dean');
-
--- =====================================================================
 -- Notice board (CLAUDE.md §23): notices, urgent alerts, known issues, events.
 -- Safe to re-run.
 -- =====================================================================
@@ -1044,9 +726,7 @@ returns text language sql immutable as $$
 $$;
 
 -- Does a student (hostel / wing / room) belong to a notice audience?
--- audience = {all, buildings[] (hostels), floors[], wings[], subjects[], blocks[]}.
--- Only buildings / floors / wings narrow the audience; subjects and blocks are tags (students have no
--- enrolment data). An empty list means "no restriction".
+-- audience = {all, buildings[] (hostels), floors[], wings[]}. An empty list means "no restriction".
 create or replace function public.notice_audience_matches(
   p_audience jsonb, p_hostel text, p_wing text, p_room text)
 returns boolean language sql immutable as $$
@@ -1064,7 +744,7 @@ create table if not exists public.notices (
   author_id       uuid not null references public.profiles(id) on delete cascade,
   author_name     text not null,
   author_role     text not null,
-  module          text not null check (module in ('hostel','academic','all','safety')),
+  module          text not null check (module in ('hostel','all','safety')),
   type            text not null check (type in ('notice','urgent','known_issue','event')),
   title           text not null,
   title_hi        text,
@@ -1122,7 +802,7 @@ create trigger notices_touch_updated_at
   for each row execute function public.touch_updated_at();
 
 -- Can the current user read this notice? Students: active / recently resolved, unexpired, audience match.
--- Authors read their own, the Dean everything, the warden hostel + campus-wide, the HOD academic + campus-wide.
+-- Authors read their own, the Dean everything, the warden hostel + campus-wide.
 create or replace function public.notice_visible(
   p_author uuid, p_module text, p_status text, p_expires timestamptz, p_audience jsonb)
 returns boolean language sql stable security definer set search_path = public as $$
@@ -1130,7 +810,6 @@ returns boolean language sql stable security definer set search_path = public as
     when p_author = auth.uid() then true
     when p.role::text = 'dean' then true
     when p.role::text = 'warden' then p_module in ('hostel','all','safety')
-    when p.role::text = 'hod' then p_module in ('academic','all','safety')
     when p.role::text = 'student' then
       p_status in ('active','resolved')
       and (p_expires is null or p_expires > now())
@@ -1162,7 +841,7 @@ create policy "notices_select" on public.notices for select to authenticated
   using (public.notice_visible(author_id, module, status, expires_at, audience));
 create policy "notices_insert" on public.notices for insert to authenticated
   with check (author_id = auth.uid()
-    and public.app_role()::text in ('warden','dean','hod','academic_office','teacher','security_officer'));
+    and public.app_role()::text in ('warden','dean','security_officer'));
 create policy "notices_update" on public.notices for update to authenticated
   using (author_id = auth.uid() or public.app_role()::text = 'dean');
 create policy "notices_delete" on public.notices for delete to authenticated
@@ -1208,7 +887,7 @@ create policy "notice_attachments_read" on storage.objects for select to authent
   using (bucket_id = 'notice-attachments');
 create policy "notice_attachments_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'notice-attachments' and (storage.foldername(name))[1] = auth.uid()::text
-    and public.app_role()::text in ('warden','dean','hod','academic_office','teacher','security_officer'));
+    and public.app_role()::text in ('warden','dean','security_officer'));
 create policy "notice_attachments_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'notice-attachments' and (storage.foldername(name))[1] = auth.uid()::text);
 

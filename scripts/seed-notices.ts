@@ -19,31 +19,6 @@ function istAt(hour: number, addDays = 0): Date {
   return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + addDays, hour, 0) - IST);
 }
 
-/** A small valid one-page PDF (with a real xref table) used as the timetable placeholder. */
-function placeholderPdf(lines: string[]): Buffer {
-  const text = lines
-    .map((l, i) => `BT /F1 ${i === 0 ? 20 : 12} Tf 60 ${780 - i * 26} Td (${l.replace(/[()\\]/g, "")}) Tj ET`)
-    .join("\n");
-  const objects = [
-    "<</Type/Catalog/Pages 2 0 R>>",
-    "<</Type/Pages/Kids[3 0 R]/Count 1>>",
-    "<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
-    `<</Length ${text.length}>>\nstream\n${text}\nendstream`,
-    "<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
-  ];
-  let pdf = "%PDF-1.4\n";
-  const offsets: number[] = [];
-  objects.forEach((o, i) => {
-    offsets.push(pdf.length);
-    pdf += `${i + 1} 0 obj\n${o}\nendobj\n`;
-  });
-  const xref = pdf.length;
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-  pdf += offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
-  pdf += `trailer\n<</Root 1 0 R/Size ${objects.length + 1}>>\nstartxref\n${xref}\n%%EOF`;
-  return Buffer.from(pdf, "latin1");
-}
-
 interface SeedNotice {
   key: string;
   by: string;
@@ -61,7 +36,6 @@ interface SeedNotice {
   expires: Date;
   event_at?: Date;
   expected_fix_at?: Date;
-  attachment?: boolean;
 }
 
 function must<T>(result: { data: T; error: { message: string } | null }, what: string): T {
@@ -87,11 +61,11 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
     },
     {
       key: "power", by: "iyer", module: "all", type: "urgent", hoursAgo: 1,
-      title: "Power shutdown in Block C, 2–4 PM today",
-      title_hi: "आज दोपहर 2 से 4 बजे ब्लॉक C में बिजली बंद रहेगी",
-      body: "Electricity in Block C will be switched off from 2 PM to 4 PM today for urgent line maintenance. Classes and labs in Block C may shift to Block B. Please save your work and charge your devices beforehand.",
-      body_hi: "ज़रूरी लाइन मेंटेनेंस के लिए आज दोपहर 2 से 4 बजे तक ब्लॉक C में बिजली बंद रहेगी। ब्लॉक C की कक्षाएँ और लैब ब्लॉक B में शिफ्ट हो सकती हैं। कृपया अपना काम सेव कर लें और डिवाइस पहले से चार्ज कर लें।",
-      summary: "No power in Block C from 2 PM to 4 PM today; classes may move to Block B.",
+      title: "Power shutdown in New Hostel, 2–4 PM today",
+      title_hi: "आज दोपहर 2 से 4 बजे न्यू हॉस्टल में बिजली बंद रहेगी",
+      body: "Electricity in New Hostel will be switched off from 2 PM to 4 PM today for urgent line maintenance. Please save your work and charge your devices beforehand.",
+      body_hi: "ज़रूरी लाइन मेंटेनेंस के लिए आज दोपहर 2 से 4 बजे तक न्यू हॉस्टल में बिजली बंद रहेगी। कृपया अपना काम सेव कर लें और डिवाइस पहले से चार्ज कर लें।",
+      summary: "No power in New Hostel from 2 PM to 4 PM today.",
       audience: { all: true },
       expires: new Date(now + 12 * H),
     },
@@ -105,17 +79,6 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
       audience: { buildings: ["New Hostel"], floors: ["2nd", "3rd", "4th", "5th"] },
       expires: new Date(now + 2 * D),
       expected_fix_at: fix,
-    },
-    {
-      key: "timetable", by: "kapoor", module: "academic", type: "notice", hoursAgo: 20,
-      title: "Mid-semester exam timetable released",
-      title_hi: "मिड-सेमेस्टर परीक्षा समय-सारणी जारी",
-      body: "The mid-semester examination timetable is attached. Exams start on Monday 3 November at 10 AM in your regular classrooms. Carry your college ID card; no student is allowed in without it.\nClashes with another paper must be reported to the Academic Office by Friday.",
-      body_hi: "मिड-सेमेस्टर परीक्षा की समय-सारणी संलग्न है। परीक्षाएँ सोमवार 3 नवंबर को सुबह 10 बजे आपकी नियमित कक्षाओं में शुरू होंगी। कॉलेज आईडी कार्ड साथ रखें; इसके बिना प्रवेश नहीं मिलेगा।\nकिसी और पेपर से टकराव हो तो शुक्रवार तक अकादमिक कार्यालय को बताएँ।",
-      summary: "Mid-sem exams start Monday 3 November at 10 AM; timetable attached.",
-      audience: { all: true },
-      expires: new Date(now + 14 * D),
-      attachment: true,
     },
     {
       key: "sports", by: "iyer", module: "all", type: "event", hoursAgo: 40,
@@ -133,22 +96,6 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
   const ids = new Map<string, string>();
   for (const n of NOTICES) {
     const author = u(n.by);
-    let attachment_url: string | null = null;
-    if (n.attachment) {
-      const path = `${author.id}/seed-midsem-timetable.pdf`;
-      const pdf = placeholderPdf([
-        "Mid-Semester Examination Timetable",
-        "Placeholder PDF for the demo",
-        "Mon 3 Nov  10:00  Mathematics",
-        "Tue 4 Nov  10:00  Physics",
-        "Wed 5 Nov  10:00  Programming",
-        "Thu 6 Nov  10:00  Basic Electrical",
-        "Fri 7 Nov  10:00  Communication Skills",
-      ]);
-      const up = await db.storage.from("notice-attachments").upload(path, pdf, { contentType: "application/pdf", upsert: true });
-      if (up.error) console.warn(`! Could not upload the timetable PDF (${up.error.message}). Did you re-run schema.sql?`);
-      else attachment_url = db.storage.from("notice-attachments").getPublicUrl(path).data.publicUrl;
-    }
     const created = new Date(now - n.hoursAgo * H).toISOString();
     const row = must(
       await db
@@ -166,7 +113,6 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
           summary: n.summary,
           category: n.category ?? null,
           audience: n.audience,
-          attachment_url,
           event_at: n.event_at?.toISOString() ?? null,
           expected_fix_at: n.expected_fix_at?.toISOString() ?? null,
           pinned: n.pinned ?? false,
@@ -191,7 +137,6 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
       read("fees", "2616400102", true),
       read("fees", "2616400103", false),
       read("fees", "2616400104", true),
-      read("timetable", "2616400102", true),
       read("sports", "2616400103", false),
       read("water", "2616400105", true),
     ]),
@@ -213,10 +158,10 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
         kind: "notice",
         title: n.type === "urgent" ? `Urgent: ${n.title}` : n.type === "known_issue" ? `Known issue: ${n.title}` : `New ${n.type}: ${n.title}`,
         body: n.summary,
-        link: `${n.module === "academic" ? "/education/notices" : "/hostel/notices"}?n=${ids.get(n.key)}`,
+        link: `/hostel/notices?n=${ids.get(n.key)}`,
         created_at: new Date(now - n.hoursAgo * H).toISOString(),
       })),
   );
   must(await db.from("notifications").insert(bell), "notice notifications");
-  console.log("✔ 5 notices (1 pinned, 1 urgent, 1 known issue, 1 academic with PDF, 1 event), each with a Hindi version");
+  console.log("✔ 4 notices (1 pinned, 1 urgent, 1 known issue, 1 event), each with a Hindi version");
 }

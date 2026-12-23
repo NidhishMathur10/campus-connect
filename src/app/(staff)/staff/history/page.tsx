@@ -4,7 +4,7 @@ import { Search } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { HistoryView } from "@/components/staff/history-view";
 import { Button } from "@/components/ui/button";
-import { ACADEMIC_CATEGORIES, categoriesFor, HOSTEL_CATEGORIES, SECURITY_CATEGORIES } from "@/config/routing";
+import { HOSTEL_CATEGORIES, SECURITY_CATEGORIES } from "@/config/routing";
 import { TICKET_STATUSES } from "@/config/statuses";
 import { requireProfile } from "@/lib/auth";
 import { normaliseTicketNo } from "@/lib/format";
@@ -30,7 +30,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const profile = await requireProfile(["staff", "academic_office", "security_officer", "arc", "warden", "dean", "hod"]);
+  const profile = await requireProfile(["staff", "security_officer", "arc", "warden", "dean"]);
   const sp = await searchParams;
   const filters = parseHistoryFilters(sp);
   const selected = sp.t ? normaliseTicketNo(sp.t) : null;
@@ -45,13 +45,11 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const categories =
     profile.role === "warden"
       ? HOSTEL_CATEGORIES
-      : profile.role === "hod"
-        ? categoriesFor("academic")
         : profile.role === "security_officer" || profile.role === "arc"
           ? SECURITY_CATEGORIES
-          : [...new Set<string>([...HOSTEL_CATEGORIES, ...ACADEMIC_CATEGORIES, ...(profile.role === "dean" ? SECURITY_CATEGORIES : [])])];
+          : [...new Set<string>([...HOSTEL_CATEGORIES, ...(profile.role === "dean" ? SECURITY_CATEGORIES : [])])];
   const assignees =
-    ["staff", "academic_office", "security_officer", "arc"].includes(profile.role)
+    ["staff", "security_officer", "arc"].includes(profile.role)
       ? staff.filter((s) => s.department === profile.department)
       : staff;
 

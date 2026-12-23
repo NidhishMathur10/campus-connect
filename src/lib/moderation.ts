@@ -34,7 +34,7 @@ export async function logModeration(
 
 export interface ModerationFlag {
   user_id: string;
-  /** Roll number for students, name for faculty. */
+  /** Roll number for students, otherwise the name. */
   who: string;
   blocks: number;
   last_at: string;

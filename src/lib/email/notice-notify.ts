@@ -17,7 +17,7 @@ import { deliverAlert } from "./lost-found-notify";
 
 /** Where a student reads a notice (the module page that lists it). */
 export const noticePath = (n: Pick<Notice, "id" | "module">) =>
-  `${n.module === "academic" ? "/education/notices" : "/hostel/notices"}?n=${n.id}`;
+  `/hostel/notices?n=${n.id}`;
 
 type StudentRow = Person & { hostel: string | null; wing: string | null; room: string | null };
 
@@ -31,7 +31,7 @@ async function audienceOf(n: Pick<Notice, "audience">): Promise<Person[]> {
 
 /** The department that fixes this kind of known issue (from the routing guide), if the notice names a category. */
 function departmentOf(n: Pick<Notice, "module" | "category">): string | null {
-  if ((n.module !== "hostel" && n.module !== "academic") || !n.category) return null;
+  if (n.module !== "hostel" || !n.category) return null;
   return ROUTING[n.module].find((r) => r.category === n.category)?.departments[0] ?? null;
 }
 

@@ -12,7 +12,7 @@ import { getBoardData, getStaffTicketDetail } from "@/lib/tickets/staff-queries"
 export const metadata: Metadata = { title: "Ticket Board" };
 
 export default async function StaffBoardPage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
-  const profile = await requireProfile(["staff", "academic_office", "security_officer", "arc", "warden", "dean", "hod"]);
+  const profile = await requireProfile(["staff", "security_officer", "arc", "warden", "dean"]);
   const { t } = await searchParams;
   const selected = t ? normaliseTicketNo(t) : null;
   const viewer = { id: profile.id, role: profile.role, department: profile.department };
@@ -31,11 +31,9 @@ export default async function StaffBoardPage({ searchParams }: { searchParams: P
       ? "All hostel tickets"
       : profile.role === "dean"
         ? "All tickets · read-only"
-        : profile.role === "hod"
-          ? "Academic tickets · read-only"
-          : (profile.department ?? "Your department");
+        : (profile.department ?? "Your department");
 
-  const canToggleLeave = profile.role === "staff" || profile.role === "academic_office";
+  const canToggleLeave = profile.role === "staff";
   const actions =
     canToggleLeave || profile.role === "warden" || profile.role === "dean" ? (
       <>

@@ -19,7 +19,7 @@ async function loadOwn(
   const escalation = data as Escalation | null;
   if (!escalation) return { ok: false, error: "Unknown escalation." };
   if (!canActOnEscalation(profile, escalation)) {
-    return { ok: false, error: `Only the ${escalation.target_role === "dean" ? "Dean" : "HOD"} can act on this escalation.` };
+    return { ok: false, error: "Only the Dean can act on this escalation." };
   }
   return { ok: true, profile, escalation };
 }
@@ -67,7 +67,7 @@ export async function addDirective(id: string, text: string): Promise<ActionResu
   if (error) return { ok: false, error: "Could not save the directive. Please try again." };
 
   const tickets = await linkedTickets(admin, escalation);
-  const who = profile.role === "dean" ? "Dean" : "HOD";
+  const who = "Dean";
   if (tickets.length) {
     const { error: evErr } = await admin.from("ticket_events").insert(
       tickets.map((t) => ({

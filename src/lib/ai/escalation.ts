@@ -11,7 +11,7 @@ export const EscalationBriefSchema = z.object({
   brief: z
     .string()
     .describe("3-4 short lines: what is happening, for how long, how many students are affected, what has been tried so far"),
-  recommended_action: z.string().describe("One or two sentences: the concrete decision or instruction the Dean/HOD should give"),
+  recommended_action: z.string().describe("One or two sentences: the concrete decision or instruction the Dean should give"),
   urgency_reason: z.string().describe("One sentence: why this needs senior attention now"),
 });
 export type EscalationBrief = z.infer<typeof EscalationBriefSchema>;
@@ -28,7 +28,7 @@ export interface EscalationContext {
   /** Hostel rooms involved (floor-level issues). */
   rooms?: string[];
   affectedCount: number;
-  /** Warden/HOD's own words for manual escalations. */
+  /** Warden's own words for manual escalations. */
   manualNote?: string | null;
   tickets: {
     ticket_no: string;

@@ -1,5 +1,4 @@
 import "server-only";
-import { FACULTY_ROLES } from "@/config/faculty";
 import type { Role } from "@/config/roles";
 import { CONFIDENTIAL_REPORTER } from "@/config/safety";
 import { CLOSED_ON_BOARD_DAYS, OPEN_STATUSES, TICKET_STATUSES, type TicketStatus } from "@/config/statuses";
@@ -9,17 +8,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { EscalationReason, EscalationStatus, Profile, Ticket, TicketEvent } from "@/lib/types";
 import { ASSIGNABLE_ROLES, boardScope, canSeeReporter, canViewStaffTicket, type Viewer } from "./access";
 
-/** Set when a faculty member (teacher / HOD / academic office) reported the ticket. */
-export interface FacultyReporter {
-  name: string;
-  role: Role;
-}
-
 export interface BoardTicket extends Ticket {
   /** Students who joined with "Me too" (not counting the reporter). */
   follower_count: number;
-  /** Faculty reporter, or null for student reports. */
-  faculty_reporter: FacultyReporter | null;
 }
 
 export interface StaffMember {
@@ -55,8 +46,6 @@ export function scoped<Q>(query: Q, scope: Scope): Q {
   // Typed loosely on purpose: supabase-js builder generics are too deep to constrain here.
   type Filterable = { eq(column: string, value: string): Filterable; or(filters: string): Filterable };
   let q = query as unknown as Filterable;
-  // Teacher concerns live on /concerns (HOD / Dean), never on the generic board or history.
-  q = q.eq("teacher_complaint", "false");
   if (scope.module) q = q.eq("module", scope.module);
   if (scope.or) q = q.or(scope.or);
   return q as unknown as Q;
@@ -78,16 +67,6 @@ async function followerCounts(ticketIds: string[]): Promise<Map<string, number>>
   return counts;
 }
 
-/** Who reported each academic ticket, when it was a faculty member (service role: staff can't always read profiles). */
-async function facultyReporters(rows: Ticket[]): Promise<Map<string, FacultyReporter>> {
-  const map = new Map<string, FacultyReporter>();
-  const ids = [...new Set(rows.filter((t) => t.module === "academic").map((t) => t.reporter_id))];
-  if (ids.length === 0) return map;
-  const { data } = await createAdminClient().from("profiles").select("id, full_name, role").in("id", ids).in("role", FACULTY_ROLES);
-  for (const p of data ?? []) map.set(p.id, { name: p.full_name, role: p.role as Role });
-  return map;
-}
-
 /**
  * Safety reports whose photo shows people: only the Anti-Ragging Committee and the Dean may see the
  * photo. The URL is removed here, on the server, so it never reaches other staff's browsers.
@@ -99,12 +78,8 @@ export function redactPhoto<T extends Ticket>(t: T, viewer: Pick<Viewer, "role">
 }
 
 async function withFollowers(rows: Ticket[]): Promise<BoardTicket[]> {
-  const [counts, faculty] = await Promise.all([followerCounts(rows.map((t) => t.id)), facultyReporters(rows)]);
-  return rows.map((t) => ({
-    ...t,
-    follower_count: counts.get(t.id) ?? 0,
-    faculty_reporter: faculty.get(t.reporter_id) ?? null,
-  }));
+  const counts = await followerCounts(rows.map((t) => t.id));
+  return rows.map((t) => ({ ...t, follower_count: counts.get(t.id) ?? 0 }));
 }
 
 export async function listAssignableStaff(): Promise<StaffMember[]> {
@@ -119,7 +94,7 @@ export async function listAssignableStaff(): Promise<StaffMember[]> {
 
 /** "Resolved by me" + average rating of tickets assigned to me. */
 async function myStats(viewer: Viewer): Promise<BoardStats["mine"]> {
-  if (!["staff", "academic_office", "security_officer", "arc"].includes(viewer.role)) return null;
+  if (!["staff", "security_officer", "arc"].includes(viewer.role)) return null;
   const supabase = await createClient();
   const [resolvedRes, ratedRes] = await Promise.all([
     supabase.from("ticket_events").select("ticket_id").eq("actor_id", viewer.id).eq("to_status", "Resolved"),
@@ -266,14 +241,12 @@ export interface LinkedEscalation {
 
 export interface StaffTicketDetail {
   ticket: Ticket;
-  /** Escalations covering this ticket (only for roles that can open them: warden/dean/HOD). */
+  /** Escalations covering this ticket (only for roles that can open them: warden/dean). */
   escalations: LinkedEscalation[];
   events: TicketEvent[];
   reporter: ReporterInfo | null;
   /** True when the reporter asked to hide their name and this viewer may not see it. */
   reporterHidden: boolean;
-  /** Set when a faculty member reported this ticket. */
-  faculty_reporter: FacultyReporter | null;
   followerCount: number;
   /** Set when duplicate_of points somewhere (flagged or merged). */
   original: DuplicateOriginal | null;
@@ -337,10 +310,6 @@ export async function getStaffTicketDetail(ticketNo: string, viewer: Viewer): Pr
     events,
     reporter: (reporterRes.data as ReporterInfo | null) ?? null,
     reporterHidden,
-    faculty_reporter:
-      reporterRes.data && FACULTY_ROLES.includes((reporterRes.data as ReporterInfo).role)
-        ? { name: (reporterRes.data as ReporterInfo).full_name, role: (reporterRes.data as ReporterInfo).role }
-        : null,
     followerCount: followersRes.count ?? 0,
     original,
   };

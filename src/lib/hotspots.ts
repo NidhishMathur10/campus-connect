@@ -6,7 +6,7 @@ import type { TicketModule } from "@/config/routing";
  *  - place = room number           → "same room + category" (hostel rooms)
  *  - place = "@Corridor" etc.      → same common area
  *  - place = "*"                   → FLOOR-LEVEL: several different rooms on one floor
- *  - no place (4 segments)         → whole building/floor (academic blocks, messes, gym…)
+ *  - no place (4 segments)         → whole building/floor (messes, gym…)
  */
 export interface HotspotFields {
   module: TicketModule;

@@ -33,7 +33,6 @@ const TEMPLATE_LABELS: Record<string, string> = {
   ticket_merged: "Merged",
   staff_assigned: "Assigned to staff",
   escalation: "Escalation",
-  teacher_answered: "Teacher answered",
   confidential_update: "Confidential update",
   sla_reminder: "Deadline reminder",
   sla_reassigned: "Reassigned",
@@ -50,7 +49,7 @@ const FILTERS = [
 ] as const;
 
 export default async function NotificationLogPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  const profile = await requireProfile(["warden", "dean", "hod", "security_officer"]);
+  const profile = await requireProfile(["warden", "dean", "security_officer"]);
   const { status } = await searchParams;
   const failedOnly = status === "failed";
 
@@ -72,13 +71,8 @@ export default async function NotificationLogPage({ searchParams }: { searchPara
     );
   }
 
-  // HOD: academic tickets only. Security officer: Safety & Security tickets (never confidential ones) and Lost & Found only.
-  if (profile.role === "hod") {
-    rows = rows.filter((r) => {
-      const t = r.ticket_id ? tickets.get(r.ticket_id) : null;
-      return !!t && t.module === "academic" && !t.is_confidential && r.template !== "confidential_update";
-    });
-  } else if (profile.role === "security_officer") {
+  // Security officer: Safety & Security tickets (never confidential ones) and Lost & Found only.
+  if (profile.role === "security_officer") {
     rows = rows.filter((r) => {
       if (r.template.startsWith("lf_")) return true;
       const t = r.ticket_id ? tickets.get(r.ticket_id) : null;

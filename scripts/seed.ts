@@ -1,6 +1,6 @@
 /**
- * npm run seed — creates demo accounts + realistic tickets, escalations and Q&A.
- * Re-runnable: wipes ALL tickets, escalations and Q&A first, then rebuilds them.
+ * npm run seed — creates demo accounts + realistic tickets and escalations.
+ * Re-runnable: wipes ALL tickets and escalations first, then rebuilds them.
  * Demo accounts are updated in place (password reset to demo1234).
  */
 import "./load-env";
@@ -8,8 +8,6 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { loginIdToEmail } from "../src/config/college";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, demoAccountEmail } from "../src/config/demo-accounts";
 import { collegeEmailDomain } from "../src/config/email";
-import { currentTerm } from "../src/config/feedback";
-import { defaultSubjectsFor } from "../src/config/subjects";
 import { DAILY_EXTRAS, DAY_NAMES, DEFAULT_MENU, DEFAULT_TIMINGS, MEALS, MENU_FOOTER_NOTE, MENU_SEMESTER, MENU_TITLE, MESS_TZ } from "../src/config/mess";
 import { seedNotices } from "./seed-notices";
 import {
@@ -42,6 +40,12 @@ const db: SupabaseClient = createClient(url, serviceKey, {
 function must<T>(result: { data: T; error: { message: string } | null }, what: string): T {
   if (result.error) throw new Error(`${what}: ${result.error.message}`);
   return result.data;
+}
+
+/** Seeding wipes data, so never run it against the database the hackathon version uses (it has Q&A tables). */
+async function refuseHackathonDatabase() {
+  const { error } = await db.from("questions").select("id").limit(1);
+  if (!error) throw new Error("This is the hackathon database. Point .env.local at a new Supabase project before seeding.");
 }
 
 // ---------------------------------------------------------------------------
@@ -110,7 +114,6 @@ async function seedAccounts() {
         on_leave: a.onLeave ?? false,
         preferred_buildings: a.preferredBuildings ?? [],
         last_assigned_at: null,
-        subjects: a.role === "teacher" ? defaultSubjectsFor(a.loginId) : [],
       }),
       `profile ${email}`,
     );
@@ -147,12 +150,6 @@ async function wipe() {
   // Equipment loans cascade from items.
   must(await db.from("equipment_items").delete().not("id", "is", null), "wipe sports equipment");
   // Cascades to doubt messages.
-  must(await db.from("doubt_threads").delete().not("id", "is", null), "wipe doubts");
-  must(await db.from("teacher_feedback").delete().not("id", "is", null), "wipe teacher feedback");
-  must(await db.from("feedback_summaries").delete().not("subject", "is", null), "wipe feedback summaries");
-  must(await db.from("identity_reveal_log").delete().not("id", "is", null), "wipe identity log");
-  must(await db.from("questions").delete().not("id", "is", null), "wipe questions");
-  // Cascades to notice reads, followers and the log.
   must(await db.from("notices").delete().not("id", "is", null), "wipe notices");
   must(await db.from("notifications").delete().not("id", "is", null), "wipe notifications");
   must(await db.from("email_log").delete().not("id", "is", null), "wipe email log");
@@ -162,7 +159,7 @@ async function wipe() {
   if (error) console.warn(`! Could not reset ticket numbers (${error.message}). Did you run schema.sql?`);
   const lf = await db.rpc("reset_lost_found_seq");
   if (lf.error) console.warn(`! Could not reset Lost & Found numbers (${lf.error.message}). Did you re-run schema.sql?`);
-  console.log("✔ Cleared old tickets, escalations and Q&A");
+  console.log("✔ Cleared old tickets and escalations");
 }
 
 // ---------------------------------------------------------------------------
@@ -184,7 +181,6 @@ interface SeedTicket {
   /** Why the priority differs from the guide's default (shown in the AI panel). */
   priorityReason?: string;
   hazard?: boolean;
-  /** Omitted for records issues (attendance, timetable, marks). */
   building?: string;
   floor?: string;
   /** Hostel room number; common areas use `spot` instead. */
@@ -391,88 +387,6 @@ const TICKETS: SeedTicket[] = [
     issue: "Washing machine not working (ID unknown)", category: "Laundry", building: "Old Hostel", floor: "Basement", spot: "Laundry machine",
     status: "Submitted", detailsIncomplete: true,
   },
-  // --- Academic tickets
-  // Hotspot: 3 projector tickets on Block B 2nd floor in 30 days (→ recurring escalation to HOD)
-  {
-    key: "proj1", module: "academic", reporter: "2616400102", ago: 21 * D,
-    text: "Projector in B-201 keeps switching off every 10 minutes during lectures",
-    title: "Projector in B-201 keeps switching off", summary: "The projector in classroom B-201 (Block B, 2nd floor) turns itself off roughly every 10 minutes, interrupting lectures. Likely overheating or a lamp fault.",
-    issue: "Projector shutting down repeatedly", category: "Classroom Facilities", department: "Electrical Maintenance",
-    building: "Block B", floor: "2nd", spot: "Classroom B-201", status: "Closed", assignee: "suresh", rating: 3, feedback: "Worked for a week, then the same problem.", escalated: true,
-  },
-  {
-    key: "proj2", module: "academic", reporter: "2616400103", ago: 11 * D,
-    text: "B-205 projector image is very dim and yellow, nobody at the back can read the slides",
-    title: "Dim, yellow projector image in B-205", summary: "The projector in classroom B-205 (Block B, 2nd floor) shows a very dim, yellowish image that can't be read from the back rows. The lamp probably needs replacing.",
-    issue: "Dim projector (lamp failing)", category: "Classroom Facilities", department: "Electrical Maintenance",
-    building: "Block B", floor: "2nd", spot: "Classroom B-205", status: "Resolved", assignee: "dinesh", escalated: true,
-  },
-  {
-    key: "projector", module: "academic", reporter: "2616400101", ago: 2 * D,
-    text: "Projector in B-204 shows 'no signal' from the HDMI cable, teacher couldn't show slides",
-    title: "Projector shows no signal in B-204", summary: "The projector in classroom B-204 shows 'No signal' over HDMI, so lectures can't use slides.",
-    issue: "Projector HDMI no signal", category: "Classroom Facilities", department: "Electrical Maintenance",
-    building: "Block B", floor: "2nd", spot: "Classroom B-204", status: "Assigned", assignee: "dinesh", escalated: true,
-  },
-  {
-    key: "benches", module: "academic", reporter: "2616400103", ago: 4 * D,
-    text: "3 benches are broken in C-101, students have to stand during the lecture",
-    title: "Broken benches in C-101", summary: "Three benches in classroom C-101 are broken and some students have to stand during lectures.",
-    issue: "Broken benches", category: "Classroom Facilities", department: "Estate / Maintenance",
-    building: "Block C", floor: "1st", spot: "Classroom C-101", status: "In Progress", assignee: "mahesh",
-  },
-  {
-    key: "lab", module: "academic", reporter: "2616400102", ago: 7 * D,
-    text: "Python and VS Code are not installed on about 10 systems in Lab D-2",
-    title: "Python missing on 10 lab PCs", summary: "About 10 computers in Lab D-2 don't have Python and VS Code installed, blocking programming lab work.",
-    issue: "Required software missing on lab PCs", category: "Lab Equipment",
-    building: "Block D", floor: "Ground", spot: "Lab D-2", status: "Closed", assignee: "gupta", rating: 4,
-  },
-  {
-    key: "attendance", module: "academic", reporter: "2616400101", ago: 3 * D,
-    text: "My attendance for Basic Electrical (Section B, Sem 1) shows 40% on the portal but I attended all classes",
-    title: "Wrong attendance in Basic Electrical", summary: "The attendance portal shows 40% for Basic Electrical (Section B, Semester 1) although the student says they attended all classes. Records need checking.",
-    issue: "Attendance record error", category: "Academic Admin",
-    status: "Submitted",
-  },
-  {
-    key: "clash", module: "academic", reporter: "2616400103", ago: 1 * D,
-    text: "Mathematics tutorial and Programming lab are clashing on Thursday 2pm for section B",
-    title: "Timetable clash on Thursday 2pm", summary: "For section B, the Mathematics tutorial and the Programming lab are both scheduled on Thursday at 2 pm.",
-    issue: "Timetable clash", category: "Academic Admin",
-    status: "In Progress", assignee: "kapoor",
-  },
-  {
-    key: "books", module: "academic", reporter: "2616400102", ago: 5 * D,
-    text: "Only 2 copies of HC Verma physics book in library for 120 students",
-    title: "Too few copies of HC Verma", summary: "The library has only two copies of the HC Verma Physics textbook for about 120 students.",
-    issue: "Textbook shortage", category: "Library",
-    building: "Block A", floor: "1st", spot: "Library", status: "Assigned", assignee: "nair",
-  },
-  {
-    key: "libac", module: "academic", reporter: "2616400101", ago: 14 * D,
-    text: "AC in the library reading hall is not cooling at all, very hot to sit and study",
-    title: "Library reading hall AC not cooling", summary: "The AC in the library reading hall (Block A) isn't cooling, making it too hot to study.",
-    issue: "AC not cooling in reading hall", category: "Library",
-    building: "Block A", floor: "1st", spot: "Library reading hall",
-    status: "Closed", assignee: "nair", rating: 2, feedback: "Took too long to fix.",
-  },
-  {
-    key: "mic", module: "academic", reporter: "2616400103", ago: 9 * D,
-    text: "Mic in A-301 lecture hall keeps crackling, can't hear the teacher at the back",
-    title: "Crackling mic in A-301", summary: "The microphone in lecture hall A-301 crackles, so students at the back can't hear the teacher.",
-    issue: "Faulty classroom microphone", category: "Classroom Facilities", department: "Electrical Maintenance",
-    building: "Block A", floor: "3rd", spot: "Lecture hall A-301", status: "Resolved", assignee: "suresh",
-  },
-  // --- Reported by faculty (CLAUDE.md §14): Prof. Khan, class about to start -> High
-  {
-    key: "facproj", module: "academic", reporter: "khan", ago: 3 * H,
-    text: "Projector in C-204 is not turning on at all, I have my Programming lecture there at 2 pm and 70 students are coming.",
-    title: "Projector not turning on in C-204", summary: "The projector in classroom C-204 (Block C, 2nd floor) does not switch on. The faculty member has a Programming lecture there at 2 pm, so a scheduled class is affected.",
-    issue: "Projector not powering on before a scheduled lecture", category: "Classroom Facilities", department: "Electrical Maintenance",
-    priority: "High", priorityReason: "Disrupts a scheduled class",
-    building: "Block C", floor: "2nd", spot: "Classroom C-204", status: "In Progress", assignee: "suresh",
-  },
   // --- Safety & Security (CLAUDE.md §12)
   {
     key: "ragging", module: "security", reporter: "2616400103", ago: 20 * H, confidential: true, hideIdentity: true, escalated: true,
@@ -625,7 +539,7 @@ async function seedTickets() {
         created_at: when,
       });
 
-    ev("created", reporter, created.toISOString(), null, "Submitted", `Reported via ${MODULE_LABELS[t.module]}${reporter.role === "teacher" ? " by faculty" : ""}${t.confidential ? " (confidential)" : ""}`);
+    ev("created", reporter, created.toISOString(), null, "Submitted", `Reported via ${MODULE_LABELS[t.module]}${t.confidential ? " (confidential)" : ""}`);
     if (t.duplicateOf) {
       ev("duplicate_flagged", null, at(0.01), null, null, `Possible duplicate (${Math.round((t.duplicateScore ?? 0) * 100)}% similar). ${t.duplicateReason ?? ""}`);
     }
@@ -649,9 +563,7 @@ async function seedTickets() {
         null,
         t.module === "security"
           ? "Escalated to the Dean of Student Affairs immediately because this is a safety report."
-          : t.module === "academic"
-            ? "Escalated to Head of Department for priority attention."
-            : "Escalated to Dean of Student Affairs for priority attention.",
+          : "Escalated to Dean of Student Affairs for priority attention.",
       );
     }
     if (assignee && reached(t.status, "Resolved")) {
@@ -668,27 +580,10 @@ async function seedTickets() {
 
   must(await db.from("ticket_events").insert(events), "ticket events");
 
-  // "Me too": Aarav has the same timetable clash Rahul reported.
-  const clashId = ids.get("clash")!;
-  const aarav = u("2616400101");
-  must(await db.from("ticket_followers").insert({ ticket_id: clashId, user_id: aarav.id }), "follower");
-  must(
-    await db.from("ticket_events").insert({
-      ticket_id: clashId,
-      actor_id: aarav.id,
-      actor_name: aarav.name,
-      actor_role: "student",
-      type: "me_too",
-      note: "Aarav Mehta has the same problem (Me too).",
-      created_at: new Date(now - 12 * H).toISOString(),
-    }),
-    "me too event",
-  );
-
   // The ticket_events trigger just "notified" students about seeded history — start with an empty bell.
   must(await db.from("notifications").delete().not("id", "is", null), "clear seed notifications");
 
-  console.log(`✔ ${TICKETS.length} tickets with ${events.length + 1} history events`);
+  console.log(`✔ ${TICKETS.length} tickets with ${events.length} history events`);
   return ids;
 }
 
@@ -749,23 +644,6 @@ async function seedEscalations(ids: Map<string, string>) {
         created_at: new Date(Date.now() - 3 * H).toISOString(),
       },
       {
-        module: "academic",
-        hotspot_key: "academic|Classroom Facilities|Block B|2nd",
-        reason: "recurring",
-        target_role: "hod",
-        // Priya, Rahul and Aarav each reported one projector
-        affected_count: 3,
-        brief_count: 3,
-        brief_model: "seed",
-        headline: "Block B 2nd floor projectors keep failing",
-        brief:
-          "Three projector complaints in 21 days from Block B 2nd floor classrooms: B-201 switching off every 10 minutes, a dim yellow image in B-205, and 'no signal' over HDMI in B-204.\nElectrical Maintenance fixed B-201, but the student says the fault came back after a week; B-205 is resolved and B-204 is still assigned.\nThree students reported them, and lectures on this floor regularly lose slides.",
-        recommended_action:
-          "Ask Electrical Maintenance to audit all Block B 2nd floor projectors (lamps, ventilation, HDMI cables) this week and budget replacement lamps instead of one-off repairs.",
-        urgency_reason: "Repeated projector failures disrupt lectures for every section that uses these rooms.",
-        created_at: new Date(Date.now() - 2 * D).toISOString(),
-      },
-      {
         module: "security",
         ticket_id: ids.get("ragging"),
         reason: "safety",
@@ -784,183 +662,7 @@ async function seedEscalations(ids: Map<string, string>) {
     ]),
     "escalations",
   );
-  console.log("✔ 5 escalations (room-level + floor-level hostel hotspots, academic hotspot, SLA breach, safety report)");
-}
-
-// ---------------------------------------------------------------------------
-// 5. Q&A
-// ---------------------------------------------------------------------------
-interface SeedQuestion {
-  author: string;
-  subject: string;
-  title: string;
-  body: string;
-  ago: number;
-  voters: string[];
-  answers: {
-    author: string;
-    body: string;
-    best?: boolean;
-    voters?: string[];
-    comments?: { author: string; body: string }[];
-  }[];
-}
-
-const QUESTIONS: SeedQuestion[] = [
-  {
-    author: "2616400101", subject: "Mathematics", ago: 6 * D, voters: ["2616400102", "2616400103"],
-    title: "Fastest way to find eigenvalues of a 3×3 matrix?",
-    body: "Solving the characteristic polynomial takes me forever in exams. Is there a shortcut for 3×3 matrices?",
-    answers: [
-      {
-        author: "das", best: true,
-        body: "Use the shortcut λ³ − (trace)λ² + (sum of principal 2×2 minors)λ − det = 0. Then try small integers (factors of det) as roots and divide out — usually one root is an integer, leaving a quadratic.",
-      },
-    ],
-  },
-  {
-    author: "2616400102", subject: "Programming", ago: 5 * D, voters: ["2616400101", "2616400103"],
-    title: "Difference between == and is in Python?",
-    body: "Sometimes `a is b` is True and sometimes False even when the values look equal. When should I use which?",
-    answers: [
-      {
-        author: "khan", best: true,
-        body: "`==` compares values; `is` checks whether both names point to the *same object*. Use `is` only for singletons like `None` (`if x is None`). Small ints and short strings are cached, which is why `is` sometimes looks like it works — don't rely on it.",
-        comments: [{ author: "2616400102", body: "That caching detail explains it, thank you!" }],
-      },
-      { author: "2616400103", body: "I think of it as: `==` → same content, `is` → same memory address (id).", voters: ["2616400101"] },
-    ],
-  },
-  {
-    author: "2616400103", subject: "Physics", ago: 4 * D, voters: ["2616400101"],
-    title: "Why does a charged particle move in a circle in a magnetic field?",
-    body: "If the magnetic force acts on it, why doesn't the speed change?",
-    answers: [
-      {
-        author: "das", best: true, voters: ["2616400101", "2616400102"],
-        body: "The magnetic force qv×B is always perpendicular to velocity, so it does no work — speed stays constant and only direction changes. A constant-magnitude force perpendicular to motion is exactly a centripetal force, giving r = mv/(qB).",
-      },
-    ],
-  },
-  {
-    author: "2616400101", subject: "Basic Electrical", ago: 2 * D, voters: ["2616400103"],
-    title: "Thevenin's theorem with a dependent source?",
-    body: "How do we find R_th when the circuit has a dependent source? Can we still just short the sources?",
-    answers: [],
-  },
-  {
-    author: "2616400102", subject: "Introduction to AI", ago: 3 * D, voters: [],
-    title: "Supervised vs unsupervised learning — simple example?",
-    body: "I get the definitions but can't think of a clear real-life example of each.",
-    answers: [
-      {
-        author: "khan",
-        body: "Supervised: predicting house prices from past sales where the price (label) is known. Unsupervised: grouping customers by shopping behaviour when no groups are given — the algorithm finds clusters itself.",
-      },
-    ],
-  },
-  {
-    author: "2616400103", subject: "Communication Skills", ago: 2 * D, voters: ["2616400102"],
-    title: "Tips to reduce stage fear before presentations?",
-    body: "My mind goes blank in the first minute of every presentation.",
-    answers: [
-      { author: "2616400102", body: "Memorise only your first two lines word-for-word. Once you get past the opening, it flows much easier." },
-    ],
-  },
-  {
-    author: "2616400101", subject: "Environmental Studies", ago: 1 * D, voters: [],
-    title: "Is the carbon-footprint assignment individual or group?",
-    body: "The brief doesn't say. Can we submit in pairs?",
-    answers: [],
-  },
-  {
-    author: "2616400102", subject: "General Studies", ago: 10 * H, voters: ["2616400101"],
-    title: "Good resources for the quantitative aptitude section?",
-    body: "Mid-sems are close — any books or websites you'd recommend?",
-    answers: [],
-  },
-  // Hindi question, still waiting for a teacher
-  {
-    author: "2616400103", subject: "Physics", ago: 20 * H, voters: ["2616400101", "2616400102"],
-    title: "न्यूटन का तीसरा नियम: अगर हर क्रिया की बराबर प्रतिक्रिया होती है तो चीज़ें हिलती कैसे हैं?",
-    body: "अगर घोड़ा गाड़ी को खींचता है और गाड़ी भी घोड़े को उतने ही बल से पीछे खींचती है, तो दोनों बल कैंसल क्यों नहीं हो जाते? कृपया आसान भाषा में समझाइए।",
-    answers: [
-      { author: "2616400101", body: "मुझे लगता है दोनों बल अलग-अलग चीज़ों पर लगते हैं, इसलिए कैंसल नहीं होते — पर पक्का नहीं पता।", voters: ["2616400102"] },
-    ],
-  },
-];
-
-async function seedQuestions() {
-  let answerCount = 0;
-  for (const q of QUESTIONS) {
-    const created = Date.now() - q.ago;
-    const answerAt = (i: number) => new Date(created + (i + 1) * 3 * H).toISOString();
-    // "answered" = a teacher has answered or a best answer is marked (same rule as the app).
-    const firstTeacher = q.answers.findIndex((a) => u(a.author).role === "teacher");
-    const question = must(
-      await db
-        .from("questions")
-        .insert({
-          author_id: u(q.author).id,
-          subject: q.subject,
-          title: q.title,
-          body: q.body,
-          status: firstTeacher >= 0 || q.answers.some((a) => a.best) ? "answered" : "open",
-          answered_at: firstTeacher >= 0 ? answerAt(firstTeacher) : null,
-          created_at: new Date(created).toISOString(),
-        })
-        .select("id")
-        .single(),
-      `question ${q.title}`,
-    ) as { id: string };
-
-    for (const [i, a] of q.answers.entries()) {
-      const answer = must(
-        await db
-          .from("answers")
-          .insert({
-            question_id: question.id,
-            author_id: u(a.author).id,
-            body: a.body,
-            created_at: answerAt(i),
-          })
-          .select("id")
-          .single(),
-        "answer",
-      ) as { id: string };
-      answerCount++;
-      if (a.voters?.length) {
-        must(
-          await db.from("answer_votes").insert(a.voters.map((v) => ({ answer_id: answer.id, user_id: u(v).id }))),
-          "answer votes",
-        );
-      }
-      if (a.best) {
-        must(await db.from("questions").update({ best_answer_id: answer.id }).eq("id", question.id), "best answer");
-      }
-      for (const c of a.comments ?? []) {
-        must(
-          await db.from("answer_comments").insert({
-            answer_id: answer.id,
-            author_id: u(c.author).id,
-            body: c.body,
-            created_at: new Date(created + (i + 2) * 3 * H).toISOString(),
-          }),
-          "comment",
-        );
-      }
-    }
-
-    if (q.voters.length) {
-      must(
-        await db
-          .from("question_votes")
-          .insert(q.voters.map((v) => ({ question_id: question.id, user_id: u(v).id }))),
-        "votes",
-      );
-    }
-  }
-  console.log(`✔ ${QUESTIONS.length} Q&A questions, ${answerCount} answers`);
+  console.log("✔ 4 escalations (room-level + floor-level hostel hotspots, SLA breach, safety report)");
 }
 
 // ---------------------------------------------------------------------------
@@ -1111,207 +813,6 @@ async function seedLostFound() {
 }
 
 // ---------------------------------------------------------------------------
-// 6. Ask my teacher: one doubt waiting 3 days (triggers the 48h reminder), one answered
-// ---------------------------------------------------------------------------
-async function seedDoubts() {
-  const mk = async (opts: {
-    student: string;
-    subject: string;
-    title: string;
-    status: "open" | "answered";
-    hoursAgo: number;
-    messages: { sender: "student" | "teacher"; by: string; body: string; hoursAgo: number }[];
-  }) => {
-    const created = new Date(Date.now() - opts.hoursAgo * H).toISOString();
-    const last = opts.messages[opts.messages.length - 1];
-    const thread = must(
-      await db
-        .from("doubt_threads")
-        .insert({
-          student_id: u(opts.student).id,
-          subject: opts.subject,
-          title: opts.title,
-          status: opts.status,
-          last_sender: last.sender,
-          last_message_at: new Date(Date.now() - last.hoursAgo * H).toISOString(),
-          answered_at: opts.status === "answered" ? new Date(Date.now() - last.hoursAgo * H).toISOString() : null,
-          created_at: created,
-        })
-        .select("id")
-        .single(),
-      "doubt thread",
-    )!;
-    must(
-      await db.from("doubt_messages").insert(
-        opts.messages.map((m) => ({
-          thread_id: thread.id,
-          author_id: u(m.by).id,
-          sender: m.sender,
-          body: m.body,
-          created_at: new Date(Date.now() - m.hoursAgo * H).toISOString(),
-        })),
-      ),
-      "doubt messages",
-    );
-  };
-
-  await mk({
-    student: "2616400101",
-    subject: "Mathematics",
-    title: "Why do we get two different answers when integrating by parts in a different order?",
-    status: "open",
-    hoursAgo: 72,
-    messages: [
-      {
-        sender: "student",
-        by: "2616400101",
-        hoursAgo: 72,
-        body: "I integrated x*e^x two ways (choosing u = x, then u = e^x) and the second one gave a messier answer. Is one of them wrong, or is it just harder?",
-      },
-    ],
-  });
-  await mk({
-    student: "2616400102",
-    subject: "Physics",
-    title: "What is the difference between speed and velocity in circular motion?",
-    status: "answered",
-    hoursAgo: 30,
-    messages: [
-      { sender: "student", by: "2616400102", hoursAgo: 30, body: "A car goes around a circular track at a constant 60 km/h. My book says its velocity is changing. How, if the speedometer never changes?" },
-      {
-        sender: "teacher",
-        by: "khan",
-        hoursAgo: 26,
-        body: "Speed is only a number (how fast). Velocity also has a direction. On a circle the direction keeps changing, so the velocity keeps changing even when the speed is constant. That change of velocity is why there is an acceleration towards the centre.",
-      },
-    ],
-  });
-  console.log("✔ 2 private doubts (1 waiting 3 days, 1 answered)");
-}
-
-// ---------------------------------------------------------------------------
-// 7. Anonymous teacher feedback (8 for Prof. Das / Mathematics) + one anonymous concern
-// ---------------------------------------------------------------------------
-async function seedFeedback() {
-  const term = currentTerm();
-  const das = u("das").id;
-  // clarity, doubt_solving, punctuality, fairness, respect + optional comment (+ neutral one-liner for the HOD)
-  const rows: [string, [number, number, number, number, number], string | null, string | null][] = [
-    ["2616400102", [5, 5, 4, 5, 5], "Explains every step on the board and always stays back to clear doubts.", "Praises the clear step-by-step explanations and willingness to stay back for doubts."],
-    ["2616400103", [4, 4, 5, 4, 5], "Very punctual and respectful. Sometimes goes a bit fast in the last ten minutes.", "Punctual and respectful; the pace speeds up near the end of class."],
-    ["2616400104", [5, 4, 4, 5, 4], null, null],
-    ["2616400105", [3, 3, 4, 4, 4], "Explains too fast when a topic is hard, and it is difficult to ask in a full class.", "Finds the pace too fast on difficult topics and finds it hard to ask questions in class."],
-    ["2616400106", [4, 5, 5, 5, 5], "Solved my doubt in the corridor in five minutes. Very approachable.", "Approachable and quick to resolve doubts outside class."],
-    ["2616400107", [4, 3, 4, 4, 4], "More solved examples before the test would help.", "Would like more solved examples before tests."],
-    ["2616400108", [5, 5, 5, 5, 5], null, null],
-    ["2616400109", [3, 4, 3, 4, 4], "Sometimes the class starts late, but the notes he shares are really good.", "Classes sometimes start late, though the shared notes are valued."],
-  ];
-  must(
-    await db.from("teacher_feedback").insert(
-      rows.map(([login, s, comment, neutral], i) => ({
-        student_id: u(login).id,
-        teacher_id: das,
-        subject: "Mathematics",
-        term,
-        clarity: s[0],
-        doubt_solving: s[1],
-        punctuality: s[2],
-        fairness: s[3],
-        respect: s[4],
-        comment,
-        neutral_summary: neutral,
-        moderation: "passed",
-        created_at: new Date(Date.now() - (2 + i) * D).toISOString(),
-      })),
-    ),
-    "teacher feedback",
-  );
-  // A cached AI summary so the demo works without Gemini; it is regenerated as soon as a 9th response arrives.
-  must(
-    await db.from("feedback_summaries").insert({
-      teacher_id: das,
-      subject: "Mathematics",
-      term,
-      response_count: rows.length,
-      model: "seed",
-      summary: {
-        overview: "Students rate the teaching very highly overall, especially the clarity of explanations and how approachable the teacher is outside class.",
-        strengths: ["Clear, step-by-step explanations", "Approachable and quick to resolve doubts", "Respectful and fair with students", "Helpful shared notes"],
-        concerns: ["The pace can feel fast on harder topics", "Classes occasionally start late"],
-        suggestions: ["Slow down on difficult topics and pause for questions", "Share more solved examples before tests"],
-      },
-    }),
-    "feedback summary",
-  );
-
-  // One anonymous concern (Rahul -> Prof. Khan, irregular classes), 1 day old and not yet acknowledged.
-  const khan = u("khan").id;
-  const rahul = u("2616400103").id;
-  const createdAt = new Date(Date.now() - 1 * D).toISOString();
-  const summary = "A student reports that several recent Physics lectures were skipped without notice, leaving the syllabus behind.";
-  const ticket = must(
-    await db
-      .from("tickets")
-      .insert({
-        module: "academic",
-        reporter_id: rahul,
-        original_text:
-          "Prof. Khan has skipped four of the last six Physics lectures without telling us beforehand. We wait in the classroom for twenty minutes and then leave. The syllabus is falling behind before the internal test.",
-        language: "en",
-        title: "Concern: Absence / irregular classes (Physics)",
-        summary,
-        category: "Teacher Concern",
-        department: "Head of Department",
-        priority: "Medium",
-        ai_meta: { model: "seed", moderation: "passed", manual_entry: true },
-        is_confidential: true,
-        hide_identity: true,
-        teacher_complaint: true,
-        status: "Submitted",
-        sla_due_at: null,
-        created_at: createdAt,
-        updated_at: createdAt,
-      })
-      .select("id, ticket_no")
-      .single(),
-    "concern ticket",
-  )!;
-  const concern = must(
-    await db
-      .from("teacher_concerns")
-      .insert({
-        ticket_id: ticket.id,
-        teacher_id: khan,
-        subject: "Physics",
-        term,
-        concern_category: "Absence / irregular classes",
-        happened_when: "Four of the last six Physics lectures, since mid-September",
-        neutral_summary: summary,
-        moderation: "passed",
-        created_at: createdAt,
-      })
-      .select("id")
-      .single(),
-    "teacher concern",
-  )!;
-  must(await db.from("teacher_concern_identity").insert({ concern_id: concern.id, reporter_id: rahul, teacher_id: khan, term }), "concern identity");
-  must(
-    await db.from("ticket_events").insert({
-      ticket_id: ticket.id,
-      actor_id: null,
-      actor_name: "CampusConnect",
-      actor_role: null,
-      type: "created",
-      to_status: "Submitted",
-      note: "Your concern was received. It is anonymous: the teacher will never see it, and your name is not shown to anyone.",
-      created_at: createdAt,
-    }),
-    "concern event",
-  );
-  console.log(`✔ ${rows.length} anonymous feedback entries for Prof. Das (Mathematics) + 1 anonymous concern (${ticket.ticket_no})`);
-}
-
-// ---------------------------------------------------------------------------
 // Sports equipment: inventory + a few live loans (one overdue). Aarav has none, for the reserve -> issue -> damaged-return demo.
 // ---------------------------------------------------------------------------
 async function seedSports() {
@@ -1411,14 +912,12 @@ async function seedMess() {
 // ---------------------------------------------------------------------------
 async function main() {
   console.log("Seeding CampusConnect…");
+  await refuseHackathonDatabase();
   await seedAccounts();
   await wipe();
   const ids = await seedTickets();
   await seedEscalations(ids);
-  await seedQuestions();
   await seedLostFound();
-  await seedDoubts();
-  await seedFeedback();
   await seedNotices(db, u);
   await seedSports();
   await seedMess();

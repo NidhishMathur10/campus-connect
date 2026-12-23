@@ -62,7 +62,7 @@ export const LF_EXPIRY_WARN_DAYS = 5;
 export const LF_PLACES = [...BUILDINGS, "Elsewhere on campus"] as const;
 
 /** Who can post lost / found items. */
-export const LF_REPORTER_ROLES: Role[] = ["student", "teacher", "hod", "academic_office"];
+export const LF_REPORTER_ROLES: Role[] = ["student"];
 /** Who manages the desk (approve claims, confirm matches, hand over, dispose). */
 export const LF_MANAGER_ROLES: Role[] = ["security_officer"];
 /** Who sees everything, including private details, roll numbers and the audit log. */

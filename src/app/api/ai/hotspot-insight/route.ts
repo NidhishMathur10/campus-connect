@@ -12,15 +12,14 @@ const BodySchema = z.object({ key: z.string().min(5).max(200), days: z.union([z.
 /** POST /api/ai/hotspot-insight — one-line Gemini recommendation for a hotspot, cached in hotspot_insights. */
 export async function POST(request: Request) {
   const { profile } = await getCurrentProfile();
-  const scope = profile ? insightsModule(profile, undefined) : "forbidden";
+  const scope = profile ? insightsModule(profile) : "forbidden";
   if (!profile || scope === "forbidden") return NextResponse.json({ ok: false, error: "Not allowed." }, { status: 403 });
 
   const parsed = BodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Missing hotspot key." }, { status: 400 });
   const { key, days, force } = parsed.data;
   const { module, category, building, floor, room, area, floorLevel } = parseHotspotKey(key);
-  if (module !== "hostel" && module !== "academic") return NextResponse.json({ ok: false, error: "Bad key." }, { status: 400 });
-  if (scope && scope !== module) return NextResponse.json({ ok: false, error: "Not allowed." }, { status: 403 });
+  if (module !== "hostel") return NextResponse.json({ ok: false, error: "Bad key." }, { status: 400 });
 
   const admin = createAdminClient();
   const now = Date.now();

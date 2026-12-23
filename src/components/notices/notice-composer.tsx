@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { ACADEMIC_BUILDINGS, FLOORS } from "@/config/locations";
 import {
   DEFAULT_EXPIRY_DAYS,
   describeAudience,
@@ -25,7 +24,6 @@ import {
   type NoticeType,
   type PosterRule,
 } from "@/config/notices";
-import { QA_SUBJECTS } from "@/config/qa";
 import type { ImproveNoticeResponse } from "@/app/api/ai/improve-notice/route";
 import { publishNotice, updateNotice } from "@/lib/notices/actions";
 import type { NoticeInput } from "@/lib/notices/input";
@@ -36,7 +34,6 @@ import { AttachmentPreview, attachmentName, NOTICE_TYPE_STYLES } from "./notice-
 
 const BUCKET = "notice-attachments";
 const MAX_BYTES = 10 * 1024 * 1024;
-const ALL_SUBJECTS = QA_SUBJECTS.filter((s) => s !== "Other");
 
 /** ISO <-> `datetime-local` value in the browser's timezone. */
 function toLocalInput(iso: string | null | undefined): string {
@@ -89,12 +86,10 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 export function NoticeComposer({
   userId,
   rule,
-  teacherSubjects,
   notice,
 }: {
   userId: string;
   rule: PosterRule;
-  teacherSubjects: string[];
   notice?: Notice;
 }) {
   const router = useRouter();
@@ -114,9 +109,6 @@ export function NoticeComposer({
   const [buildings, setBuildings] = useState<string[]>(a.buildings ?? []);
   const [floors, setFloors] = useState<string[]>(a.floors ?? []);
   const [wings, setWings] = useState<string[]>(a.wings ?? []);
-  const [subjects, setSubjects] = useState<string[]>(a.subjects ?? []);
-  const [blocks, setBlocks] = useState<string[]>(a.blocks ?? []);
-  const [blockFloors, setBlockFloors] = useState<string[]>(a.block_floors ?? []);
 
   /** undefined = keep what is saved, null = remove, string = a file uploaded just now. */
   const [attachment, setAttachment] = useState<{ path: string | null; name: string } | undefined>(undefined);
@@ -130,20 +122,17 @@ export function NoticeComposer({
   const [aiDone, setAiDone] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const targeting = rule.audience === "all-only" ? "none" : module === "hostel" ? "hostel" : module === "academic" ? "academic" : "none";
-  const subjectOptions = rule.ownSubjectsOnly ? ALL_SUBJECTS.filter((s) => teacherSubjects.includes(s)) : ALL_SUBJECTS;
-  const categories = module === "hostel" || module === "academic" ? KNOWN_ISSUE_CATEGORIES[module] : [];
+  const targeting = rule.audience === "all-only" ? "none" : module === "hostel" ? "hostel" : "none";
+  const categories = module === "hostel" ? KNOWN_ISSUE_CATEGORIES[module] : [];
 
   const audience: NoticeAudience = everyone || targeting === "none"
     ? { all: true }
-    : targeting === "hostel"
-      ? { buildings, floors, wings }
-      : { subjects, ...(type === "known_issue" ? { blocks, block_floors: blockFloors } : {}) };
+    : { buildings, floors, wings };
 
   function changeModule(next: NoticeModule) {
     setModule(next);
     setEveryone(true);
-    setBuildings([]); setFloors([]); setWings([]); setSubjects([]); setBlocks([]); setBlockFloors([]);
+    setBuildings([]); setFloors([]); setWings([]);
     setCategory(null);
   }
 
@@ -221,7 +210,7 @@ export function NoticeComposer({
     if (type === "known_issue" && !category) return void toast.error("Pick the category this known issue is about.");
     if (type === "event" && !eventAt) return void toast.error("Add the event date and time.");
     if (!everyone && targeting !== "none") {
-      const picked = targeting === "hostel" ? buildings.length + floors.length + wings.length : subjects.length + blocks.length + blockFloors.length;
+      const picked = buildings.length + floors.length + wings.length;
       if (picked === 0) return void toast.error('Pick who this is for, or choose "Everyone".');
     }
     const input: NoticeInput = {
@@ -379,30 +368,6 @@ export function NoticeComposer({
                   <Field label="Wing">
                     <Chips options={HOSTEL_WINGS} value={wings} onChange={setWings} />
                   </Field>
-                </div>
-              )}
-              {!everyone && targeting === "academic" && (
-                <div className="space-y-3 rounded-2xl border border-border bg-surface-2 p-4">
-                  <Field
-                    label="Subjects"
-                    hint={rule.ownSubjectsOnly ? "You can target the subjects you teach. Students see the subject on the notice." : "Students see the subject on the notice."}
-                  >
-                    {subjectOptions.length > 0 ? (
-                      <Chips options={subjectOptions} value={subjects} onChange={setSubjects} />
-                    ) : (
-                      <p className="text-sm text-text-muted">No subjects are assigned to you yet. Ask the warden or HOD, or choose Everyone.</p>
-                    )}
-                  </Field>
-                  {type === "known_issue" && (
-                    <>
-                      <Field label="Blocks" hint="Where the problem is. Reports from these places match this known issue.">
-                        <Chips options={ACADEMIC_BUILDINGS} value={blocks} onChange={setBlocks} />
-                      </Field>
-                      <Field label="Floors">
-                        <Chips options={FLOORS} value={blockFloors} onChange={setBlockFloors} />
-                      </Field>
-                    </>
-                  )}
                 </div>
               )}
               {!everyone && <p className="text-xs text-text-muted">Showing to: {describeAudience(audience)}</p>}

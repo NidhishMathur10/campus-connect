@@ -58,14 +58,12 @@ export async function getMyJobs(userId: string): Promise<JobsData> {
       .from("tickets")
       .select("*")
       .eq("assigned_to", userId)
-      .eq("teacher_complaint", false)
       .in("status", ACTIVE_STATUSES)
       .limit(200),
     supabase
       .from("tickets")
       .select("*")
       .eq("assigned_to", userId)
-      .eq("teacher_complaint", false)
       .in("status", ["Resolved", "Closed"])
       .gte("resolved_at", startOfTodayIST())
       .order("resolved_at", { ascending: false })

@@ -60,7 +60,7 @@ export function RegenerateBriefButton({ escalationId }: { escalationId: string }
   );
 }
 
-/** Dean / HOD controls: Acknowledge, Directive, Mark resolved. */
+/** Dean controls: Acknowledge, Directive, Mark resolved. */
 export function EscalationActions({
   escalationId,
   status,

@@ -1,6 +1,6 @@
 import { FloatBlobs } from "@/components/motion/float-blobs";
 import Link from "next/link";
-import { ArrowRight, Building2, Dumbbell, GraduationCap, Lock, Megaphone, PackageSearch, Search, ShieldCheck, Ticket } from "lucide-react";
+import { ArrowRight, Building2, Dumbbell, Lock, Megaphone, PackageSearch, Search, ShieldCheck, Ticket } from "lucide-react";
 import { UrgentNotices } from "@/components/notices/urgent-notices";
 import { unreadNoticeCount } from "@/lib/notices/queries";
 import { TrackBox } from "@/components/tickets/track-box";
@@ -8,7 +8,7 @@ import { LandingPage } from "@/components/landing/landing-page";
 import { getCurrentProfile, requireProfile } from "@/lib/auth";
 import { COLLEGE_NAME } from "@/config/college";
 import { CATEGORY_STYLES } from "@/config/styles";
-import { HOSTEL_CATEGORIES, ACADEMIC_CATEGORIES } from "@/config/routing";
+import { HOSTEL_CATEGORIES } from "@/config/routing";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TodayMenuCard } from "@/components/mess/today-menu-card";
 import { MESS_LABELS, messForStudent } from "@/config/mess";
@@ -66,7 +66,7 @@ export default async function StudentHome() {
         {/* Hostel & Campus — navy hero card */}
         <Link
           href="/hostel"
-          className="group relative flex min-h-72 animate-slide-up flex-col overflow-hidden rounded-3xl bg-surface-inverse p-7 text-text-inverse shadow-xl transition-transform hover:-translate-y-1"
+          className="group relative flex min-h-72 animate-slide-up flex-col overflow-hidden rounded-3xl bg-surface-inverse p-7 md:col-span-2 text-text-inverse shadow-xl transition-transform hover:-translate-y-1"
         >
           <div className="absolute -top-16 -right-16 size-56 rounded-full border-[28px] border-accent-blue/25" />
           <div className="relative grid size-14 place-items-center rounded-2xl bg-text-inverse/10">
@@ -95,35 +95,6 @@ export default async function StudentHome() {
           </span>
         </Link>
 
-        {/* Education — sky card */}
-        <Link
-          href="/education"
-          className="group relative flex min-h-72 animate-slide-up flex-col overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-surface-accent to-surface-accent-2 p-7 shadow-xl transition-transform [animation-delay:80ms] hover:-translate-y-1"
-        >
-          <div className="absolute -right-16 -bottom-16 size-56 rounded-full border-[28px] border-accent-violet/15" />
-          <div className="relative grid size-14 place-items-center rounded-2xl bg-primary text-primary-fg">
-            <GraduationCap className="size-7" />
-          </div>
-          <p className="eyebrow relative mt-6 text-accent-violet-text">Module 2</p>
-          <h2 className="relative mt-1 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">Education</h2>
-          <p className="relative mt-2 max-w-sm text-sm text-text-muted">
-            Report classroom, lab, library or academic-office issues — and ask doubts on the open Q&amp;A board.
-          </p>
-          <div className="relative mt-auto flex flex-wrap gap-1.5 pt-6 pr-16">
-            {ACADEMIC_CATEGORIES.slice(0, 4).map((c) => {
-              const Icon = CATEGORY_STYLES[c].icon;
-              return (
-                <span key={c} className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-text">
-                  <Icon className="size-3" /> {c}
-                </span>
-              );
-            })}
-          </div>
-          <span className="absolute right-6 bottom-6 grid size-11 place-items-center rounded-full bg-primary text-primary-fg transition-transform group-hover:translate-x-1">
-            <ArrowRight className="size-5" />
-          </span>
-        </Link>
-
         {/* Safety & Security — calm white card with a rose accent */}
         <Link
           href="/safety"
@@ -133,7 +104,7 @@ export default async function StudentHome() {
           <div className="relative grid size-14 place-items-center rounded-2xl bg-danger-solid text-danger-solid-fg">
             <ShieldCheck className="size-7" />
           </div>
-          <p className="eyebrow relative mt-6 text-danger-fg">Module 3</p>
+          <p className="eyebrow relative mt-6 text-danger-fg">Module 2</p>
           <h2 className="relative mt-1 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">Safety &amp; Security</h2>
           <p className="relative mt-2 max-w-sm text-sm text-text-muted">
             Ragging, harassment, threats, theft or a suspicious person — tell us safely.
@@ -157,7 +128,7 @@ export default async function StudentHome() {
           <div className="relative grid size-14 place-items-center rounded-2xl bg-warning-solid text-warning-solid-fg">
             <PackageSearch className="size-7" />
           </div>
-          <p className="eyebrow relative mt-6 text-warning-fg">Module 4</p>
+          <p className="eyebrow relative mt-6 text-warning-fg">Module 3</p>
           <h2 className="relative mt-1 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">Lost &amp; Found</h2>
           <p className="relative mt-2 max-w-sm text-sm text-text-muted">
             Lost something or found something? AI matches lost and found items and helps you get them back.

@@ -97,7 +97,7 @@ export async function createLostFoundItem(
   input: CreateLostFoundInput,
 ): Promise<ActionResult<{ id: string; item_no: string }>> {
   const profile = await requireReporter();
-  if (!profile) return { ok: false, error: "Only students and faculty can post lost or found items. Please log in again." };
+  if (!profile) return { ok: false, error: "Only students can post lost or found items. Please log in again." };
 
   const parsed = CreateSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Please check the form." };

@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { ACADEMIC_BUILDINGS, FLOORS } from "@/config/locations";
 import {
   AUDIENCE_ALL,
   HOSTEL_FLOORS,
@@ -11,7 +10,6 @@ import {
   type NoticeAudience,
   type PosterRule,
 } from "@/config/notices";
-import { QA_SUBJECTS } from "@/config/qa";
 
 /** Shared by the compose form (client) and the publish / update actions (server). */
 export const NoticeInputSchema = z.object({
@@ -28,9 +26,6 @@ export const NoticeInputSchema = z.object({
     buildings: z.array(z.string()).optional(),
     floors: z.array(z.string()).optional(),
     wings: z.array(z.string()).optional(),
-    subjects: z.array(z.string()).optional(),
-    blocks: z.array(z.string()).optional(),
-    block_floors: z.array(z.string()).optional(),
   }),
   /** undefined = leave as is, null = remove, string = a file just uploaded into the poster's own folder. */
   attachment_path: z.string().max(300).nullable().optional(),
@@ -46,11 +41,7 @@ const only = (values: string[] | undefined, allowed: readonly string[]) =>
   (values ?? []).filter((v, i, all) => allowed.includes(v) && all.indexOf(v) === i);
 
 /** Keeps only audience values this poster is allowed to target; empty = everyone. */
-export function sanitiseAudience(
-  rule: PosterRule,
-  audience: NoticeAudience,
-  teacherSubjects: string[],
-): NoticeAudience {
+export function sanitiseAudience(rule: PosterRule, audience: NoticeAudience): NoticeAudience {
   if (rule.audience === "all-only" || audience.all) return AUDIENCE_ALL;
   const out: NoticeAudience = {};
   const set = (key: keyof NoticeAudience, values: string[]) => {
@@ -61,17 +52,11 @@ export function sanitiseAudience(
     set("floors", only(audience.floors, HOSTEL_FLOORS));
     set("wings", only(audience.wings, HOSTEL_WINGS));
   }
-  if (rule.audience === "academic" || rule.audience === "campus") {
-    const subjects = QA_SUBJECTS.filter((s) => s !== "Other");
-    set("subjects", only(audience.subjects, rule.ownSubjectsOnly ? teacherSubjects : subjects));
-    set("blocks", only(audience.blocks, ACADEMIC_BUILDINGS));
-    set("block_floors", only(audience.block_floors, FLOORS));
-  }
   return Object.keys(out).length > 0 ? out : AUDIENCE_ALL;
 }
 
-/** A known issue needs a hostel / academic module and one of that module's routing categories. */
+/** A known issue needs the hostel module and one of its routing categories. */
 export function knownIssueCategoryOk(module: string, category: string | null | undefined): boolean {
-  if (module !== "hostel" && module !== "academic") return false;
+  if (module !== "hostel") return false;
   return !!category && (KNOWN_ISSUE_CATEGORIES[module] as readonly string[]).includes(category);
 }

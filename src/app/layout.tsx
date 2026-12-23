@@ -17,9 +17,9 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const TAGLINE = "Every campus complaint, tracked to resolution";
+const TAGLINE = "Every hostel complaint, tracked to resolution";
 const DESCRIPTION =
-  "Report campus issues in your own words, in Hindi or English. AI turns them into clear tickets, routes them to the right team and tracks them until they're fixed.";
+  "Report hostel issues in your own words, in Hindi or English. AI turns them into clear tickets, routes them to the right team and tracks them until they're fixed.";
 
 // Absolute base so link previews (WhatsApp, Slack...) get a full image URL.
 const siteUrl =

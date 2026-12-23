@@ -51,7 +51,7 @@ type Place = Pick<CandidateRow, "floor" | "room_no" | "scope">;
  *  - same room → yes (roommates get "Me too")
  *  - an issue that affects the whole floor / building covers every room on that floor / building
  *  - otherwise different rooms are never duplicates
- *  - no room on either side (common areas, messes, academic blocks): same floor, as before
+ *  - no room on either side (common areas, messes): same floor, as before
  */
 export function sharesPlace(fresh: Place, existing: Place): boolean {
   const newRoom = normaliseRoom(fresh.room_no);

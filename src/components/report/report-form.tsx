@@ -16,7 +16,7 @@ export interface ReportDraft {
   text: string;
   building: string | null;
   floor: string | null;
-  /** Free-text spot (classrooms, courts…), or the detail of an "Other" hostel common area. */
+  /** Free-text spot (courts, dining hall…), or the detail of an "Other" hostel common area. */
   spot: string;
   machineId: string | null;
   /** Hostel buildings: a room, or a shared (common) area. */
@@ -54,7 +54,7 @@ export function ReportForm({
   showMachines = true,
   noBuildingLabel,
   buildingLabel = "Building",
-  spotPlaceholder = "Classroom, lab, court 2, dining hall…",
+  spotPlaceholder = "Court 2, dining hall, treadmill area…",
   ownRoom,
   notice,
 }: {

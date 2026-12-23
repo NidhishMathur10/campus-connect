@@ -1,7 +1,7 @@
 import { DEPARTMENTS, SECURITY_DEPARTMENTS, TRIAGE_DEPARTMENT, type Department } from "./routing";
 
 /** Roles that work tickets and so can be auto-assigned. */
-export const AUTO_ASSIGN_ROLES = ["staff", "academic_office"] as const;
+export const AUTO_ASSIGN_ROLES = ["staff"] as const;
 
 /** Share of the SLA window after which the assignee gets one reminder. */
 export const SLA_REMINDER_FRACTION = 0.75;

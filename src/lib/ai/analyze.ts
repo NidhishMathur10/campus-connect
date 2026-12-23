@@ -8,23 +8,15 @@ import {
   floorFromRoom,
   HOSTEL_COMMON_AREAS,
   isHostelBuilding,
-  LIBRARY_BUILDING,
   locationsPromptText,
   normaliseRoom,
-  parseRoomCode,
   SCOPE_CATEGORIES,
   type Building,
   type TicketScope,
 } from "@/config/locations";
 import {
-  CLASS_DISRUPTION_REASON,
-  mentionsUpcomingClass,
-  type ReporterAudience,
-} from "@/config/faculty";
-import {
   categoriesFor,
   getRoutingRule,
-  NON_LOCATION_CATEGORIES,
   ROUTING,
   routingGuidePromptText,
   SAFETY_HAZARDS,
@@ -52,15 +44,13 @@ export interface AnalyzeInput {
   /** Round 2 only: the AI's questions and the student's reply. */
   followUp?: FollowUpAnswer | null;
   previousPhotoAnalysis?: PhotoAnalysis | null;
-  /** Who is reporting. Faculty can use the faculty-only academic categories and get the class-disruption rule. */
-  audience?: ReporterAudience;
 }
 
 /** Floors don't matter for these buildings (single-hall messes, gym, courts). */
 function floorNeeded(building: string | null): boolean {
   if (!building) return true;
   const kind = BUILDING_INFO[building as Building]?.kind;
-  return kind === "hostel" || kind === "academic";
+  return kind === "hostel";
 }
 
 /** In a mess the "spot" is the meal, which the Mess Food rule already asks for. */
@@ -95,36 +85,12 @@ function hostelQuestions(module: TicketModule, ai: string[], missing: string[], 
   return out;
 }
 
-const PLACE_QUESTION_RE = /block|room|which class|कमरा|कमरे|ब्लॉक/i;
-const CLASS_TIME_RE = /time|when|what time|कब|कितने बजे/i;
-const FACULTY_QUESTIONS = {
-  en: { place: "Which block and room is this in? (e.g. Block C, room C-204)", time: "What time is your class?" },
-  hi: { place: "यह किस ब्लॉक और कमरे में है? (जैसे ब्लॉक C, कमरा C-204)", time: "आपकी क्लास कितने बजे है?" },
-};
-
-/** Faculty follow-ups: make sure the block/room and (when a class is affected) the class time are asked. */
-function facultyQuestions(ai: string[], missing: string[], hindi: boolean): string[] {
-  const out = [...ai];
-  const lang = hindi ? "hi" : "en";
-  const gaps = missing.map((m) => m.toLowerCase());
-  const placeMissing = gaps.some((m) => /block|floor|room|spot|location/.test(m));
-  if (placeMissing && !out.some((q) => PLACE_QUESTION_RE.test(q))) out.push(FACULTY_QUESTIONS[lang].place);
-  if (gaps.some((m) => m.includes("class time")) && !out.some((q) => CLASS_TIME_RE.test(q))) {
-    out.push(FACULTY_QUESTIONS[lang].time);
-  }
-  return out;
-}
-
-function requiredDetailsText(module: TicketModule, audience: ReporterAudience): string {
+function requiredDetailsText(module: TicketModule): string {
   const perCategory = ROUTING[module]
-    .filter((r) => r.requiredDetails && (audience === "faculty" || !r.facultyOnly))
+    .filter((r) => r.requiredDetails)
     .map((r) => `- ${r.category}: ${r.requiredDetails}`)
     .join("\n");
-  const location =
-    module === "academic"
-      ? `- Classroom Facilities / Lab Equipment / Library${audience === "faculty" ? " / Electricity / Internet / Cleanliness" : ""}: the block (Block A-D), floor and room or lab number. Room codes like "B-204" mean Block B, 2nd floor (first digit = floor, 0 = Ground). The Library is in Block A.${audience === "faculty" ? " For a faculty report ALWAYS get both the block and the room." : ""}
-- Academic Admin (timetable, attendance, marks): NO physical location - never ask for block, floor or room.`
-      : `- Hostel (Old Hostel / New Hostel): building, floor, and EITHER the ROOM NUMBER OR, for a shared space, the common area (${HOSTEL_COMMON_AREAS.join(", ")}). Every room has its own attached washroom, bathroom and balcony and there are NO common washrooms, so NEVER ask which washroom or bathroom — the room number is enough (details go in the complaint text).
+  const location = `- Hostel (Old Hostel / New Hostel): building, floor, and EITHER the ROOM NUMBER OR, for a shared space, the common area (${HOSTEL_COMMON_AREAS.join(", ")}). Every room has its own attached washroom, bathroom and balcony and there are NO common washrooms, so NEVER ask which washroom or bathroom — the room number is enough (details go in the complaint text).
 - Water Supply (no water / low pressure), Electricity (power cut) and Internet (Wi-Fi outage / slow Wi-Fi): also the SCOPE — "Only your room, or other rooms on this floor too?" (scope_applies = true). For a single faulty item inside the room (a fan, a tap, a geyser, a LAN port) scope_applies = false and you must NOT ask.
 - Messes, Gym and Sports Complex: no room; floor is not needed, and for messes the meal is enough.`;
   return [location, perCategory]
@@ -201,29 +167,19 @@ RULES:
    - English example: "Thank you for telling us. Roughly when did this happen?"`;
 }
 
-/** Faculty reports: same intake, plus the "a class is affected" priority rule. */
-function facultyNote(): string {
-  return `
-THE REPORTER IS A FACULTY MEMBER (teacher / HOD / academic office), not a student. They report problems in the academic blocks (Blocks A-D): classroom facilities, lab equipment, library, academic admin, and electricity, Wi-Fi/internet or cleanliness in a block. Be concise and professional.
-CLASS RULE: if they mention a class, lecture, lab or exam that is happening now or soon (e.g. "I have a class at 2", "lecture in 10 minutes", "students are waiting") and the problem affects it, set disrupts_class = true, set priority to at least "High" (keep "Urgent" for safety hazards), and make the priority reason exactly "${CLASS_DISRUPTION_REASON}". If they mention a class but not when, add "class time" to missing_fields and ask when the class is. Otherwise disrupts_class = false.
-ALWAYS get the block AND the room (e.g. "Block C, room C-204") for any faculty report about a physical place; ask for whatever is missing in one question.
-`;
-}
-
-function systemPrompt(module: TicketModule, audience: ReporterAudience, hasPhoto: boolean): string {
+function systemPrompt(module: TicketModule, hasPhoto: boolean): string {
   if (module === "security") return securitySystemPrompt(hasPhoto);
-  const faculty = audience === "faculty";
   return `You are the complaint intake assistant of CampusConnect at ${COLLEGE_NAME}, an Indian college.
-${faculty ? "Faculty members" : "Students"} describe problems informally in English, Hindi or Hinglish. Turn each complaint into a clear, structured ticket.
+Students describe problems informally in English, Hindi or Hinglish. Turn each complaint into a clear, structured ticket.
 
-ROUTING GUIDE (${module === "hostel" ? "Hostel & Campus" : "Education / academic"} module):
-${routingGuidePromptText(module, audience)}
-${faculty ? facultyNote() : ""}
+ROUTING GUIDE (Hostel & Campus module):
+${routingGuidePromptText(module)}
+
 CAMPUS LOCATIONS:
 ${locationsPromptText()}
 ${hostelLayoutNote(module)}
 REQUIRED DETAILS:
-${requiredDetailsText(module, audience)}
+${requiredDetailsText(module)}
 
 ${moderationRules(module, hasPhoto)}
 
@@ -300,8 +256,7 @@ function normalise(
   raw: RawAnalysis,
   model: string,
 ): ComplaintAnalysis {
-  const audience = input.audience ?? "student";
-  const category = (pick(raw.category, categoriesFor(module, audience)) ?? "Other") as Category;
+  const category = (pick(raw.category, categoriesFor(module)) ?? "Other") as Category;
   const rule = getRoutingRule(module, category);
   const department: Department = rule.departments.includes(raw.department)
     ? raw.department
@@ -316,14 +271,6 @@ function normalise(
       : raw.is_safety_hazard
         ? "Urgent"
         : raw.priority;
-
-  // Faculty: a class happening now or soon raises the priority to at least High.
-  const classAffected =
-    audience === "faculty" && !isSecurity && (raw.disrupts_class || mentionsUpcomingClass(`${input.text} ${input.followUp?.answer ?? ""}`));
-  const raisedForClass = classAffected && (priority === "Low" || priority === "Medium");
-  const finalPriority = raisedForClass ? "High" : priority;
-  // Urgent safety hazards keep the AI's own reason; otherwise the class is why this is High.
-  const reasons = classAffected && finalPriority !== "Urgent" ? { ...raw.reasons, priority: CLASS_DISRUPTION_REASON } : raw.reasons;
 
   const ex = raw.extracted_location;
   const location: ComplaintLocation = {
@@ -362,21 +309,6 @@ function normalise(
     };
   }
 
-  // Academic module: room codes fill block + floor; the Library is in Block A;
-  // records issues (attendance, marks, timetable) have no physical location at all.
-  const noLocation = module === "academic" && NON_LOCATION_CATEGORIES.includes(category);
-  if (module === "academic" && !noLocation) {
-    const room = parseRoomCode(location.spot);
-    location.building ??= room?.building ?? null;
-    location.floor ??= room && room.building === location.building ? room.floor : null;
-    if (category === "Library") {
-      location.building ??= LIBRARY_BUILDING;
-      location.spot ??= "Library";
-    }
-  }
-  const needFloor = (building: string | null) =>
-    floorNeeded(building) && !(module === "academic" && category === "Library");
-
   // Hostel: a place is a ROOM NUMBER or a COMMON AREA (never "which washroom").
   const hostelPlace = module === "hostel" && isHostelBuilding(location.building);
   const placeKnown = !!location.room_no || !!location.spot;
@@ -390,14 +322,12 @@ function normalise(
   // Deterministic safety net for location gaps the model may have missed.
   const missing = [...raw.missing_fields];
   const has = (word: string) => missing.some((m) => m.toLowerCase().includes(word));
-  if (!noLocation) {
-    if (!location.building && !has("building") && !has("block")) missing.push(module === "academic" ? "block" : "building");
-    if (!location.floor && needFloor(location.building) && !has("floor")) missing.push("floor");
-    if (hostelPlace) {
-      if (!placeKnown && !has("room") && !has("common")) missing.push("room number or common area");
-    } else if (!location.spot && spotNeeded(location.building) && !has("spot") && !has("room")) {
-      missing.push(module === "academic" ? "room number" : "exact spot");
-    }
+  if (!location.building && !has("building") && !has("block")) missing.push("building");
+  if (!location.floor && floorNeeded(location.building) && !has("floor")) missing.push("floor");
+  if (hostelPlace) {
+    if (!placeKnown && !has("room") && !has("common")) missing.push("room number or common area");
+  } else if (!location.spot && spotNeeded(location.building) && !has("spot") && !has("room")) {
+    missing.push("exact spot");
   }
   if (category === "Laundry" && !location.machine_id && !has("machine")) missing.push("machine ID");
   if (scopeApplies && !scope) missing.push("scope");
@@ -406,15 +336,11 @@ function normalise(
   const filtered = missing.filter((m, i) => {
     const l = m.toLowerCase();
     if (missing.findIndex((x) => x.toLowerCase() === l) !== i) return false; // duplicates
-    const isLocation = /building|block|floor|spot|room|location|where/.test(l);
-    if (noLocation) return !isLocation;
-    if (module === "hostel") {
-      // Never ask which washroom — and the scope gap is added by us (below), not by the model.
-      if (WASHROOM_WORDS.test(l)) return false;
-      if (SCOPE_WORDS.test(l)) return l === "scope" && scopeApplies && !scope;
-    }
+    // Never ask which washroom — and the scope gap is added by us (above), not by the model.
+    if (WASHROOM_WORDS.test(l)) return false;
+    if (SCOPE_WORDS.test(l)) return l === "scope" && scopeApplies && !scope;
     if (l.includes("building") || l.includes("block")) return !location.building;
-    if (l.includes("floor")) return !location.floor && needFloor(location.building);
+    if (l.includes("floor")) return !location.floor && floorNeeded(location.building);
     if (hostelPlace && /spot|room|common|area/.test(l)) return !placeKnown;
     if (l.includes("spot") || l.includes("room")) return !location.spot && spotNeeded(location.building);
     if (l.includes("machine")) return !location.machine_id;
@@ -423,9 +349,7 @@ function normalise(
 
   const questions = input.followUp
     ? []
-    : audience === "faculty"
-      ? facultyQuestions(raw.follow_up_questions, filtered, DEVANAGARI.test(input.text)).slice(0, 3)
-      : hostelQuestions(module, raw.follow_up_questions, filtered, DEVANAGARI.test(input.text)).slice(0, 3);
+    : hostelQuestions(module, raw.follow_up_questions, filtered, DEVANAGARI.test(input.text)).slice(0, 3);
 
   const photo: PhotoAnalysis | null = input.photo
     ? raw.photo_analysis
@@ -439,12 +363,12 @@ function normalise(
     extracted_issue: raw.extracted_issue,
     category,
     department,
-    priority: finalPriority,
+    priority,
     is_safety_hazard: raw.is_safety_hazard,
     scope,
     is_emergency: false,
     confidence: raw.confidence,
-    reasons,
+    reasons: raw.reasons,
     photo_analysis: photo,
     location,
     missing_fields: filtered,
@@ -458,13 +382,12 @@ function normalise(
 export async function analyzeComplaint(
   input: AnalyzeInput,
 ): Promise<AiResult<ComplaintAnalysis>> {
-  const audience = input.audience ?? "student";
   const run = (i: AnalyzeInput) => {
     const prompt: Part[] = [textPart(userPrompt(i))];
     if (i.photo) prompt.push(imagePart(i.photo.base64, i.photo.mimeType));
     return generateStructured({
-      schema: buildAnalysisSchema(i.module, audience, !!i.photo),
-      system: systemPrompt(i.module, audience, !!i.photo),
+      schema: buildAnalysisSchema(i.module, !!i.photo),
+      system: systemPrompt(i.module, !!i.photo),
       prompt,
       timeoutMs: i.photo ? 35_000 : 25_000,
       // Abusive text and unsuitable photos must be classified, not blocked by Gemini's own filters.

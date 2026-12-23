@@ -11,7 +11,7 @@ export interface ModuleTab {
   badge?: number;
 }
 
-/** Pill tab bar for a module page (Hostel, Education); every tab is a plain link. */
+/** Pill tab bar for a module page (Hostel); every tab is a plain link. */
 export function ModuleTabs({ tabs, active }: { tabs: ModuleTab[]; active: string }) {
   return (
     <nav className="mb-6 flex w-full gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 shadow-sm sm:w-fit">

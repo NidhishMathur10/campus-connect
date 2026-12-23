@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { CLASS_DISRUPTION_REASON, mentionsUpcomingClass, type ReporterAudience } from "@/config/faculty";
 import { MODERATION_MESSAGES, type ModerationStatus } from "@/config/moderation";
 import { isHostelBuilding, normaliseRoom } from "@/config/locations";
 import { getRoutingRule, type TicketModule } from "@/config/routing";
@@ -97,12 +96,10 @@ function draftFromAnalysis(a: ComplaintAnalysis): TicketDraft {
 }
 
 /** Used when the AI is unavailable: the reporter picks the category by hand. */
-function manualDraft(d: ReportDraft, module: TicketModule, audience: ReporterAudience): TicketDraft {
+function manualDraft(d: ReportDraft, module: TicketModule): TicketDraft {
   const text = d.text.trim();
   const location = locationOf(d, module);
   const hazard = module !== "security" && HAZARD_WORDS.test(text);
-  // Faculty with a class happening now or soon: at least High, same as the AI rule.
-  const classSoon = audience === "faculty" && mentionsUpcomingClass(text);
   return {
     is_emergency: false,
     confidential_choice: true,
@@ -114,7 +111,7 @@ function manualDraft(d: ReportDraft, module: TicketModule, audience: ReporterAud
     language: DEVANAGARI.test(text) ? "hi" : "en",
     category: null,
     department: "",
-    priority: hazard ? "Urgent" : classSoon ? "High" : "Medium",
+    priority: hazard ? "Urgent" : "Medium",
     is_safety_hazard: hazard,
     photo_analysis: null,
     location,
@@ -138,16 +135,9 @@ const SAFETY_INTRO: Record<string, string> = {
   en: "Thank you for telling us — you did the right thing. This report is confidential. Just one or two things so the right people can help:",
 };
 
-/** Education: blocks only, and records issues (attendance, marks, timetable) need no place. */
-const ACADEMIC_FORM = {
-  buildingLabel: "Block",
-  noBuildingLabel: "No place — timetable, attendance or marks",
-  spotPlaceholder: "Room B-204, Lab D-2, Library reading hall…",
-};
-
 /**
  * Module-agnostic report flow: form → AI chat (one follow-up round) → preview →
- * duplicate check → ticket. The Education module reuses it with module="academic".
+ * duplicate check → ticket. Safety & Security reuses it with module="security".
  */
 export function ReportFlow({
   module,
@@ -156,14 +146,11 @@ export function ReportFlow({
   onEmergencyChange,
   textPlaceholder,
   ownRoom,
-  audience = "student",
   prefill,
 }: {
   /** Starting values for the form (e.g. "Report a problem with this meal"). */
   prefill?: Partial<Pick<ReportDraft, "text" | "building" | "spot">>;
   module: TicketModule;
-  /** Faculty get the faculty-only categories and the "class soon → High" rule; results go to My Reports. */
-  audience?: ReporterAudience;
   userId: string;
   buildings: readonly string[];
   /** Hostel module: the student's own hostel + room, pre-filled in the form. */
@@ -296,7 +283,7 @@ export function ReportFlow({
         // AI unavailable: never trap a real issue. The ticket is saved as "Not moderated".
         setAiFailed(true);
         setModStatus("unchecked");
-        goPreview(manualDraft(draft, module, audience));
+        goPreview(manualDraft(draft, module));
         return;
       }
       const a = res.analysis;
@@ -371,15 +358,11 @@ export function ReportFlow({
     }
     const rule = getRoutingRule(module, category);
     const urgent = isSecurity ? ticket.is_emergency : ticket.is_safety_hazard;
-    const classAffected =
-      audience === "faculty" &&
-      (finalAnalysis?.reasons.priority === CLASS_DISRUPTION_REASON || mentionsUpcomingClass(draft.text));
-    const atLeastHigh = classAffected && (rule.defaultPriority === "Low" || rule.defaultPriority === "Medium");
     setTicket({
       ...ticket,
       category,
       department: rule.departments[0],
-      priority: urgent ? "Urgent" : atLeastHigh ? "High" : rule.defaultPriority,
+      priority: urgent ? "Urgent" : rule.defaultPriority,
     });
   }
 
@@ -561,7 +544,7 @@ export function ReportFlow({
         followed={result.followed}
         title={result.title}
         confidential={isSecurity}
-        trackBase={audience === "faculty" ? "/reports" : "/tickets"}
+        trackBase="/tickets"
         onReportAnother={reset}
       />
     );
@@ -579,7 +562,6 @@ export function ReportFlow({
         notice={formNotice}
         showMachines={module === "hostel"}
         ownRoom={module === "hostel" ? ownRoom : undefined}
-        {...(module === "academic" ? ACADEMIC_FORM : {})}
       />
     );
   }
@@ -660,7 +642,6 @@ export function ReportFlow({
           )}
           <PreviewCard
             module={module}
-            audience={audience}
             draft={ticket}
             originalText={draft.text}
             photoUrl={draft.photo?.previewUrl ?? null}
@@ -676,8 +657,8 @@ export function ReportFlow({
                 <LostFoundHint text={draft.text} building={ticket.location.building} spot={ticket.location.spot} />
               ) : !isSecurity ? (
                 <div className="space-y-3">
-                  {/* An active known-issue notice for this category + place (students only) */}
-                  {audience === "student" && ticket.category && (module === "hostel" || module === "academic") && (
+                  {/* An active known-issue notice for this category + place */}
+                  {ticket.category && module === "hostel" && (
                     <KnownIssueCard
                       module={module}
                       category={ticket.category}

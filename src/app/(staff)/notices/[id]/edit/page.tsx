@@ -18,7 +18,7 @@ export default async function EditNoticePage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader eyebrow="Notice board" title="Edit notice" description="Changes show to students straight away. People already notified are not notified again." />
-      <NoticeComposer userId={profile.id} rule={rule} teacherSubjects={profile.subjects ?? []} notice={notice} />
+      <NoticeComposer userId={profile.id} rule={rule} notice={notice} />
     </div>
   );
 }

@@ -20,10 +20,9 @@ import { formatLocation } from "@/lib/format";
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-export const ESCALATION_TARGET: Record<TicketModule, "dean" | "hod"> = { hostel: "dean", academic: "hod", security: "dean" };
-export const TARGET_LABELS: Record<"dean" | "hod", string> = {
+export const ESCALATION_TARGET: Record<TicketModule, "dean"> = { hostel: "dean", security: "dean" };
+export const TARGET_LABELS: Record<"dean", string> = {
   dean: "Dean of Student Affairs",
-  hod: "Head of Department",
 };
 const ACTIVE_ESCALATION = ["open", "acknowledged"];
 const DAY = 86_400_000;
@@ -105,7 +104,7 @@ async function runCheck(admin: Admin) {
 
   const candidates: Candidate[] = [];
 
-  // recurring (a): same place (hostel room / common area; academic block + floor) + category, ≥3 tickets in 30 days
+  // recurring (a): same place (hostel room / common area) + category, ≥3 tickets in 30 days
   // recurring (b): ≥3 DIFFERENT rooms on the same floor with the same category within 7 days → floor-level issue
   const recent = (recentRes.data ?? []) as TicketRow[];
   const groups = new Map<string, TicketRow[]>();
@@ -198,7 +197,7 @@ async function runCheck(admin: Admin) {
 }
 
 /** escalated = true + a student-visible event, once per ticket. */
-async function markEscalated(admin: Admin, tickets: Pick<TicketRow, "id" | "escalated">[], target: "dean" | "hod") {
+async function markEscalated(admin: Admin, tickets: Pick<TicketRow, "id" | "escalated">[], target: "dean") {
   const fresh = tickets.filter((t) => !t.escalated);
   if (fresh.length === 0) return;
   const ids = fresh.map((t) => t.id);
@@ -217,7 +216,7 @@ async function markEscalated(admin: Admin, tickets: Pick<TicketRow, "id" | "esca
 }
 
 // ---------------------------------------------------------------------------
-// Manual escalation (warden → Dean for hostel; Academic Office / HOD → HOD for academic)
+// Manual escalation (warden → Dean)
 // ---------------------------------------------------------------------------
 export async function createManualEscalation(input: {
   ticket: Ticket;
@@ -379,7 +378,7 @@ export function scheduleBriefs(ids: string[]) {
   const job = async () => {
     for (const id of ids) {
       await generateEscalationBrief(id);
-      // After the brief exists, so the Dean/HOD email carries it. Sent once per escalation.
+      // After the brief exists, so the Dean email carries it. Sent once per escalation.
       await sendEscalationEmail(id);
     }
   };

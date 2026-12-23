@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
     short_name: APP_NAME,
-    description: "Report campus issues, track them to resolution, and get job alerts on your phone.",
+    description: "Report hostel issues, track them to resolution, and get job alerts on your phone.",
     id: "/",
     start_url: "/",
     scope: "/",

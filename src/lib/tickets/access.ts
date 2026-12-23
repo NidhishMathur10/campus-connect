@@ -7,14 +7,14 @@ import type { Profile, Ticket } from "@/lib/types";
  * can_view_ticket() / can_manage_ticket() in supabase/schema.sql — keep them in sync.
  */
 export type Viewer = Pick<Profile, "id" | "role" | "department">;
-type TicketScopeFields = Pick<Ticket, "department" | "assigned_to" | "module" | "is_confidential"> & Partial<Pick<Ticket, "teacher_complaint">>;
+type TicketScopeFields = Pick<Ticket, "department" | "assigned_to" | "module" | "is_confidential">;
 
 /** Department-bound roles: they work on their own department's tickets. */
-const DEPARTMENT_ROLES: Role[] = ["staff", "academic_office", "security_officer", "arc"];
+const DEPARTMENT_ROLES: Role[] = ["staff", "security_officer", "arc"];
 /** Roles that can assign, change status, merge, etc. */
 export const MANAGER_ROLES: Role[] = [...DEPARTMENT_ROLES, "warden"];
 /** Roles that see the board but cannot change anything. */
-export const READ_ONLY_ROLES: Role[] = ["dean", "hod"];
+export const READ_ONLY_ROLES: Role[] = ["dean"];
 /** Roles that can be assigned a ticket. */
 export const ASSIGNABLE_ROLES: Role[] = DEPARTMENT_ROLES;
 
@@ -38,26 +38,20 @@ export function canManageTicket(v: Viewer, t: TicketScopeFields): boolean {
 }
 
 export function canViewStaffTicket(v: Viewer, t: TicketScopeFields): boolean {
-  // Teacher concerns are never opened in the generic drawer (not even by the Dean): see /concerns.
-  if (t.teacher_complaint) return false;
   if (canManageTicket(v, t)) return true;
   if (v.role === "dean") return true;
-  if (v.role === "hod") return t.module === "academic" && !t.is_confidential;
   return false;
 }
 
-/** Manual "Escalate": warden → Dean (hostel); Academic Office (own tickets) or HOD → HOD (academic). */
+/** Manual "Escalate": warden → Dean (hostel). */
 export function canEscalateManually(v: Viewer, t: TicketScopeFields): boolean {
   if (t.is_confidential) return false;
   if (v.role === "warden") return t.module === "hostel";
-  if (v.role === "hod") return t.module === "academic";
-  if (v.role === "academic_office") return t.module === "academic" && canManageTicket(v, t);
   return false;
 }
 
 /** "Hide my name" safety reports: only the Anti-Ragging Committee and the Dean see the reporter. */
-export function canSeeReporter(v: Viewer, t: Pick<Ticket, "hide_identity"> & Partial<Pick<Ticket, "teacher_complaint">>): boolean {
-  if (t.teacher_complaint) return false;
+export function canSeeReporter(v: Viewer, t: Pick<Ticket, "hide_identity">): boolean {
   return !t.hide_identity || v.role === "arc" || v.role === "dean";
 }
 
@@ -65,7 +59,6 @@ export function canSeeReporter(v: Viewer, t: Pick<Ticket, "hide_identity"> & Par
 export function boardScope(v: Viewer): { module?: TicketModule; or?: string } | null {
   switch (v.role) {
     case "staff":
-    case "academic_office":
     case "security_officer":
     case "arc":
       // RLS additionally hides confidential tickets the viewer may not see.
@@ -78,8 +71,6 @@ export function boardScope(v: Viewer): { module?: TicketModule; or?: string } | 
       return { module: "hostel" };
     case "dean":
       return {};
-    case "hod":
-      return { module: "academic" };
     default:
       return null;
   }

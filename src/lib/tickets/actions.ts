@@ -14,7 +14,6 @@ import {
 } from "@/config/routing";
 import { CONFIDENTIAL_REPORTER } from "@/config/safety";
 import { DUPLICATE_FLAG_THRESHOLD } from "@/config/statuses";
-import { isFaculty } from "@/config/faculty";
 import { autoAssignTicket, freshSlaWindow } from "@/lib/assignment";
 import { getCurrentProfile } from "@/lib/auth";
 import { notifyTicketCreated } from "@/lib/email/notify";
@@ -27,15 +26,10 @@ export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: 
 
 const AI_ACTOR ={ actor_id: null, actor_name: "CampusConnect AI", actor_role: null };
 
-/** Students and faculty (teacher / HOD / academic office) can report, follow and confirm tickets. */
+/** Only students report, follow and confirm tickets. */
 async function requireReporter(): Promise<Profile | null> {
   const { profile } = await getCurrentProfile();
-  return profile && (profile.role === "student" || isFaculty(profile.role)) ? profile : null;
-}
-
-/** Where the reporter tracks their tickets. */
-function myTicketsPath(p: Pick<Profile, "role">): string {
-  return isFaculty(p.role) ? "/reports" : "/tickets";
+  return profile?.role === "student" ? profile : null;
 }
 
 function actor(p: Profile, hideName = false) {
@@ -46,7 +40,7 @@ function actor(p: Profile, hideName = false) {
 // Create
 // ---------------------------------------------------------------------------
 const CreateTicketSchema = z.object({
-  module: z.enum(["hostel", "academic", "security"]),
+  module: z.enum(["hostel", "security"]),
   original_text: z.string().trim().min(3).max(2000),
   language: z.string().max(10).default("en"),
   english_text: z.string().max(4000).nullable(),
@@ -106,18 +100,13 @@ export async function createTicket(
   input: CreateTicketInput,
 ): Promise<ActionResult<{ id: string; ticket_no: string }>> {
   const profile = await requireReporter();
-  if (!profile) return { ok: false, error: "Only students and faculty can report issues. Please log in again." };
+  if (!profile) return { ok: false, error: "Only students can report issues. Please log in again." };
 
   const parsed = CreateTicketSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: z.prettifyError(parsed.error) };
   const t = parsed.data;
 
-  const faculty = isFaculty(profile.role);
-  // Hostel and Safety & Security reports stay student-only.
-  if (faculty && t.module !== "academic") {
-    return { ok: false, error: "Faculty can report academic and campus issues only." };
-  }
-  if (!(categoriesFor(t.module, faculty ? "faculty" : "student") as readonly string[]).includes(t.category)) {
+  if (!(categoriesFor(t.module) as readonly string[]).includes(t.category)) {
     return { ok: false, error: "Please choose a valid category." };
   }
   const rule = getRoutingRule(t.module, t.category);
@@ -239,7 +228,7 @@ export async function createTicket(
       type: "created",
       to_status: "Submitted",
       note:
-        `Reported via ${MODULE_LABELS[t.module]}${faculty ? " by faculty" : ""}` +
+        `Reported via ${MODULE_LABELS[t.module]}` +
         (isConfidential ? " (confidential)" : "") +
         (t.details_incomplete ? " — some details were missing, staff may contact you." : "."),
     },
@@ -267,7 +256,7 @@ export async function createTicket(
   await autoAssignTicket(ticket.id, "created");
   await checkEscalations({ ticketId: ticket.id });
   notifyTicketCreated(ticket.id);
-  revalidatePath(myTicketsPath(profile));
+  revalidatePath("/tickets");
   return { ok: true, id: ticket.id, ticket_no: ticket.ticket_no };
 }
 
@@ -285,12 +274,11 @@ export async function followTicket(
   const admin = createAdminClient();
   const { data: ticket } = await admin
     .from("tickets")
-    .select("id, ticket_no, reporter_id, module, teacher_complaint")
+    .select("id, ticket_no, reporter_id, module")
     .eq("id", ticketId)
     .maybeSingle();
   // Safety reports can't be joined (and must not reveal that they exist).
-  if (!ticket || ticket.module === "security" || ticket.teacher_complaint) return { ok: false, error: "That ticket no longer exists." };
-  if (isFaculty(profile.role) && ticket.module !== "academic") return { ok: false, error: "That ticket no longer exists." };
+  if (!ticket || ticket.module === "security") return { ok: false, error: "That ticket no longer exists." };
   if (ticket.reporter_id === profile.id) return { ok: true, ticket_no: ticket.ticket_no };
 
   const { data: existing } = await admin
@@ -313,7 +301,7 @@ export async function followTicket(
   });
 
   await checkEscalations({ ticketId });
-  revalidatePath(myTicketsPath(profile));
+  revalidatePath("/tickets");
   return { ok: true, ticket_no: ticket.ticket_no };
 }
 
@@ -360,13 +348,13 @@ export async function confirmFixed(
   if (error) return { ok: false, error: "Could not close the ticket. Please try again." };
 
   await admin.from("ticket_events").insert([
-    { ticket_id: ticket.id, ...actor(profile, ticket.hide_identity), type: "status_change", from_status: "Resolved", to_status: "Closed", note: `${isFaculty(profile.role) ? "Reporter" : "Student"} confirmed the fix.` },
+    { ticket_id: ticket.id, ...actor(profile, ticket.hide_identity), type: "status_change", from_status: "Resolved", to_status: "Closed", note: "Student confirmed the fix." },
     { ticket_id: ticket.id, ...actor(profile, ticket.hide_identity), type: "rating", note: `Rated ${rating}/5${feedback ? ` — "${feedback}"` : ""}` },
   ]);
 
   await checkEscalations({ ticketId: ticket.id });
-  revalidatePath(`${myTicketsPath(profile)}/${ticket.ticket_no}`);
-  revalidatePath(myTicketsPath(profile));
+  revalidatePath(`/tickets/${ticket.ticket_no}`);
+  revalidatePath("/tickets");
   return { ok: true };
 }
 
@@ -401,7 +389,7 @@ export async function reopenTicket(ticketId: string, reason: string): Promise<Ac
   await autoAssignTicket(ticket.id, "reopened");
 
   await checkEscalations({ ticketId: ticket.id });
-  revalidatePath(`${myTicketsPath(profile)}/${ticket.ticket_no}`);
-  revalidatePath(myTicketsPath(profile));
+  revalidatePath(`/tickets/${ticket.ticket_no}`);
+  revalidatePath("/tickets");
   return { ok: true };
 }

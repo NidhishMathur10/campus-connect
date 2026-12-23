@@ -55,7 +55,7 @@ function buildSchema(hasPhoto: boolean) {
 
 function analysisSystem(type: "lost" | "found", hasPhoto: boolean): string {
   return `You are the Lost & Found assistant of CampusConnect at ${COLLEGE_NAME}, an Indian college.
-A student or faculty member is posting a ${type.toUpperCase()} item (${type === "lost" ? "they lost it" : "they found it"}). They may write in English, Hindi or Hinglish.
+A student is posting a ${type.toUpperCase()} item (${type === "lost" ? "they lost it" : "they found it"}). They may write in English, Hindi or Hinglish.
 Turn the post into a clean, structured listing that can be matched against posts of the opposite kind.
 
 CAMPUS LOCATIONS: ${LF_PLACES.join(", ")}.

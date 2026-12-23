@@ -10,7 +10,7 @@ import type { Notice, Profile } from "@/lib/types";
  * (read counts, audience size) need the service role.
  */
 
-export type NoticePage = "hostel" | "academic";
+export type NoticePage = "hostel";
 
 export interface NoticeView extends Notice {
   seen: boolean;
@@ -121,7 +121,7 @@ export interface KnownIssueMatch {
 /** Active known issues for this module + category that cover the place being reported from. */
 export async function findKnownIssues(
   profile: Pick<Profile, "id">,
-  q: { module: "hostel" | "academic"; category: string; building: string | null; floor: string | null },
+  q: { module: "hostel"; category: string; building: string | null; floor: string | null },
 ): Promise<KnownIssueMatch[]> {
   const supabase = await createClient();
   const { data } = await supabase

@@ -1,8 +1,7 @@
-import { Bot, Building, GraduationCap, Layers, Lock, PauseCircle, Repeat2, ShieldAlert, ShieldQuestion } from "lucide-react";
+import { Bot, Building, Layers, Lock, PauseCircle, Repeat2, ShieldAlert, ShieldQuestion } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getCategoryStyle, PRIORITY_STYLES, STATUS_STYLES } from "@/config/styles";
 import type { TicketScope } from "@/config/locations";
-import { ROLE_LABELS, type Role } from "@/config/roles";
 import type { Priority } from "@/config/routing";
 import type { TicketStatus } from "@/config/statuses";
 
@@ -96,31 +95,6 @@ export function ScopeBadge({ scope, className }: { scope: TicketScope | null | u
     <span className={cn(base, "border-info-fg/30 bg-info-bg text-info-fg", className)}>
       <Icon className="size-3" />
       {scope === "floor" ? "Affects whole floor" : "Affects whole building"}
-    </span>
-  );
-}
-
-/** "Reported by faculty": shown to staff on tickets raised by a teacher / HOD / academic office. */
-export function FacultyBadge({
-  reporter,
-  compact = false,
-  className,
-}: {
-  reporter: { name: string; role: Role } | null | undefined;
-  /** Compact = just "Reported by faculty" (list rows); otherwise with name and role. */
-  compact?: boolean;
-  className?: string;
-}) {
-  if (!reporter) return null;
-  return (
-    <span
-      className={cn(base, "max-w-full border-violet-fg/30 bg-violet-bg text-violet-fg", className)}
-      title={`${reporter.name} (${ROLE_LABELS[reporter.role]})`}
-    >
-      <GraduationCap className="size-3 shrink-0" />
-      <span className="truncate">
-        Reported by faculty{compact ? "" : ` · ${reporter.name} (${ROLE_LABELS[reporter.role]})`}
-      </span>
     </span>
   );
 }

@@ -8,7 +8,6 @@ import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { COLLEGE_NAME } from "@/config/college";
-import { isFaculty } from "@/config/faculty";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/config/roles";
 import { isActive, MESS_COMMITTEE_NAV, STAFF_NAV, type NavItem } from "./nav-items";
@@ -52,13 +51,13 @@ export function StaffShell({
   children,
 }: {
   user: ShellUser;
-  /** Faculty (who report issues) and the Security Officer (Lost & Found claims) get the notification bell. */
+  /** The Security Officer (Lost & Found claims) and Sports In-charge get the notification bell. */
   userId: string;
   role: Exclude<Role, "student">;
   children: ReactNode;
 }) {
   const items = role === "staff" && user.subtitle === "Mess Committee" ? [...STAFF_NAV[role], ...MESS_COMMITTEE_NAV] : STAFF_NAV[role];
-  const showBell = isFaculty(role) || role === "security_officer" || role === "sports_incharge";
+  const showBell = role === "security_officer" || role === "sports_incharge";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 

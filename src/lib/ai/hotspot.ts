@@ -28,7 +28,7 @@ export async function hotspotInsight(ctx: HotspotContext): Promise<AiResult<z.in
     .join("\n");
   return generateStructured({
     schema: HotspotInsightSchema,
-    system: "You advise a college hostel/academic administration on preventive maintenance. Be concrete and brief. No markdown.",
+    system: "You advise a college hostel administration on preventive maintenance. Be concrete and brief. No markdown.",
     prompt: `Hotspot at ${COLLEGE_NAME}: ${ctx.label}
 ${ctx.count} tickets in the last ${ctx.days} days (trend: ${ctx.trend}).${
       ctx.floorLevel

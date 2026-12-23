@@ -41,8 +41,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BUILDINGS } from "@/config/locations";
 import {
-  ACADEMIC_CATEGORIES,
-  categoriesFor,
+  
   DEPARTMENTS,
   HOSTEL_CATEGORIES,
   SECURITY_CATEGORIES,
@@ -75,7 +74,7 @@ import { useMoveFlow } from "./move-dialog";
 import { Age, SlaCountdown, useNow } from "./time-bits";
 import { TicketDrawer } from "./ticket-drawer";
 
-const ALL_CATEGORIES = [...new Set<string>([...HOSTEL_CATEGORIES, ...ACADEMIC_CATEGORIES, ...SECURITY_CATEGORIES])];
+const ALL_CATEGORIES = [...new Set<string>([...HOSTEL_CATEGORIES, ...SECURITY_CATEGORIES])];
 const PRIORITY_RANK: Record<string, number> = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
 
 interface Filters {
@@ -146,8 +145,6 @@ function FilterControls({
   const categories =
     filters.module === "hostel"
       ? HOSTEL_CATEGORIES
-      : filters.module === "academic"
-        ? categoriesFor("academic")
         : filters.module === "security"
           ? SECURITY_CATEGORIES
           : ALL_CATEGORIES;
@@ -432,8 +429,8 @@ export function StaffBoard({
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
   );
 
-  const readOnly = viewer.role === "dean" || viewer.role === "hod";
-  const showModule = viewer.role !== "warden" && viewer.role !== "hod";
+  const readOnly = viewer.role === "dean";
+  const showModule = viewer.role !== "warden";
   const showDepartment = viewer.role === "warden" || readOnly;
   const showTriage = viewer.role === "warden" || viewer.role === "dean";
   const staffName = useCallback((id: string | null) => data.staff.find((s) => s.id === id)?.full_name ?? null, [data.staff]);

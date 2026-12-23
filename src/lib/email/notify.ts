@@ -1,5 +1,4 @@
 import "server-only";
-import { isFaculty } from "@/config/faculty";
 import type { Role } from "@/config/roles";
 import { MODULE_LABELS } from "@/config/routing";
 import { ESCALATION_REASON_LABELS } from "@/config/statuses";
@@ -60,9 +59,9 @@ async function reporterAndFollowers(ticket: Pick<Ticket, "id" | "reporter_id">):
   return peopleByIds([ticket.reporter_id, ...(data ?? []).map((f) => f.user_id as string)]);
 }
 
-/** Where a reporter tracks the ticket: students /tickets, faculty /reports. */
-function trackLink(person: Pick<Person, "role">, ticketNo: string): string {
-  return appUrl(`${isFaculty(person.role) ? "/reports" : "/tickets"}/${ticketNo}`);
+/** Where a reporter tracks the ticket. */
+function trackLink(ticketNo: string): string {
+  return appUrl(`/tickets/${ticketNo}`);
 }
 
 const staffLink = (ticketNo: string) => appUrl(`/staff?t=${ticketNo}`);
@@ -128,7 +127,7 @@ async function sendConfidential(ticket: Pick<Ticket, "id" | "ticket_no" | "repor
     if (seen.has(person.id)) continue;
     seen.add(person.id);
     const mine = person.id === ticket.reporter_id;
-    const link = mine ? trackLink(person, ticket.ticket_no) : staffLink(ticket.ticket_no);
+    const link = mine ? trackLink(ticket.ticket_no) : staffLink(ticket.ticket_no);
     await send(
       person,
       "confidential_update",
@@ -188,13 +187,13 @@ export function notifyTicketCreated(ticketId: string): void {
         ["Where", formatLocation(t)],
         ["Expected fix", expectedTime(t)],
       ],
-      button: { label: "Track your ticket", url: trackLink(reporter, t.ticket_no) },
+      button: { label: "Track your ticket", url: trackLink(t.ticket_no) },
     });
     await wa(
       reporter,
       "ticket_created",
       t.id,
-      `CampusConnect: ticket ${t.ticket_no} created. ${clip(t.title, 80)}. Status: Submitted, ${expectedTime(t)}. Track: ${trackLink(reporter, t.ticket_no)}`,
+      `CampusConnect: ticket ${t.ticket_no} created. ${clip(t.title, 80)}. Status: Submitted, ${expectedTime(t)}. Track: ${trackLink(t.ticket_no)}`,
     );
     await deliverPush(
       reporter,
@@ -248,7 +247,7 @@ export function notifyTicketStatus(ticketId: string, status: string, note?: stri
         quote: note?.trim() ? { label: "Note from staff", text: note.trim() } : undefined,
         button: {
           label: resolved ? "Please confirm it's fixed" : "Track your ticket",
-          url: trackLink(person, t.ticket_no),
+          url: trackLink(t.ticket_no),
         },
       });
       const noteText = note?.trim() ? ` Note: ${clip(note.trim(), 100)}` : "";
@@ -258,7 +257,7 @@ export function notifyTicketStatus(ticketId: string, status: string, note?: stri
         t.id,
         `CampusConnect: ${t.ticket_no} (${clip(t.title, 60)}) is now ${status}.${noteText}${
           resolved ? " Reply in the app to confirm it's fixed." : ""
-        } Track: ${trackLink(person, t.ticket_no)}`,
+        } Track: ${trackLink(t.ticket_no)}`,
       );
       await deliverPush(
         person,
@@ -292,13 +291,13 @@ export function notifyTicketMerged(duplicateId: string, originalNo: string): voi
           ["Your ticket", `${t.ticket_no} · ${t.title}`],
           ["Now tracked as", originalNo],
         ],
-        button: { label: `Track ${originalNo}`, url: trackLink(person, originalNo) },
+        button: { label: `Track ${originalNo}`, url: trackLink(originalNo) },
       });
       await wa(
         person,
         "ticket_merged",
         t.id,
-        `CampusConnect: ${t.ticket_no} was merged into ${originalNo} (same problem already reported). Status: Merged. Track: ${trackLink(person, originalNo)}`,
+        `CampusConnect: ${t.ticket_no} was merged into ${originalNo} (same problem already reported). Status: Merged. Track: ${trackLink(originalNo)}`,
       );
     }
   });
@@ -425,7 +424,7 @@ export function notifyStaffAlert(opts: {
 }
 
 // ---------------------------------------------------------------------------
-// 5. Escalation → Dean / HOD (once per escalation, after the AI brief is written)
+// 5. Escalation → Dean (once per escalation, after the AI brief is written)
 // ---------------------------------------------------------------------------
 /** Awaited version: runs inside the background brief job. Claims the escalation so it is emailed only once. */
 export async function sendEscalationEmail(escalationId: string): Promise<void> {
@@ -510,27 +509,4 @@ export async function sendEscalationEmail(escalationId: string): Promise<void> {
   } catch (err) {
     console.error("[email] escalation:", err instanceof Error ? err.message : err);
   }
-}
-
-// ---------------------------------------------------------------------------
-// 6. Teacher answered a student's question
-// ---------------------------------------------------------------------------
-export function notifyTeacherAnswered(questionId: string, authorId: string, questionTitle: string, teacherName: string): void {
-  inBackground(async () => {
-    const [author] = await peopleByIds([authorId]);
-    if (!author || author.role !== "student") return;
-    await send(author, "teacher_answered", null, "A teacher answered your question", {
-      preheader: questionTitle,
-      heading: "A teacher answered your question",
-      paragraphs: [`Hi ${author.full_name}, ${teacherName} replied to your question.`],
-      rows: [["Question", questionTitle]],
-      button: { label: "Read the answer", url: appUrl(`/education/qa/${questionId}`) },
-    });
-    await wa(
-      author,
-      "teacher_answered",
-      null,
-      `CampusConnect: ${teacherName} answered your question "${clip(questionTitle, 80)}". Read: ${appUrl(`/education/qa/${questionId}`)}`,
-    );
-  });
 }
