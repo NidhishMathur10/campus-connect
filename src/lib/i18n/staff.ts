@@ -102,6 +102,19 @@ Object.assign(HI, {
   "There are no committee members yet. Ask the warden to add them.": "अभी कोई समिति सदस्य नहीं है। वार्डन से जोड़ने को कहें।", "The mess is marked closed today.": "आज मेस बंद है।",
 });
 
+Object.assign(HI, {
+  "Checked by warden": "वार्डन ने जाँचा", "Checked by committee": "समिति ने जाँचा", "Checked by committee and warden": "समिति और वार्डन ने जाँचा", "Warden": "वार्डन",
+  "Food finished": "खाना खत्म", "Food finished ({meal})": "खाना खत्म ({meal})", "A student reported it. Tap to reply.": "एक छात्र ने बताया है। जवाब देने के लिए टैप करें।",
+  "{n} students": "{n} छात्र", "since {t}": "{t} से", "You said about {n} minutes.": "आपने लगभग {n} मिनट बताया।", "How long until more food?": "और खाना कितनी देर में?",
+  "min": "मिनट", "Food is back": "खाना आ गया", "False alarm": "गलत सूचना", "Yes, false alarm": "हाँ, गलत सूचना", "Who reported it": "किसने बताया", "first to report": "सबसे पहले बताया",
+  "Food finished · last {n} days": "खाना खत्म · पिछले {n} दिन", "Average wait: {n} min": "औसत इंतज़ार: {n} मिनट", "No alerts.": "कोई सूचना नहीं।",
+  "replied in {n} min, promised {e} min": "{n} मिनट में जवाब, {e} मिनट बताया", "no reply": "जवाब नहीं", "food back after {n} min": "{n} मिनट बाद खाना आया", "false alarm": "गलत सूचना", "not confirmed": "पुष्टि नहीं",
+  "Food alerts are not set up yet. Run supabase/mess-food.sql.": "खाने की सूचना अभी शुरू नहीं हुई। supabase/mess-food.sql चलाएँ।",
+  "Choose a time.": "समय चुनें।", "This alert is already closed.": "यह सूचना पहले ही बंद है।",
+});
+
+Object.assign(HI, { "1 student": "1 छात्र" });
+
 const HI_DAYS: Record<string, string> = { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि" };
 const HI_MONTHS: Record<string, string> = { Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Sept: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" };
 const HI_MEALS: Record<string, string> = { breakfast: "नाश्ता", lunch: "दोपहर का खाना", snacks: "शाम का नाश्ता", dinner: "रात का खाना" };

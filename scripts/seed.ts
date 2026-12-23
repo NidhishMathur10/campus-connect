@@ -298,16 +298,16 @@ const TICKETS: SeedTicket[] = [
   {
     key: "mess1", module: "hostel", reporter: "2616400103", ago: 5 * D,
     text: "Dal was watery and rice was undercooked at lunch today in old hostel mess",
-    title: "Watery dal, undercooked rice at lunch", summary: "At lunch in the Old Hostel Mess the dal was watery and the rice undercooked.",
-    issue: "Poor food quality at lunch", category: "Mess Food", building: "Old Hostel Mess", spot: "Lunch",
+    title: "Watery dal, undercooked rice at lunch", summary: "At lunch in the New Hostel Mess the dal was watery and the rice undercooked.",
+    issue: "Poor food quality at lunch", category: "Mess Food", building: "New Hostel Mess", spot: "Lunch",
     status: "Resolved", assignee: "sharma",
   },
   {
     key: "mess2", module: "hostel", reporter: "2616400102", ago: 1 * D, language: "hi",
     text: "आज रात के खाने में सब्ज़ी में बाल निकला, गर्ल्स मेस में साफ़-सफ़ाई का ध्यान नहीं रखा जा रहा",
-    english: "A hair was found in the vegetable at dinner tonight; hygiene is not being maintained in the Girls Mess.",
-    title: "Hair found in dinner sabzi", summary: "A student found a hair in the vegetable dish at dinner in the Girls Mess and reports poor hygiene. Kitchen staff hygiene (hair nets) should be checked.",
-    issue: "Hair in food — hygiene lapse at dinner", category: "Mess Food", priority: "High", building: "Girls Mess", spot: "Dinner",
+    english: "A hair was found in the vegetable at dinner tonight; hygiene is not being maintained in the New Hostel Mess.",
+    title: "Hair found in dinner sabzi", summary: "A student found a hair in the vegetable dish at dinner in the New Hostel Mess and reports poor hygiene. Kitchen staff hygiene (hair nets) should be checked.",
+    issue: "Hair in food — hygiene lapse at dinner", category: "Mess Food", priority: "High", building: "New Hostel Mess", spot: "Dinner",
     status: "Resolved", assignee: "sharma",
   },
   {
@@ -376,8 +376,8 @@ const TICKETS: SeedTicket[] = [
   {
     key: "roaches", module: "hostel", reporter: "2616400103", ago: 3 * D,
     text: "Cockroaches seen near the water dispenser in old hostel mess",
-    title: "Cockroaches near mess water dispenser", summary: "Cockroaches have been seen near the water dispenser in the Old Hostel Mess. Pest control needed.",
-    issue: "Cockroach infestation near water dispenser", category: "Cleanliness", building: "Old Hostel Mess", spot: "Water dispenser",
+    title: "Cockroaches near mess water dispenser", summary: "Cockroaches have been seen near the water dispenser in the New Hostel Mess. Pest control needed.",
+    issue: "Cockroach infestation near water dispenser", category: "Cleanliness", building: "New Hostel Mess", spot: "Water dispenser",
     status: "Assigned", assignee: "sunita",
   },
   {
@@ -889,7 +889,7 @@ async function seedMess() {
   };
   const dateBack = (n: number) => new Date(Date.now() - n * 86_400_000).toLocaleDateString("en-CA", { timeZone: MESS_TZ });
   const who = ["2616400101", "2616400102", "2616400103", "2616400104", "2616400108", "2616400109"];
-  const mess = ["new_hostel", "girls", "old_hostel", "new_hostel", "girls", "old_hostel"];
+  const mess = ["new_hostel", "new_hostel", "new_hostel", "new_hostel", "new_hostel", "new_hostel"];
   // [weekday, meal, ratings per student, comment from the 3rd student]
   const plan: [number, (typeof MEALS)[number], number[], string?][] = [
     [4, "lunch", [2, 2, 1, 2, 2, 1], "Aloo soya matar was bland and the dal was watery."],

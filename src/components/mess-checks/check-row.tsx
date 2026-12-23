@@ -26,7 +26,7 @@ export function CheckRow({ item, children }: { item: BoardItem; children?: React
           <p className="text-sm font-bold text-text"><T k={item.label} /></p>
           <p className="text-xs text-text-muted">
             <span className={`font-bold ${s.tone}`}><T k={s.text} /></span>
-            {r && <> · {r.mine ? <T k="You" /> : r.checker_name} · {clockOf(r.checked_at)}</>}
+            {r && <> · {r.mine ? <T k="You" /> : r.checker_role === "warden" ? <T k="Warden" /> : r.checker_name} · {clockOf(r.checked_at)}</>}
           </p>
           {r?.note && <p className="mt-1 text-sm text-text">{r.note}</p>}
           {r?.photo_deleted_at && <p className="mt-1 text-xs text-text-muted"><T k="Photo deleted after 60 days" /></p>}

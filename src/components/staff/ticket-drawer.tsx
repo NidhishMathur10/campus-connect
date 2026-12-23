@@ -58,6 +58,7 @@ import {
   pauseTicketSla,
   resumeTicketSla,
   wardenReopenTicket,
+  wardenConfirmFixed,
 } from "@/lib/tickets/staff-actions";
 import type { DuplicateOriginal, StaffMember, StaffTicketDetail } from "@/lib/tickets/staff-queries";
 import type { FieldMeta, Ticket } from "@/lib/types";
@@ -263,6 +264,19 @@ function ActionsPanel({
 
   return (
     <Section title="Actions" icon={Wrench}>
+      {viewer.role === "warden" && ticket.status === "Resolved" && ticket.reporter_id === viewer.id && (ticket.ai_meta as { mess_check?: boolean } | null)?.mess_check && (
+        <div className="mb-3 space-y-2 rounded-lg border border-border bg-surface-2 p-3">
+          <p className="text-sm font-bold text-text">You reported this from a mess check. Is it fixed?</p>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" disabled={busy === "confirm"} onClick={() => run("confirm", () => wardenConfirmFixed(ticket.id), "Ticket closed")}>
+              {busy === "confirm" && <Loader2 className="animate-spin" />} Confirm fixed
+            </Button>
+            <Button size="sm" variant="outline" disabled={busy === "reopen"} onClick={() => run("reopen", () => wardenReopenTicket(ticket.id, "Not fixed, checked by the warden."), "Ticket reopened")}>
+              <RotateCcw /> Reopen
+            </Button>
+          </div>
+        </div>
+      )}
       {closed ? (
         <div className="space-y-3">
           <p className="text-sm text-text-muted">{tr(ticket.status)} · {tr("This ticket is read-only.")}</p>

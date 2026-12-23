@@ -3,6 +3,8 @@ import { CheckCircle2, ClipboardX, Siren } from "lucide-react";
 import { PriorityBadge } from "@/components/common/badges";
 import { campusNow, MEAL_LABELS } from "@/config/mess";
 import { shiftDate } from "@/config/mess-checks";
+import { WARDEN_AFTER_MIN } from "@/config/mess-food";
+import { loadOpenAlerts, sweepFoodAlerts } from "@/lib/mess-food/core";
 import { OPEN_STATUSES } from "@/config/statuses";
 import { formatLocation } from "@/lib/format";
 import { loadCheckDays } from "@/lib/mess-checks/core";
@@ -29,6 +31,17 @@ async function missedChecks() {
   }
 }
 
+/** "Food finished" alerts open too long. Empty if not set up or anything fails. */
+async function lateFoodAlerts(now: number) {
+  try {
+    await sweepFoodAlerts();
+    return ((await loadOpenAlerts()) ?? []).filter((a) => now - Date.parse(a.started_at) >= WARDEN_AFTER_MIN * 60_000);
+  } catch (err) {
+    console.error("[needs-attention] food", err);
+    return [];
+  }
+}
+
 /** The top of the warden's first screen: urgent and overdue tickets, then missed mess checks. */
 export async function NeedsAttention({ tickets }: { tickets: BoardTicket[] }) {
   const now = serverNow();
@@ -36,9 +49,17 @@ export async function NeedsAttention({ tickets }: { tickets: BoardTicket[] }) {
   const hot = tickets
     .filter((t) => OPEN_STATUSES.includes(t.status) && (t.priority === "Urgent" || overdue(t)))
     .sort((a, b) => Number(overdue(b)) - Number(overdue(a)) || (a.sla_due_at ?? "9").localeCompare(b.sla_due_at ?? "9"));
-  const missed = await missedChecks();
+  const [missed, food] = await Promise.all([missedChecks(), lateFoodAlerts(now)]);
+
+  const foodBanner = food.map((a) => (
+    <Link key={a.id} href="/mess-checks?tab=food" className="mb-3 block rounded-lg border-2 border-danger-fg bg-danger-bg p-4 text-danger-fg">
+      <span className="block font-extrabold">Food finished · {MEAL_LABELS[a.meal]} · not fixed after {Math.round((now - Date.parse(a.started_at)) / 60_000)} min</span>
+      <span className="block text-sm font-semibold">{a.reporters.length} {a.reporters.length === 1 ? "student" : "students"} · {a.reporters.map((r) => r.name).join(", ")}</span>
+    </Link>
+  ));
 
   if (!hot.length && !missed.length) {
+    if (food.length) return <div className="mb-5">{foodBanner}</div>;
     return (
       <p className="mb-5 flex items-center gap-2 rounded-lg border border-border bg-surface p-4 text-sm font-semibold text-text">
         <CheckCircle2 className="size-5 text-success-fg" /> Nothing urgent, overdue or missed.
@@ -61,6 +82,8 @@ export async function NeedsAttention({ tickets }: { tickets: BoardTicket[] }) {
   );
 
   return (
+    <>
+    {foodBanner}
     <div className={cn("mb-5 grid gap-3 lg:items-start", hot.length > 0 && missed.length > 0 && "lg:grid-cols-[2fr_1fr]")}>
       {hot.length > 0 && (
         <section className="overflow-hidden rounded-lg border border-danger-fg/30 bg-surface">
@@ -94,5 +117,6 @@ export async function NeedsAttention({ tickets }: { tickets: BoardTicket[] }) {
         </section>
       )}
     </div>
+    </>
   );
 }

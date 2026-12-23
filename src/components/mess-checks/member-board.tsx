@@ -69,7 +69,7 @@ function CheckForm({ meal, itemId, onClose }: { meal: Meal; itemId: string; onCl
 }
 
 /** Today's checklist for a committee member: any member can do any open item. */
-export function MemberBoard({ meals, menus, starts }: { meals: BoardMeal[]; menus: Record<string, string>; starts: Record<string, string> }) {
+export function MemberBoard({ meals, menus, starts, ticketBase = "/tickets/" }: { meals: BoardMeal[]; menus: Record<string, string>; starts: Record<string, string>; ticketBase?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState<string | null>(null);
   // Windows open and close while the page is open, and other members tick items off.
@@ -86,13 +86,13 @@ export function MemberBoard({ meals, menus, starts }: { meals: BoardMeal[]; menu
       {meals.filter((m) => m.stages.some((s) => s.items.length)).map((m) => (
         <section key={m.meal} className="overflow-hidden rounded-lg border border-border bg-surface">
           <div className="space-y-1 p-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-extrabold text-text">{MEAL_LABELS[m.meal]} · {starts[m.meal]}</h2>
               <MealMarkStamp mark={m.mark} />
             </div>
             <p className="text-sm text-text-muted">On the menu: {menus[m.meal] || "not added"}</p>
             {m.ticketNo && (
-              <Link href={`/tickets/${m.ticketNo}`} className="text-sm font-bold text-accent-text hover:underline">Ticket {m.ticketNo}</Link>
+              <Link href={`${ticketBase}${m.ticketNo}`} className="text-sm font-bold text-accent-text hover:underline">Ticket {m.ticketNo}</Link>
             )}
           </div>
           {m.stages.filter((s) => s.items.length).map((s) => {

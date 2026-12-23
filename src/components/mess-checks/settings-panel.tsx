@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatClock, MEAL_LABELS, MEALS, MESS_LABELS, type Meal, type Timings } from "@/config/mess";
-import { CHECKED_MESSES, dayLabel, MAX_MEMBERS, type CheckItem, type CheckSettings, type CheckStage } from "@/config/mess-checks";
+import { CHECKED_MESSES, dayLabel, MAX_MEMBERS, stageApplies, type CheckItem, type CheckSettings, type CheckStage } from "@/config/mess-checks";
 import { PRIORITIES, type Priority } from "@/config/routing";
 import { addCheckItem, addClosure, addMember, removeClosure, removeMember, retireCheckItem, saveBasics, saveStage } from "@/lib/mess-checks/actions";
 import type { ActionResult } from "@/lib/tickets/actions";
@@ -69,12 +69,15 @@ function Basics({ settings }: { settings: CheckSettings }) {
   return (
     <section className={card}>
       <h2 className="font-extrabold text-text">What gets checked</h2>
-      <div className="flex flex-wrap items-center gap-2">
-        <Label htmlFor="check-mess">Mess</Label>
-        <select id="check-mess" className={selectClass} value={mess} onChange={(e) => setMess(e.target.value as typeof mess)}>
-          {CHECKED_MESSES.map((m) => <option key={m} value={m}>{MESS_LABELS[m]}</option>)}
-        </select>
-      </div>
+      {/* Nothing to choose while there is only one mess. */}
+      {CHECKED_MESSES.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Label htmlFor="check-mess">Mess</Label>
+          <select id="check-mess" className={selectClass} value={mess} onChange={(e) => setMess(e.target.value as typeof mess)}>
+            {CHECKED_MESSES.map((m) => <option key={m} value={m}>{MESS_LABELS[m]}</option>)}
+          </select>
+        </div>
+      )}
       <div className="flex flex-wrap gap-4">
         {MEALS.map((m) => (
           <label key={m} className="flex items-center gap-2 text-sm font-semibold text-text">
@@ -103,7 +106,7 @@ function Stage({ stage, items, meals, timings }: { stage: CheckStage; items: Che
         <div className="space-y-1"><Label htmlFor={`${stage.id}-closes`}>Closes (min before)</Label><Input id={`${stage.id}-closes`} type="number" value={closes} onChange={(e) => setCloses(e.target.value)} /></div>
       </div>
       <p className="text-xs text-text-muted">
-        {meals.map((m) => `${MEAL_LABELS[m]}: ${before(timings[m].start, Number(opens) || 0)} – ${before(timings[m].start, Number(closes) || 0)}`).join(" · ")}
+        {meals.filter((m) => stageApplies(m, stage.id)).map((m) => `${MEAL_LABELS[m]}: ${before(timings[m].start, Number(opens) || 0)} – ${before(timings[m].start, Number(closes) || 0)}`).join(" · ")}
       </p>
       <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => saveStage({ id: stage.id, name, opens: Number(opens), closes: Number(closes) }))}>Save timing</Button>
       <ul className="divide-y divide-border border-t border-border">

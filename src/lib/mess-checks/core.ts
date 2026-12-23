@@ -6,6 +6,9 @@ import {
   effectiveStart,
   MESS_CHECK_BUCKET,
   PHOTO_KEEP_DAYS,
+  CHECKED_MESSES,
+  stageApplies,
+  type CheckedBy,
   stageWindow,
   type BoardMeal,
   type CheckedMess,
@@ -24,12 +27,14 @@ export async function loadCheckSettings(): Promise<CheckSettings> {
   const { data } = await createAdminClient()
     .from("app_settings")
     .select("key, value")
-    .in("key", ["mess_check_mess", "mess_check_meals", "mess_check_started_at"]);
+    .in("key", ["mess_check_mess", "mess_check_meals", "mess_check_started_at", "mess_check_meal_started"]);
   const map = new Map((data ?? []).map((r) => [r.key as string, r.value as unknown]));
   return {
-    mess: (map.get("mess_check_mess") as CheckedMess) ?? DEFAULT_CHECK_MESS,
+    // A mess that is no longer in use falls back to the default.
+    mess: CHECKED_MESSES.find((m) => m === map.get("mess_check_mess")) ?? DEFAULT_CHECK_MESS,
     meals: (map.get("mess_check_meals") as Meal[]) ?? DEFAULT_CHECK_MEALS,
     startedAt: (map.get("mess_check_started_at") as string) ?? null,
+    mealStartedAt: (map.get("mess_check_meal_started") as CheckSettings["mealStartedAt"]) ?? {},
   };
 }
 
@@ -128,8 +133,10 @@ function buildMeal(
 ): BoardMeal {
   const row = ctx.mealRows.find((m) => m.meal_date === date && m.meal === meal);
   const now = Date.now();
-  const startedAt = ctx.settings.startedAt ? Date.parse(ctx.settings.startedAt) : Infinity;
-  const stages = ctx.stages.map((stage) => {
+  const own = ctx.settings.mealStartedAt[meal];
+  const startedAt = ctx.settings.startedAt ? Math.max(Date.parse(ctx.settings.startedAt), own ? Date.parse(own) : 0) : Infinity;
+  let records: CheckRecord[] = [];
+  const stages = ctx.stages.filter((stage) => stageApplies(meal, stage.id)).map((stage) => {
     const window = stageWindow(date, timings[meal].start, stage);
     const opened = ctx.opens.find((o) => o.meal_date === date && o.meal === meal && o.stage_id === stage.id);
     const start = effectiveStart(window.start, opened?.opened_at);
@@ -142,11 +149,13 @@ function buildMeal(
         const applies = Date.parse(item.added_at) <= end.getTime() && (!item.retired_at || Date.parse(item.retired_at) >= end.getTime());
         if (!r && (ctx.closed || !applies)) return [];
         const state = r ? "done" : end.getTime() <= startedAt ? "off" : now < start.getTime() ? "upcoming" : now < end.getTime() ? "open" : "missed";
+        if (r) records = [...records, r];
         const record = r
           ? {
               passed: r.passed,
               note: r.note,
               checker_name: r.checker_name,
+              checker_role: r.checker_role ?? "committee",
               checked_at: r.checked_at,
               photo_deleted_at: r.photo_deleted_at,
               photoUrl: (r.photo_path && ctx.urls.get(r.photo_path)) || null,
@@ -166,14 +175,19 @@ function buildMeal(
     };
   });
 
-  return { meal, date, mark: markOf(stages.flatMap((s) => s.items)), ticketNo: row?.ticket?.ticket_no ?? null, stages };
+  return { meal, date, mark: markOf(stages.flatMap((s) => s.items), checkedBy(records)), ticketNo: row?.ticket?.ticket_no ?? null, stages };
 }
 
 /** Any failure = problem; every item passed = checked; anything left = no stamp. */
-function markOf(items: BoardMeal["stages"][number]["items"]): MealMark {
-  if (items.some((i) => i.record && !i.record.passed)) return { kind: "problem" };
+function markOf(items: BoardMeal["stages"][number]["items"], by: CheckedBy): MealMark {
+  if (items.some((i) => i.record && !i.record.passed)) return { kind: "problem", by };
   if (!items.length || items.some((i) => !i.record)) return null;
-  return { kind: "checked", at: items.map((i) => i.record!.checked_at).sort().at(-1)! };
+  return { kind: "checked", at: items.map((i) => i.record!.checked_at).sort().at(-1)!, by };
+}
+
+function checkedBy(records: CheckRecord[]): CheckedBy {
+  const warden = records.filter((r) => r.checker_role === "warden").length;
+  return !warden ? "committee" : warden === records.length ? "warden" : "both";
 }
 
 /** Today's stamps for students of the checked mess. Empty for everyone else, and if anything fails. */

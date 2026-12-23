@@ -31,7 +31,8 @@ export function staffTicketPath(role: Role | string, ticketNo: string): string {
 
 /** Where a reporter follows a ticket: /tickets. */
 export function reporterTicketPath(role: Role | string, ticketNo: string): string {
-  return `/tickets/${ticketNo}`;
+  // The warden reports a mess check ticket when checking as backup; they follow it on the board.
+  return role === "warden" ? `/staff?t=${ticketNo}` : `/tickets/${ticketNo}`;
 }
 
 interface TicketLike {

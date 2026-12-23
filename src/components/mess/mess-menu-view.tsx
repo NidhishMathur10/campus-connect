@@ -50,7 +50,7 @@ export function MessMenuView({ menu, messLabel, nowIso, myRatings, canRate, chec
             const tm = menu.timings[m];
             return (
               <div key={m} className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="font-extrabold text-text">{mealName(m)}</p>
                     <p className="text-xs font-semibold text-text-muted">{formatClock(tm.start)} – {formatClock(tm.end)}</p>

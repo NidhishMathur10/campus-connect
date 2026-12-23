@@ -112,7 +112,7 @@ export async function deliverPush(person: PushRecipient, payload: PushPayload, m
 }
 
 /** Same kind of message for several people (sequential, like the other channels). */
-export async function pushToPeople(people: PushRecipient[], build: (p: PushRecipient) => PushPayload | null, meta: PushMeta) {
+export async function pushToPeople<T extends PushRecipient>(people: T[], build: (p: T) => PushPayload | null, meta: PushMeta) {
   for (const person of people) {
     const payload = build(person);
     if (payload) await deliverPush(person, payload, meta);

@@ -1,13 +1,16 @@
 import { T } from "@/components/i18n/lang";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { History, Settings } from "lucide-react";
+import { ClipboardCheck, History, Settings, UtensilsCrossed } from "lucide-react";
 import { ModuleTabs } from "@/components/common/module-tabs";
 import { PageHeader } from "@/components/common/page-header";
 import { MessTabs } from "@/components/mess-checks/mess-tabs";
 import { HistoryView } from "@/components/mess-checks/history-view";
+import { MemberBoard } from "@/components/mess-checks/member-board";
+import { FoodHistory } from "@/components/mess-food/food-history";
 import { SettingsPanel, type Member } from "@/components/mess-checks/settings-panel";
-import { campusNow, MESS_LABELS } from "@/config/mess";
+import { campusNow, formatClock, MESS_LABELS } from "@/config/mess";
+import { loadFoodHistory, sweepFoodAlerts } from "@/lib/mess-food/core";
 import { canViewCheckHistory, HISTORY_DAYS, isMessInCharge, shiftDate } from "@/config/mess-checks";
 import { ROLE_HOME } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
@@ -23,7 +26,7 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
   if (!canViewCheckHistory(profile.role, profile.department)) redirect(`${ROLE_HOME[profile.role]}?denied=1`);
   const warden = profile.role === "warden";
   const params = await searchParams;
-  const tab = warden && params.tab === "settings" ? "settings" : "history";
+  const tab = warden && (params.tab === "settings" || params.tab === "now" || params.tab === "food") ? params.tab : "history";
 
   const setup = await loadCheckSetup();
   const header = (
@@ -46,7 +49,25 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
   const end = /^\d{4}-\d{2}-\d{2}$/.test(params.end ?? "") && params.end! < today ? params.end! : today;
 
   let body: React.ReactNode;
-  if (tab === "settings") {
+  if (tab === "food") {
+    await sweepFoodAlerts();
+    body = <FoodHistory rows={await loadFoodHistory()} lang="en" />;
+  } else if (tab === "now") {
+    // Backup: the warden can check any item whose window is open.
+    const [days, menu] = await Promise.all([loadCheckDays([today], { viewerId: profile.id, photos: "all" }), loadMenu(setup.settings.mess)]);
+    const day = days?.[0];
+    const { day: weekday } = campusNow();
+    const menus = Object.fromEntries(setup.settings.meals.map((m) => [m, menu.grid[weekday][m].map((i) => i.name).join(", ")]));
+    const starts = Object.fromEntries(setup.settings.meals.map((m) => [m, formatClock(menu.timings[m].start)]));
+    body = !day || day.closed ? (
+      <p className="rounded-lg border border-border bg-surface p-4 text-sm font-semibold text-text">The mess is marked closed today.</p>
+    ) : (
+      <div className="mx-auto max-w-2xl">
+        <p className="mb-3 text-sm text-text-muted">The committee checks when they can. If they can&apos;t, check any open item here. Students see &quot;Checked by warden&quot;, without your name.</p>
+        <MemberBoard meals={day.meals} menus={menus} starts={starts} ticketBase="/staff?t=" />
+      </div>
+    );
+  } else if (tab === "settings") {
     const db = createAdminClient();
     const [menu, members, closures] = await Promise.all([
       loadMenu(setup.settings.mess),
@@ -71,7 +92,9 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
         <ModuleTabs
           active={tab}
           tabs={[
+            { value: "now", label: "Check now", icon: ClipboardCheck, href: "/mess-checks?tab=now" },
             { value: "history", label: <T k="History" />, icon: History, href: "/mess-checks" },
+            { value: "food", label: "Food", icon: UtensilsCrossed, href: "/mess-checks?tab=food" },
             { value: "settings", label: "Settings", icon: Settings, href: "/mess-checks?tab=settings" },
           ]}
         />

@@ -31,7 +31,7 @@ Also required: Hindi complaint entry, recurring-issue analysis.
 College name: from `NEXT_PUBLIC_COLLEGE_NAME` (placeholder "Your College").
 
 ### Locations
-Buildings: Old Hostel (Boys Wing / Girls Wing — mixed hostel), New Hostel (Boys only), Block A (contains Library), Block B, Block C, Block D, Girls Mess, Old Hostel Mess (Boys), New Hostel Mess (Boys), Gym (inside Old Hostel), Sports Complex (multiple courts; sports material issued here).
+Buildings: Old Hostel (Boys Wing / Girls Wing — mixed hostel), New Hostel (Boys only), Block A (contains Library), Block B, Block C, Block D, New Hostel Mess (the only mess in use, for both hostels), Gym (inside Old Hostel), Sports Complex (multiple courts; sports material issued here).
 Floors: Basement, Ground, 1st, 2nd, 3rd, 4th, 5th.
 **Hostel layout (Old Hostel and New Hostel):** 4 students per room; every room has its own attached washrooms, bathrooms and balconies. There are NO common washrooms, and we do NOT track which washroom/bathroom — the room number is enough (students add detail in the complaint text; the AI never asks "which washroom").
 **Hostel location = building → floor → EITHER (a) a room number (`tickets.room_no`, e.g. `204`) OR (b) a common area stored in `tickets.spot`:** Corridor, Staircase, Water cooler / RO, Laundry machine (+ machine ID), Gym, Mess, Other (free text, saved as `Other: <text>`). The report form pre-fills the student's own hostel, floor and room from their profile, with an "It's somewhere else" option. Messes, Gym and Sports Complex (separate buildings) keep a free-text spot; academic blocks keep block + floor + room/lab (see Education module).
@@ -262,6 +262,9 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **Seed (`npm run seed`):** the full menu, timings, and sample ratings with comments (none for today, so the live rating demo works).
 
 ## 26. Mess committee checks
+- **One mess:** only New Hostel Mess is in use (`ACTIVE_MESSES` in `config/mess.ts`); every hostel resident eats there. To add a mess: list it there, add its building, and extend `messForStudent`. The database already allows `girls` and `old_hostel`.
+- **Breakfast:** the warden ticks it in settings; it has only Cooking and Final (`stageApplies`) and counts from when it was added.
+- **Warden backup:** `/mess-checks?tab=now`, any open item of any checked meal (`mess_checks.checker_role`). Stamps say "Checked by warden / committee / committee and warden", never a name. A ticket the warden reported this way shows them Confirm fixed / Reopen.
 - **Who:** up to 3 student members (the warden adds them by roll number) get the checklist on their normal student account (`/hostel/mess/checks`, a home card and a button on the Mess tab). One mess is checked at a time (setting; New Hostel Mess by default); only its students see stamps.
 - **Checklist:** lunch and dinner by default, 3 stages shared by the members (any member, any item, once per meal). Cutting 3h–2h before the meal, Cooking 2h–30 min, Final last 30 min. The warden edits stage names, timings and items (items are retired, never edited), meals, mess and closed days. Meal start times come from the mess menu (§25).
 - **Each item:** who, when, pass/fail, a live camera photo (no gallery), note required on fail.
@@ -273,3 +276,9 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **Hindi:** dates and mess check ticket titles, item names and history notes are shown in Hindi by `messText()`; members' own notes stay as typed.
 - **History:** `/mess-checks` for warden, Mess In-charge staff and Dean, including missed items (derived from the current timings, not stored). Photos (private bucket `mess-check-photos`, signed links) are for the warden, mess in-charge and the member who took them; the Dean sees results only. Photos are deleted after 60 days, records stay; there is no scheduler, so this runs when the warden or in-charge opens history.
 - **Schema:** `mess_committee_members`, `mess_check_stages`, `mess_check_items`, `mess_check_meals`, `mess_checks`, `mess_check_opens`, `mess_closures` (RLS on, no policies = server only) — re-run `schema.sql`. Settings live in `app_settings`.
+
+## 27. "Food finished" alerts
+- **Students** of the mess, during meal times only: one tap on Home or the Mess tab; others tap **Me too**. One open alert per mess (unique index). They see a count, the promised wait and "Food is back", never names.
+- **Mess In-charge** (`/mess-desk`, English / Hindi): bell + push, reply 5 / 10 / 20+ minutes, **Food is back**, or **False alarm** (that reporter can't start another in the same meal).
+- **Warden:** told after 15 minutes (database timer for the bell; push goes when the app next reads the alert), banner on the board, history at `/mess-checks?tab=food`. Only the warden and in-charge see who reported.
+- Alerts still open when the meal ends close as "not confirmed". Code: `lib/mess-food/`, `components/mess-food/`. SQL: `supabase/mess-food.sql` (tables + `pg_cron` job; no secrets).

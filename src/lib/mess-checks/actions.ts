@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { campusNow, MEAL_LABELS, MEALS, messForStudent } from "@/config/mess";
-import { CHECKED_MESSES, clockOf, effectiveStart, MAX_MEMBERS, MESS_CHECK_BUCKET, stageWindow } from "@/config/mess-checks";
+import { CHECKED_MESSES, clockOf, effectiveStart, MAX_MEMBERS, MESS_CHECK_BUCKET, stageApplies, stageWindow } from "@/config/mess-checks";
 import { PRIORITIES } from "@/config/routing";
 import { isMessInCharge } from "@/config/mess-checks";
 import { getCurrentProfile } from "@/lib/auth";
@@ -28,7 +28,7 @@ function refresh() {
 }
 
 // ---------------------------------------------------------------------------
-// Committee member: check one item
+// Committee member (or the warden, as backup): check one item
 // ---------------------------------------------------------------------------
 const CheckSchema = z.object({
   meal: z.enum(MEALS),
@@ -39,7 +39,8 @@ const CheckSchema = z.object({
 
 export async function submitCheck(form: FormData): Promise<ActionResult> {
   const { profile } = await getCurrentProfile();
-  if (!profile || profile.role !== "student") return { ok: false, error: "Please log in again." };
+  if (!profile || (profile.role !== "student" && profile.role !== "warden")) return { ok: false, error: "Please log in again." };
+  const warden = profile.role === "warden";
   const parsed = CheckSchema.safeParse(Object.fromEntries(["meal", "itemId", "passed", "note"].map((k) => [k, form.get(k) ?? ""])));
   if (!parsed.success) return { ok: false, error: "Choose pass or fail." };
   const { meal, itemId, note } = parsed.data;
@@ -54,13 +55,13 @@ export async function submitCheck(form: FormData): Promise<ActionResult> {
   const setup = await loadCheckSetup();
   if (!setup) return { ok: false, error: "Mess checks are not set up yet." };
   const { settings, stages, items } = setup;
-  if (messForStudent(profile.hostel, profile.wing) !== settings.mess || !(await isCommitteeMember(profile.id, settings.mess))) {
+  if (!warden && (messForStudent(profile.hostel, profile.wing) !== settings.mess || !(await isCommitteeMember(profile.id, settings.mess)))) {
     return { ok: false, error: "Only mess committee members can do this check." };
   }
   if (!settings.meals.includes(meal)) return { ok: false, error: "This meal is not being checked." };
   const item = items.find((i) => i.id === itemId && !i.retired_at);
   const stage = stages.find((s) => s.id === item?.stage_id);
-  if (!item || !stage) return { ok: false, error: "This item is no longer on the list." };
+  if (!item || !stage || !stageApplies(meal, stage.id)) return { ok: false, error: "This item is no longer on the list." };
 
   const db = createAdminClient();
   const date = campusNow().date;
@@ -102,6 +103,7 @@ export async function submitCheck(form: FormData): Promise<ActionResult> {
     photo_path: path,
     checked_by: profile.id,
     checker_name: profile.full_name,
+    ...(warden ? { checker_role: "warden" } : {}),
     window_start: start.toISOString(),
     window_end: end.toISOString(),
   });
@@ -140,7 +142,7 @@ export async function openStageEarly(meal: string, stageId: string): Promise<Act
   const { settings, stages, items } = setup;
   const chosen = settings.meals.find((m) => m === meal);
   const stage = stages.find((s) => s.id === stageId);
-  if (!chosen || !stage || !items.some((i) => i.stage_id === stage.id && !i.retired_at)) return { ok: false, error: "There is nothing to check in this stage." };
+  if (!chosen || !stage || !stageApplies(chosen, stage.id) || !items.some((i) => i.stage_id === stage.id && !i.retired_at)) return { ok: false, error: "There is nothing to check in this stage." };
 
   const db = createAdminClient();
   const date = campusNow().date;
@@ -227,7 +229,12 @@ export async function saveBasics(input: z.input<typeof BasicsSchema>): Promise<A
   const rows = [setting("mess_check_mess", parsed.data.mess), setting("mess_check_meals", MEALS.filter((m) => parsed.data.meals.includes(m)))];
   // A new mess or meal must not fill the history with "missed" from before it was chosen.
   const added = parsed.data.mess !== current.mess || parsed.data.meals.some((m) => !current.meals.includes(m));
-  if (current.startedAt && added) rows.push(setting("mess_check_started_at", new Date().toISOString()));
+  if (current.startedAt && parsed.data.mess !== current.mess) rows.push(setting("mess_check_started_at", new Date().toISOString()));
+  else if (current.startedAt && added) {
+    const now = new Date().toISOString();
+    const fresh = Object.fromEntries(parsed.data.meals.filter((m) => !current.meals.includes(m)).map((m) => [m, now]));
+    rows.push(setting("mess_check_meal_started", { ...current.mealStartedAt, ...fresh }));
+  }
   const { error } = await createAdminClient().from("app_settings").upsert(rows);
   return result(error);
 }

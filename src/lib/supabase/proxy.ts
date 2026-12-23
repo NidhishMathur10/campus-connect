@@ -61,6 +61,13 @@ export async function updateSession(request: NextRequest) {
   const role: Role = isRole(appMeta.role) ? appMeta.role : "student";
 
   if (isPublic) return redirectTo(ROLE_HOME[role]);
+  // Bell and email links to a ticket the warden reported (a failed mess check) open it on the board.
+  const own = role === "warden" && pathname.match(/^\/tickets\/(CC-\d+)$/);
+  if (own) {
+    const res = NextResponse.redirect(new URL(`/staff?t=${own[1]}`, request.url));
+    response.cookies.getAll().forEach((c) => res.cookies.set(c));
+    return res;
+  }
   if (!canAccess(role, pathname)) return redirectTo(ROLE_HOME[role], true);
 
   return response;

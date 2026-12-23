@@ -1,11 +1,11 @@
-import { MESS_TZ, MESS_UTC_OFFSET, type Meal, type MessKey } from "./mess";
+import { ACTIVE_MESSES, MESS_TZ, MESS_UTC_OFFSET, type Meal, type MessKey } from "./mess";
 import type { Priority } from "./routing";
 import type { Role } from "./roles";
 
 /** Mess committee checks (CLAUDE.md §26). Stage items and timings live in the database; these are the fixed rules. */
 
 export type CheckedMess = Exclude<MessKey, "all">;
-export const CHECKED_MESSES: CheckedMess[] = ["girls", "old_hostel", "new_hostel"];
+export const CHECKED_MESSES: CheckedMess[] = ACTIVE_MESSES;
 export const DEFAULT_CHECK_MESS: CheckedMess = "new_hostel";
 export const DEFAULT_CHECK_MEALS: Meal[] = ["lunch", "dinner"];
 export const MAX_MEMBERS = 3;
@@ -13,11 +13,25 @@ export const PHOTO_KEEP_DAYS = 60;
 export const MESS_CHECK_BUCKET = "mess-check-photos";
 export const HISTORY_DAYS = 7;
 
+/** Stages a meal doesn't have: breakfast cutting would open at 4:30 in the morning. */
+const SKIPPED_STAGES: Partial<Record<Meal, string[]>> = { breakfast: ["cutting"] };
+export const stageApplies = (meal: Meal, stageId: string): boolean => !SKIPPED_STAGES[meal]?.includes(stageId);
+
+/** Who did a meal's checks. Students see this, never a name. */
+export type CheckedBy = "warden" | "committee" | "both";
+export const CHECKED_BY_LABEL: Record<CheckedBy, string> = {
+  warden: "Checked by warden",
+  committee: "Checked by committee",
+  both: "Checked by committee and warden",
+};
+
 export interface CheckSettings {
   mess: CheckedMess;
   meals: Meal[];
   /** Nothing before this counts as missed. Null until the first member is added. */
   startedAt: string | null;
+  /** A meal added later counts from when it was added, so earlier meals keep their history. */
+  mealStartedAt: Partial<Record<Meal, string>>;
 }
 export interface CheckStage {
   id: string;
@@ -45,6 +59,7 @@ export interface CheckRecord {
   checked_by: string | null;
   checker_name: string;
   checked_at: string;
+  checker_role?: "committee" | "warden";
 }
 
 /** "open" = can be checked now; "off" = before checks began, so never counted. */
@@ -66,7 +81,7 @@ export interface BoardStage {
   end: string;
   items: BoardItem[];
 }
-export type MealMark = { kind: "checked"; at: string } | { kind: "problem" } | null;
+export type MealMark = { kind: "checked"; at: string; by: CheckedBy } | { kind: "problem"; by: CheckedBy } | null;
 export interface BoardMeal {
   meal: Meal;
   date: string;

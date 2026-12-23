@@ -61,11 +61,17 @@ export function canViewMessRatings(role: Role, department: string | null | undef
   return isMessManager(role, department) || role === "warden";
 }
 
-/** Which mess a student eats at, from their hostel + wing. */
-export function messForStudent(hostel: string | null | undefined, wing: string | null | undefined): Exclude<MessKey, "all"> | null {
-  if (hostel === "New Hostel") return "new_hostel";
-  if (hostel === "Old Hostel") return /girl/i.test(wing ?? "") ? "girls" : "old_hostel";
-  return null;
+/**
+ * The messes in use. Only one today. To add another: list it here (the database already allows
+ * "girls" and "old_hostel"), give it a building in config/locations, and say who eats there below.
+ */
+export const ACTIVE_MESSES: Exclude<MessKey, "all">[] = ["new_hostel"];
+
+/** Which mess a student eats at. With one mess, every hostel resident eats there. */
+// The wing stays in the signature: a second mess (e.g. girls) would be chosen by it.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function messForStudent(hostel: string | null | undefined, _wing?: string | null): Exclude<MessKey, "all"> | null {
+  return hostel ? ACTIVE_MESSES[0] : null;
 }
 
 const v = (name: string): MenuItem => ({ name, type: "veg" });

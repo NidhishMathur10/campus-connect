@@ -29,7 +29,7 @@ check("room key", hotspotKey({ ...t, room_no: "204", spot: null }), "hostel|Plum
 check("floor-level key", floorHotspotKey({ ...t, room_no: "204", spot: null }), "hostel|Plumbing|New Hostel|2nd|*");
 check("common area key", hotspotKey({ ...t, room_no: null, spot: "Other: lift lobby" }), "hostel|Plumbing|New Hostel|2nd|@Other");
 check("hostel ticket with no place can't be grouped", hotspotKey({ ...t, room_no: null, spot: null }), null);
-check("mess keeps the legacy key shape", hotspotKey({ module: "hostel", category: "Mess Food", building: "Old Hostel Mess", floor: null, room_no: null, spot: "Lunch" }), "hostel|Mess Food|Old Hostel Mess|");
+check("mess keeps the legacy key shape", hotspotKey({ module: "hostel", category: "Mess Food", building: "New Hostel Mess", floor: null, room_no: null, spot: "Lunch" }), "hostel|Mess Food|New Hostel Mess|");
 check("keys for a room ticket", hotspotKeys({ ...t, room_no: "204", spot: null }).length, 2);
 check("parse floor-level", parseHotspotKey("hostel|Water Supply|New Hostel|2nd|*").floorLevel, true);
 check("parse room", parseHotspotKey("hostel|Plumbing|New Hostel|2nd|204").room, "204");

@@ -4,6 +4,7 @@ import { HomeCard } from "@/components/home/home-card";
 import { HostelAtNight } from "@/components/home/hostel-at-night";
 import { OpenComplaints } from "@/components/home/open-complaints";
 import { LandingPage } from "@/components/landing/landing-page";
+import { StudentFoodCard } from "@/components/mess-food/student-food";
 import { TodayMenuCard } from "@/components/mess/today-menu-card";
 import { UrgentNotices } from "@/components/notices/urgent-notices";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { MESS_LABELS, messForStudent } from "@/config/mess";
 import { getCurrentProfile, requireProfile } from "@/lib/auth";
 import { loadMenu } from "@/lib/mess/core";
 import { isCommitteeMember, todaysMarks } from "@/lib/mess-checks/core";
+import { studentFood } from "@/lib/mess-food/core";
 import { listMyTickets } from "@/lib/tickets/queries";
 
 export default async function StudentHome() {
@@ -20,11 +22,12 @@ export default async function StudentHome() {
   const profile = await requireProfile(["student"]);
   const firstName = profile.full_name.split(" ")[0];
   const mess = messForStudent(profile.hostel, profile.wing);
-  const [tickets, menu, checks, member] = await Promise.all([
+  const [tickets, menu, checks, member, food] = await Promise.all([
     listMyTickets(profile.id, "active"),
     loadMenu(mess ?? "all").catch(() => null),
     todaysMarks(mess),
     mess ? isCommitteeMember(profile.id, mess) : false,
+    mess ? studentFood(profile.id, mess).catch(() => null) : null,
   ]);
 
   return (
@@ -33,6 +36,8 @@ export default async function StudentHome() {
 
       {/* Red banner, only while an urgent alert is unacknowledged */}
       <UrgentNotices profile={profile} allHref="/hostel/notices" />
+
+      {food && <StudentFoodCard initial={food} />}
 
       {/* Phone: one column, in this order. Laptop: drawing, meal and sports on the left, complaints on the right. */}
       <div className="grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">

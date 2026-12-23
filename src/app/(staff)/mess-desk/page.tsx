@@ -5,6 +5,9 @@ import { CheckCircle2, ClipboardX, Star, Ticket, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/common/badges";
 import { PageHeader } from "@/components/common/page-header";
+import { FoodAlertPanel } from "@/components/mess-food/food-alert-panel";
+import { FoodHistory } from "@/components/mess-food/food-history";
+import { loadFoodHistory, loadOpenAlerts, sweepFoodAlerts } from "@/lib/mess-food/core";
 import { MealMarkStamp } from "@/components/mess-checks/meal-mark";
 import { MessTabs } from "@/components/mess-checks/mess-tabs";
 import { ReadyButton } from "@/components/mess-checks/ready-button";
@@ -45,11 +48,14 @@ export default async function MessDeskPage() {
 
   const { date, day } = campusNow();
   const week = Array.from({ length: day + 1 }, (_, i) => shiftDate(date, -i)); // Monday to today
+  await sweepFoodAlerts();
   const settings = await loadCheckSettings();
-  const [days, menu, board] = await Promise.all([
+  const [days, menu, board, openAlerts, foodHistory] = await Promise.all([
     loadCheckDays(week, { photos: "none" }),
     loadMenu(settings.mess),
     getBoardData({ id: profile.id, role: profile.role, department: profile.department }),
+    loadOpenAlerts(),
+    loadFoodHistory(),
   ]);
   const ratings = await loadRatingsDashboard(menu);
 
@@ -100,6 +106,7 @@ export default async function MessDeskPage() {
     <div className="mx-auto max-w-5xl">
       <PageHeader eyebrow={t(MESS_LABELS[settings.mess])} title={t("Mess")} description={dayLabel(date, lang)} />
       <MessTabs active="overview" />
+      <FoodAlertPanel alerts={openAlerts ?? []} />
 
       <h2 className="eyebrow mb-2">{t("Today's checks")}</h2>
       {!today ? (
@@ -163,6 +170,10 @@ export default async function MessDeskPage() {
             </ul>
           )}
         </Panel>
+      </div>
+
+      <div className="mt-3">
+        <FoodHistory rows={foodHistory} lang={lang} />
       </div>
 
       <div className="mt-3">

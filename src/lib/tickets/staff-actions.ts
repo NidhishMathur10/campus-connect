@@ -456,6 +456,22 @@ export async function escalateTicket(ticketId: string, reason: string): Promise<
 // ---------------------------------------------------------------------------
 // Warden: reopen a closed / resolved hostel ticket
 // ---------------------------------------------------------------------------
+/** The warden checked the mess as backup and reported the failure, so only they can say it is fixed. */
+export async function wardenConfirmFixed(ticketId: string): Promise<ActionResult> {
+  const loaded = await loadManaged(ticketId);
+  if (!loaded.ok) return loaded;
+  const { profile, ticket, admin } = loaded;
+  const messCheck = (ticket.ai_meta as { mess_check?: boolean } | null)?.mess_check;
+  if (profile.role !== "warden" || ticket.reporter_id !== profile.id || !messCheck) {
+    return { ok: false, error: "Only the person who reported this can confirm it." };
+  }
+  if (ticket.status !== "Resolved") return { ok: false, error: "This ticket is not waiting for confirmation." };
+  const { error } = await admin.from("tickets").update({ status: "Closed" }).eq("id", ticket.id).eq("status", "Resolved");
+  if (error) return { ok: false, error: "Could not close the ticket. Please try again." };
+  await addEvents(admin, [{ ticket_id: ticket.id, ...actor(profile), type: "status_change", from_status: "Resolved", to_status: "Closed", note: "Warden confirmed the fix." }]);
+  return done(ticket.id, ticket.ticket_no);
+}
+
 export async function wardenReopenTicket(ticketId: string, reason: string): Promise<ActionResult> {
   const why = reason.trim();
   if (why.length < 3) return { ok: false, error: "Say briefly why it is being reopened." };
