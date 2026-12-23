@@ -15,9 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
       {/* Brand panel (laptop) */}
       <aside className="relative hidden overflow-hidden bg-surface-inverse p-12 text-text-inverse lg:flex lg:flex-col lg:justify-center">
-        <div className="absolute -top-24 -right-24 size-96 rounded-full border-[40px] border-accent-blue/20" />
-        <div className="absolute -bottom-32 -left-16 size-96 rounded-full border-[40px] border-accent-violet/20" />
-        <div className="absolute top-12 left-12 inline-flex w-fit items-center gap-2 rounded-full bg-surface px-4 py-2">
+        <div className="absolute top-12 left-12 inline-flex w-fit items-center gap-2 rounded-lg bg-surface px-4 py-2">
           <Logo />
         </div>
         <div className="relative w-full max-w-xl space-y-6 py-10">
@@ -32,7 +30,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <ul className="space-y-3 pt-2">
             {HIGHLIGHTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-sm font-semibold text-text-inverse-muted">
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-text-inverse/10">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-text-inverse/10">
                   <Icon className="size-4 text-info-on-inverse" />
                 </span>
                 {text}
@@ -44,7 +42,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       <main className="relative flex flex-col items-center px-4 py-8 sm:px-8 sm:py-12">
         <ThemeToggle className="absolute top-4 right-4 sm:top-6 sm:right-6" />
-        <div className="mb-8 lg:hidden">
+        <div className="mb-8 self-start pt-1 lg:hidden">
           <Logo />
         </div>
         <div className="w-full max-w-lg animate-slide-up">{children}</div>

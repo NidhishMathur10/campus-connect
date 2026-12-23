@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowUpRight, CalendarClock, TimerOff, type LucideIcon } from "lucide-react";
+import { IconTile, type TileTone } from "@/components/common/icon-tile";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { AlertTriangle, ClipboardList, Eye, EyeOff, HandHelping, Loader2, PackageCheck, Pencil, Plus, Search, Ticket, Undo2, Wrench, XCircle } from "lucide-react";
@@ -58,10 +60,13 @@ function Section({ title, count, hint, children }: { title: string; count?: numb
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: number; tone?: "danger" | "warning" }) {
+function Stat({ label, value, tone, icon, tile }: { label: string; value: number; tone?: "danger" | "warning"; icon: LucideIcon; tile: TileTone }) {
   return (
     <div className="rounded-3xl border border-border bg-surface p-4 shadow-sm">
-      <p className="eyebrow">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="eyebrow">{label}</p>
+        <IconTile icon={icon} tone={tile} />
+      </div>
       <p className={cn("mt-1 text-3xl font-extrabold tracking-tight tabular-nums", tone && value > 0 ? (tone === "danger" ? "text-danger-solid" : "text-warning-solid") : "text-text")}>{value}</p>
     </div>
   );
@@ -96,10 +101,10 @@ export function SportsDesk({ data, canManage, canIssue }: { data: DeskData; canM
   return (
     <div className="space-y-8">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Reservations today" value={reservedToday.length} />
-        <Stat label="Out right now" value={issued.length + overdue.length + pendingReturns.length} />
-        <Stat label="Overdue" value={overdue.length} tone="danger" />
-        <Stat label="Under repair" value={repairCount} tone="warning" />
+        <Stat icon={CalendarClock} tile="violet" label="Reservations today" value={reservedToday.length} />
+        <Stat icon={ArrowUpRight} tile="info" label="Out right now" value={issued.length + overdue.length + pendingReturns.length} />
+        <Stat icon={TimerOff} tile="danger" label="Overdue" value={overdue.length} tone="danger" />
+        <Stat icon={Wrench} tile="warning" label="Under repair" value={repairCount} tone="warning" />
       </div>
 
       {canIssue && <PickupPanel />}

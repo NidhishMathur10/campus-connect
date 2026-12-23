@@ -110,12 +110,12 @@ Escalations go to the Dean. Escalated tickets show a red "Escalated" badge to st
 
 ## 9. Design system
 Inspired by a modern SaaS look (do NOT copy any other site's logo — make our own simple logo: two overlapping rounded rings or a chat-bubble + check mark).
-- Colours follow Zenith School of AI (zenithschool.ai) and are set in `scripts/theme-tokens.json` for every screen: navy #020617 (dark background), violet #5A3E99 (main buttons), #7569C0 / #7188D5 (highlights), #69A9E8 (small accents). Red only for urgent things. Non-student screens keep a faint grid on the background.
-- Student home, header and tabs are flat and calm: no gradients or glow, `rounded-lg` corners, few pill shapes, 16px spacing. The header shows the official college badge (`public/brand/zenith-badge.svg`) with the CampusConnect name (the college asked for it; elsewhere our own chat-bubble mark is still used).
-- **College LMS skin** (`data-skin="lms"`, dark values in `skin-lms-dark` in `scripts/theme-tokens.json`), so far on the student home and the warden ticket board only: background #0a111e (slightly lighter navy at the top), cards and sidebar #101929, borders #28303f, violet #7c5cdb for buttons and the active item, medium corners, thin borders, no heavy shadows. Home cards and board stat cards have small tinted icon tiles (`IconTile`; red only for Urgent); home cards have headings with "View all" (`HomeCard`). No snow or fairy lights.
-- Staff sidebar (all staff roles): flat, full height, the Zenith badge, links grouped under small section labels.
+- **One style on every screen** (modelled on the college LMS), colours in `scripts/theme-tokens.json`. Dark: background #0a111e with a slightly lighter navy at the top, cards and sidebar #101929, borders #28303f, violet #7c5cdb for buttons and the active item. Light: the Zenith colours (violet #5A3E99 buttons). Red only for urgent things.
+- Flat and calm: medium corners (`--radius`), thin borders, no shadows, no gradients, grid or glow, few pill shapes, 16px spacing, no snow or fairy lights.
+- Stat cards and home cards have small tinted icon tiles (`IconTile`; red only for urgent/overdue); home cards have headings with "View all" (`HomeCard`).
+- Logo, tab icon and app icons are the official Zenith shield (`public/brand/zenith-badge.svg`, copied to `src/app/icon.svg`; `node scripts/build-icons.mjs` rebuilds `public/icons/`), next to the CampusConnect name (the college asked for it).
+- Staff sidebar (all staff roles): flat, full height, links grouped under small section labels.
 - The urgent strip is a calmer dark red in dark mode (`--urgent-strip`).
-- Other screens (not yet restyled): floating white sidebar/navbar with soft shadow; rounded-3xl cards, thin borders, pill buttons.
 - Font: Manrope (fallback DM Sans) via next/font; big bold headings; small uppercase letter-spaced labels (e.g. "AI SUMMARY", "PRIORITY")
 - Badges: priority Urgent=red, High=orange, Medium=amber, Low=slate; each category its own soft color + lucide icon
 - Fully responsive: students get a bottom tab bar on mobile; staff get sidebar + board on laptop, stacked list on mobile

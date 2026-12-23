@@ -11,6 +11,11 @@ const TONES = {
 };
 export type TileTone = keyof typeof TONES;
 
+/** The tile colour that goes with a stat's text colour class. */
+export function tileTone(textClass: string): TileTone {
+  return (["danger", "warning", "success", "info"] as const).find((t) => textClass.includes(t)) ?? "violet";
+}
+
 /** Small tinted square behind a card's icon. */
 export function IconTile({ icon: Icon, tone }: { icon: LucideIcon; tone: TileTone }) {
   return (

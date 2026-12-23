@@ -15,8 +15,10 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-manrope), "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-float: 0 8px 30px -12px var(--shadow-color);
-  --shadow-card: 0 1px 2px var(--shadow-color-soft), 0 8px 24px -12px var(--shadow-color);
+  /* Flat look: cards are separated by thin borders, not shadows. */
+  --shadow-sm: 0 0 #0000;
+  --shadow-float: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
   --shadow-glow: 0 0 0 6px var(--glow);
 
   --color-navy: var(--surface-inverse);
@@ -142,10 +144,10 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --animate-fade-in: fade-in 0.4s ease-out both;
   --animate-slide-up: slide-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -229,6 +231,7 @@
   --shadow-color: rgba(15, 23, 42, 0.16);
   --shadow-color-soft: rgba(15, 23, 42, 0.05);
   --glow: rgba(117, 105, 192, 0.18);
+  --bg-top: #f8f8fc;
   --success-bg: #ecfdf5;
   --success-fg: #065f46;
   --warning-bg: #fffbeb;
@@ -301,37 +304,37 @@
   --chart-3: #0ea5e9;
   --chart-4: #f59e0b;
   --chart-5: #10b981;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
   color-scheme: light;
 }
 
 .dark {
   /* ===== Dark ===== */
-  --bg: #020617;
-  --surface: #0a1022;
-  --surface-2: #141b31;
-  --surface-accent: #171a37;
-  --surface-accent-2: #232450;
-  --surface-inverse: #141b31;
-  --border: #232c47;
-  --text: #f1f5f9;
-  --text-muted: #9aa4c0;
+  --bg: #0a111e;
+  --surface: #101929;
+  --surface-2: #172236;
+  --surface-accent: #161f33;
+  --surface-accent-2: #232447;
+  --surface-inverse: #172236;
+  --border: #28303f;
+  --text: #e8edf6;
+  --text-muted: #8e99af;
   --text-inverse: #f1f5f9;
   --text-inverse-muted: #cbd5e1;
-  --primary: #5a3e99;
+  --primary: #7c5cdb;
   --primary-fg: #ffffff;
-  --accent: #7569c0;
-  --accent-2: #7569c0;
+  --accent: #7c5cdb;
+  --accent-2: #7c5cdb;
   --accent-fg: #ffffff;
-  --accent-text: #97ace8;
-  --accent-2-text: #b5ade8;
-  --popover: #10172c;
-  --input-bg: #0a1022;
-  --input-border: #3b4567;
+  --accent-text: #a990f2;
+  --accent-2-text: #b9a8f4;
+  --popover: #131d30;
+  --input-bg: #0d1524;
+  --input-border: #36425c;
   --placeholder: #6b7496;
-  --ring: #7188d5;
-  --highlight: #7188d5;
-  --accent-sky: #69a9e8;
+  --ring: #7c5cdb;
+  --highlight: #a990f2;
+  --accent-sky: #7c5cdb;
   --star: #fbbf24;
   --info-on-inverse: #69a9e8;
   --warning-on-inverse: #fcd34d;
@@ -346,9 +349,10 @@
   --whatsapp: #0b7a5c;
   --whatsapp-fg: #ffffff;
   --scrim: rgba(2, 6, 23, 0.8);
-  --shadow-color: rgba(0, 0, 0, 0.55);
-  --shadow-color-soft: rgba(0, 0, 0, 0.3);
+  --shadow-color: rgba(0, 0, 0, 0);
+  --shadow-color-soft: rgba(0, 0, 0, 0);
   --glow: rgba(113, 136, 213, 0.25);
+  --bg-top: #131d35;
   --success-bg: #052e16;
   --success-fg: #86efac;
   --warning-bg: #422006;
@@ -357,8 +361,8 @@
   --danger-fg: #fca5a5;
   --info-bg: #121a3c;
   --info-fg: #a9baf0;
-  --violet-bg: #1f1745;
-  --violet-fg: #c4b7ee;
+  --violet-bg: #1f1a45;
+  --violet-fg: #b7a6f2;
   --neutral-bg: #1e293b;
   --neutral-fg: #cbd5e1;
   --prio-urgent-bg: #450a0a;
@@ -408,7 +412,7 @@
   --chart-label: #cbd5e1;
   --chart-grid: #334155;
   --chart-cursor: #171a37;
-  --chart-dot-stroke: #0a1022;
+  --chart-dot-stroke: #101929;
   --grid-line: #141b31;
   --chart-closed: #94a3b8;
   --chart-submitted: #94a3b8;
@@ -424,55 +428,6 @@
   color-scheme: dark;
 }
 
-/*
- * The "lms" skin: the college LMS look, used only where a shell sets data-skin="lms"
- * (student home, warden ticket board). Flat cards, thin borders, medium corners.
- */
-html.dark:has([data-skin="lms"]) {
-  --bg: #0a111e;
-  --bg-top: #131d35;
-  --surface: #101929;
-  --surface-2: #172236;
-  --surface-accent: #161f33;
-  --surface-accent-2: #232447;
-  --surface-inverse: #172236;
-  --border: #28303f;
-  --text: #e8edf6;
-  --text-muted: #8e99af;
-  --primary: #7c5cdb;
-  --accent: #7c5cdb;
-  --accent-2: #7c5cdb;
-  --accent-text: #a990f2;
-  --accent-2-text: #b9a8f4;
-  --popover: #131d30;
-  --input-bg: #0d1524;
-  --input-border: #36425c;
-  --ring: #7c5cdb;
-  --highlight: #a990f2;
-  --accent-sky: #7c5cdb;
-  --shadow-color: rgba(0, 0, 0, 0);
-  --shadow-color-soft: rgba(0, 0, 0, 0);
-  --chart-dot-stroke: #101929;
-}
-html:has([data-skin="lms"]) {
-  --radius: 0.625rem;
-}
-html:has([data-skin="lms"]) body {
-  background-image: none;
-}
-html.dark:has([data-skin="lms"]) body {
-  background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
-  /* The base style tiles the background for its grid; this is one wash, not a tile. */
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-html:has([data-skin="lms"]) :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], button.rounded-full, a.rounded-full, .rounded-2xl, .rounded-3xl) {
-  border-radius: var(--radius);
-}
-html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
-  box-shadow: none;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -480,19 +435,20 @@ html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
   html {
     @apply font-sans;
   }
-  /* Student screens have a plain background. */
-  body:has([data-student-shell]) {
-    background-image: none;
-  }
   body {
     background-color: var(--bg);
     color: var(--text);
-    /* faint grid pattern */
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 32px 32px;
+  }
+  /* Dark mode: a very subtle lighter navy at the top. */
+  .dark body {
+    background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
+    background-repeat: no-repeat;
     background-attachment: fixed;
+  }
+  /* Medium corners: pill-shaped buttons, links and button groups are squared off (not switches). */
+  :is(button, a, input).rounded-full:not([role="switch"]),
+  :is(div, nav).rounded-full:has(> button:not([role="switch"]), > a) {
+    border-radius: var(--radius) !important;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

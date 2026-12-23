@@ -53,7 +53,7 @@ export default async function EscalationPage({ params }: { params: Promise<{ id:
 
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <div className="space-y-5">
-          <Card className="space-y-4 border-border bg-gradient-to-br from-surface to-surface-accent">
+          <Card className="space-y-4 border-border">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="eyebrow flex items-center gap-1.5 text-accent-text"><Sparkles className="size-3.5" /> AI brief</p>
               {canAct || profile.role === "warden" ? <RegenerateBriefButton escalationId={e.id} /> : null}

@@ -66,8 +66,10 @@ const css = `@import "tailwindcss";
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-heading: var(--font-manrope), "DM Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-float: 0 8px 30px -12px var(--shadow-color);
-  --shadow-card: 0 1px 2px var(--shadow-color-soft), 0 8px 24px -12px var(--shadow-color);
+  /* Flat look: cards are separated by thin borders, not shadows. */
+  --shadow-sm: 0 0 #0000;
+  --shadow-float: 0 0 #0000;
+  --shadow-card: 0 0 #0000;
   --shadow-glow: 0 0 0 6px var(--glow);
 
   --color-navy: var(--surface-inverse);
@@ -76,10 +78,10 @@ ${theme.join("\n")}
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --animate-fade-in: fade-in 0.4s ease-out both;
   --animate-slide-up: slide-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -122,7 +124,7 @@ ${theme.join("\n")}
 :root {
   /* ===== Light (Zenith School of AI colours) ===== */
 ${block(0)}
-  --radius: 0.75rem;
+  --radius: 0.625rem;
   color-scheme: light;
 }
 
@@ -132,32 +134,6 @@ ${block(1)}
   color-scheme: dark;
 }
 
-/*
- * The "lms" skin: the college LMS look, used only where a shell sets data-skin="lms"
- * (student home, warden ticket board). Flat cards, thin borders, medium corners.
- */
-html.dark:has([data-skin="lms"]) {
-${Object.entries(T["skin-lms-dark"]).map(([k, v]) => `  --${k}: ${v};`).join("\n")}
-}
-html:has([data-skin="lms"]) {
-  --radius: 0.625rem;
-}
-html:has([data-skin="lms"]) body {
-  background-image: none;
-}
-html.dark:has([data-skin="lms"]) body {
-  background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
-  /* The base style tiles the background for its grid; this is one wash, not a tile. */
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-html:has([data-skin="lms"]) :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], button.rounded-full, a.rounded-full, .rounded-2xl, .rounded-3xl) {
-  border-radius: var(--radius);
-}
-html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
-  box-shadow: none;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -165,19 +141,20 @@ html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
   html {
     @apply font-sans;
   }
-  /* Student screens have a plain background. */
-  body:has([data-student-shell]) {
-    background-image: none;
-  }
   body {
     background-color: var(--bg);
     color: var(--text);
-    /* faint grid pattern */
-    background-image:
-      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-    background-size: 32px 32px;
+  }
+  /* Dark mode: a very subtle lighter navy at the top. */
+  .dark body {
+    background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
+    background-repeat: no-repeat;
     background-attachment: fixed;
+  }
+  /* Medium corners: pill-shaped buttons, links and button groups are squared off (not switches). */
+  :is(button, a, input).rounded-full:not([role="switch"]),
+  :is(div, nav).rounded-full:has(> button:not([role="switch"]), > a) {
+    border-radius: var(--radius) !important;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

@@ -61,8 +61,7 @@ export function StaffShell({
   const [open, setOpen] = useState(false);
 
   return (
-    // The warden's ticket board uses the college LMS skin (see scripts/build-theme-css.mjs).
-    <div data-skin={role === "warden" && pathname === "/staff" ? "lms" : undefined} className="min-h-dvh lg:pl-64">
+    <div className="min-h-dvh lg:pl-64">
       {/* Desktop sidebar. h-dvh, not inset-y-0: the page fade-in transforms an ancestor, which would size a fixed box to the whole page. */}
       <aside className="fixed top-0 left-0 z-40 hidden h-dvh w-64 lg:block">
         <div className="flex h-full flex-col border-r border-border bg-surface p-3">

@@ -28,7 +28,7 @@ export function StudentShell({
 
   return (
     // data-student-shell turns off the background grid (see scripts/build-theme-css.mjs).
-    <div data-student-shell data-skin={pathname === "/" ? "lms" : undefined} className="flex min-h-dvh flex-col">
+    <div data-student-shell className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-lg border border-border bg-surface pr-2 pl-3">
           <Link href="/" aria-label={`${APP_NAME}, ${COLLEGE_NAME} — home`} className="flex min-w-0 items-center gap-2">

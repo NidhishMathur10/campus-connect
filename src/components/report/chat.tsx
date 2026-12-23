@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export function AiAvatar() {
   return (
-    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-blue to-accent-violet text-accent-fg shadow">
+    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-primary-fg shadow">
       <Sparkles className="size-4" />
     </span>
   );

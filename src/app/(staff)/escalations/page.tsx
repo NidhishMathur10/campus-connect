@@ -1,3 +1,4 @@
+import { IconTile, tileTone } from "@/components/common/icon-tile";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Inbox, ShieldAlert, Siren, Star, Timer } from "lucide-react";
@@ -62,11 +63,11 @@ export default async function EscalationsPage({ searchParams }: { searchParams: 
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {cards.map(({ label, value, icon: Icon, tone, hint }) => (
+        {cards.map(({ label, value, icon, tone, hint }) => (
           <div key={label} className="animate-slide-up rounded-3xl border border-border bg-surface p-4 shadow-sm sm:p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-2">
               <p className="eyebrow">{label}</p>
-              <Icon className={cn("size-4", tone)} />
+              <IconTile icon={icon} tone={tileTone(tone)} />
             </div>
             <p className={cn("mt-2 text-3xl font-extrabold", tone)}>{value}</p>
             {hint && <p className="text-xs text-text-muted">{hint}</p>}

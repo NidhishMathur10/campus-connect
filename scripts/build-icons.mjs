@@ -3,7 +3,7 @@ import sharp from "sharp";
 import { readFileSync } from "node:fs";
 
 const logo = readFileSync(new URL("../src/app/icon.svg", import.meta.url));
-const BG = "#F8FAFC";
+const BG = "#0A111E";
 
 async function icon(file, size, logoScale) {
   const inner = Math.round(size * logoScale);

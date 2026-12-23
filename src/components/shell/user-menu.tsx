@@ -33,7 +33,7 @@ export function UserAvatar({ name, className }: { name: string; className?: stri
   return (
     <span
       className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-blue to-accent-violet text-xs font-bold text-accent-fg",
+        "grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-fg font-bold text-accent-fg",
         className,
       )}
     >

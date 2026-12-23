@@ -354,17 +354,17 @@ function TriageLane({
   }
 
   return (
-    <section className="mb-6 animate-slide-up rounded-3xl border-2 border-dashed border-violet-fg/30 bg-violet-bg/60 p-4">
+    <section className="mb-6 animate-slide-up rounded-lg border border-border bg-surface p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="eyebrow flex items-center gap-1.5 text-violet-fg"><Split className="size-3.5" /> Needs triage</p>
+          <p className="eyebrow flex items-center gap-1.5"><Split className="size-3.5 text-violet-fg" /> Needs triage</p>
           <p className="text-sm text-text-muted">“Other” tickets the AI couldn&apos;t route. Pick the department that should handle each one.</p>
         </div>
-        <span className="rounded-full bg-accent-2 px-2.5 py-0.5 text-xs font-bold text-accent-fg">{tickets.length}</span>
+        <span className="rounded-sm border border-border bg-surface-2 px-2 py-0.5 text-xs font-bold text-text">{tickets.length}</span>
       </div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {tickets.map((t) => (
-          <div key={t.id} className="space-y-2 rounded-2xl border border-violet-fg/30 bg-surface p-3.5 shadow-sm">
+          <div key={t.id} className="space-y-2 rounded-lg border border-border bg-surface-2 p-3.5">
             <button type="button" onClick={() => onOpen(t.ticket_no)} className="block w-full text-left">
               <p className="font-mono text-[11px] font-bold text-accent-text">{t.ticket_no}</p>
               <p className="text-sm font-bold text-text hover:text-accent-text">{t.title}</p>

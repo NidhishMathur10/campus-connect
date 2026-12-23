@@ -40,7 +40,7 @@ export function AssigneeAvatar({ name, className }: { name: string | null; class
   return (
     <span
       className={cn(
-        "grid size-7 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent-blue to-accent-violet text-[10px] font-bold text-accent-fg",
+        "grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-fg text-[10px] font-bold text-accent-fg",
         className,
       )}
       title={`Assigned to ${name}`}

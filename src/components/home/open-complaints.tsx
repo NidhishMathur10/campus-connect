@@ -24,7 +24,7 @@ export function OpenComplaints({ tickets }: { tickets: MyTicket[] }) {
                   {/* A safety report's title is not shown here: others may see a student's home screen. */}
                   <span className="line-clamp-2 font-bold text-text">{t.is_confidential ? "Confidential report" : t.title}</span>
                   <span className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={t.status} className="rounded-sm" />
+                    <StatusBadge status={t.status} />
                     <span className="font-mono text-xs text-text-muted">{t.ticket_no}</span>
                   </span>
                 </span>

@@ -29,8 +29,8 @@ const tok = (mode) => {
 
 const SURFACES = ["bg", "surface", "surface-2", "surface-accent", "surface-accent-2", "popover"];
 let fails = 0;
-for (const [mode, name] of [[0, "light"], [1, "dark"], [1, "dark, lms skin"]]) {
-  const t = name === "dark, lms skin" ? { ...tok(mode), ...T["skin-lms-dark"] } : tok(mode);
+for (const [mode, name] of [[0, "light"], [1, "dark"]]) {
+  const t = tok(mode);
   const pairs = [];
   for (const s of SURFACES) {
     pairs.push([s, "text", 4.5], [s, "text-muted", 4.5], [s, "accent-text", 4.5], [s, "accent-2-text", 4.5]);

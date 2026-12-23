@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { DONE_NOTE_OPTIONS, HELP_OPTIONS } from "./i18n";
 import { useJobs } from "./jobs-provider";
 
-const BIG = "h-14 rounded-2xl text-lg font-bold";
+const BIG = "h-14 rounded-2xl text-lg font-bold min-w-0 gap-1 px-1.5 whitespace-normal leading-tight";
 
 /** Start / Done / Need help for one job. Each tap shows a friendly message with a 5-second Undo. */
 export function JobActions({ job }: { job: JobTicket }) {

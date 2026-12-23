@@ -1,5 +1,7 @@
 "use client";
 
+import { Hourglass, Link2 } from "lucide-react";
+import { IconTile } from "@/components/common/icon-tile";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -320,10 +322,10 @@ function ExpiryRow({ item, canManage }: { item: DeskItem; canManage: boolean }) 
 // ---------------------------------------------------------------------------
 export function LostFoundDesk({ data, canManage }: { data: DeskData; canManage: boolean }) {
   const stats = [
-    { label: "Claims to review", value: data.claims.length },
-    { label: "Matches to confirm", value: data.matches.length },
-    { label: "At the Security Office", value: data.held.length },
-    { label: "Past / near expiry", value: data.expiry.length },
+    { label: "Claims to review", value: data.claims.length, icon: Handshake, tile: "violet" as const },
+    { label: "Matches to confirm", value: data.matches.length, icon: Link2, tile: "info" as const },
+    { label: "At the Security Office", value: data.held.length, icon: Archive, tile: "success" as const },
+    { label: "Past / near expiry", value: data.expiry.length, icon: Hourglass, tile: "warning" as const },
   ];
 
   return (
@@ -337,8 +339,11 @@ export function LostFoundDesk({ data, canManage }: { data: DeskData; canManage: 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <li key={s.label} className="rounded-3xl border border-border bg-surface p-4">
-            <p className="text-3xl font-extrabold tracking-tight text-text">{s.value}</p>
-            <p className="eyebrow mt-1">{s.label}</p>
+            <div className="flex items-start justify-between gap-2">
+              <p className="eyebrow">{s.label}</p>
+              <IconTile icon={s.icon} tone={s.tile} />
+            </div>
+            <p className="mt-2 text-3xl font-extrabold tracking-tight text-text">{s.value}</p>
           </li>
         ))}
       </ul>

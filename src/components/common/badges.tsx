@@ -6,7 +6,7 @@ import type { Priority } from "@/config/routing";
 import type { TicketStatus } from "@/config/statuses";
 
 const base =
-  "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
+  "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-sm border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap";
 
 export function PriorityBadge({ priority, className }: { priority: Priority; className?: string }) {
   const style = PRIORITY_STYLES[priority] ?? PRIORITY_STYLES.Low;
