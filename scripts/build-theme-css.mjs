@@ -23,7 +23,7 @@ for (const n of [
   "text", "text-muted", "text-inverse", "text-inverse-muted",
   "primary", "primary-fg", "accent-fg", "accent-text",
   "input-bg", "input-border", "placeholder", "border", "ring", "star",
-  "info-on-inverse", "warning-on-inverse", "highlight", "accent-sky",
+  "info-on-inverse", "warning-on-inverse", "highlight", "accent-sky", "urgent-strip", "urgent-strip-fg",
   "danger-solid", "danger-solid-fg", "warning-solid", "warning-solid-fg", "success-solid", "success-solid-fg", "whatsapp", "whatsapp-fg", "scrim",
 ]) alias(n, n);
 theme.push(
@@ -130,6 +130,32 @@ ${block(0)}
   /* ===== Dark ===== */
 ${block(1)}
   color-scheme: dark;
+}
+
+/*
+ * The "lms" skin: the college LMS look, used only where a shell sets data-skin="lms"
+ * (student home, warden ticket board). Flat cards, thin borders, medium corners.
+ */
+html.dark:has([data-skin="lms"]) {
+${Object.entries(T["skin-lms-dark"]).map(([k, v]) => `  --${k}: ${v};`).join("\n")}
+}
+html:has([data-skin="lms"]) {
+  --radius: 0.625rem;
+}
+html:has([data-skin="lms"]) body {
+  background-image: none;
+}
+html.dark:has([data-skin="lms"]) body {
+  background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
+  /* The base style tiles the background for its grid; this is one wash, not a tile. */
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+html:has([data-skin="lms"]) :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], button.rounded-full, a.rounded-full, .rounded-2xl, .rounded-3xl) {
+  border-radius: var(--radius);
+}
+html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
+  box-shadow: none;
 }
 
 @layer base {

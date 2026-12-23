@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, UtensilsCrossed } from "lucide-react";
+import { UtensilsCrossed } from "lucide-react";
+import { HomeCard } from "@/components/home/home-card";
 import { campusNow, formatClock, MEAL_LABELS, mealStatus } from "@/config/mess";
 import type { MenuData } from "@/lib/mess/types";
 
@@ -29,18 +29,12 @@ export function TodayMenuCard({ menu, messLabel, nowIso }: { menu: MenuData; mes
       : `${MEAL_LABELS[meal]} next · from ${formatClock(time.start)}`;
 
   return (
-    <Link
-      href="/hostel/mess"
-      aria-label={`${headline}. Full mess menu`}
-      className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-blue"
-    >
-      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface-accent text-highlight"><UtensilsCrossed className="size-5" /></span>
-      <span className="min-w-0 flex-1">
-        <span className={status.state === "now" ? "block font-extrabold text-success-fg" : "block font-extrabold text-text"}>{headline}</span>
-        <span className="line-clamp-2 text-sm text-text">{dishes || "No menu has been added for this meal yet."}</span>
-        <span className="block text-xs font-semibold text-text-muted">{messLabel} · Full menu</span>
-      </span>
-      <ArrowRight className="size-5 shrink-0 text-text-muted" />
-    </Link>
+    <HomeCard title="Today's meals" icon={UtensilsCrossed} tone="warning" href="/hostel/mess">
+      <div className="p-4">
+        <p className={status.state === "now" ? "font-extrabold text-success-fg" : "font-extrabold text-text"}>{headline}</p>
+        <p className="line-clamp-2 text-sm text-text">{dishes || "No menu has been added for this meal yet."}</p>
+        <p className="text-xs font-semibold text-text-muted">{messLabel}</p>
+      </div>
+    </HomeCard>
   );
 }

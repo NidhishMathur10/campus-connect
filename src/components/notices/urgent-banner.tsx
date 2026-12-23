@@ -24,7 +24,7 @@ export function UrgentBanner({ notices, allHref }: { notices: BannerNotice[]; al
       ))}
       {allHref && (
         <Link href={allHref} className="block w-fit px-2 py-1 text-sm font-bold text-accent-text hover:underline">
-          All notices →
+          View all notices →
         </Link>
       )}
     </div>
@@ -46,7 +46,7 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
   }
 
   return (
-    <div className="animate-slide-up flex items-center gap-2 rounded-lg bg-danger-solid py-2 pr-2 pl-3 text-danger-solid-fg">
+    <div className="animate-slide-up flex items-center gap-2 rounded-lg bg-urgent-strip py-2 pr-2 pl-3 text-urgent-strip-fg">
       <Siren className="size-5 shrink-0" aria-hidden />
       {/* The title opens the full notice. */}
       <Link href={notice.href} lang={hindi ? "hi" : "en"} className="min-w-0 flex-1 text-sm leading-snug font-bold underline-offset-2 hover:underline">
@@ -58,7 +58,7 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
           {hindi ? "EN" : "हिन्दी"}
         </button>
       )}
-      <Button size="sm" onClick={gotIt} disabled={pending} className="shrink-0 rounded-md bg-danger-solid-fg text-danger-solid hover:bg-danger-solid-fg/90">
+      <Button size="sm" onClick={gotIt} disabled={pending} className="shrink-0 rounded-md bg-urgent-strip-fg text-urgent-strip hover:bg-urgent-strip-fg/90">
         {pending ? <Loader2 className="animate-spin" /> : <Check />} Got it
       </Button>
     </div>

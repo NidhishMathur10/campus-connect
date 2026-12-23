@@ -34,6 +34,7 @@ import {
 import { toast } from "sonner";
 import { CategoryBadge, PriorityBadge, StatusBadge } from "@/components/common/badges";
 import { EmptyState } from "@/components/common/empty-state";
+import { IconTile } from "@/components/common/icon-tile";
 import { SimpleSelect } from "@/components/common/simple-select";
 import { LiveBadge, useLiveTickets } from "@/components/tickets/live-refresh";
 import { Button } from "@/components/ui/button";
@@ -467,10 +468,10 @@ export function StaffBoard({
   }
 
   const stats = [
-    { label: "Open", value: data.stats.open, icon: Inbox, tone: "text-text", onClick: () => setFilters(NO_FILTERS) },
-    { label: "Urgent", value: data.stats.urgent, icon: ShieldAlert, tone: "text-danger-fg", onClick: () => setFilter({ priority: filters.priority === "Urgent" ? null : "Urgent" }) },
-    { label: "Possible duplicates", value: data.stats.duplicates, icon: Copy, tone: "text-warning-fg", onClick: () => setFilter({ duplicatesOnly: !filters.duplicatesOnly }) },
-    { label: "Resolved today", value: data.stats.resolvedToday, icon: CircleCheck, tone: "text-success-fg" },
+    { label: "Open", value: data.stats.open, icon: Inbox, tile: "violet" as const, tone: "text-text", onClick: () => setFilters(NO_FILTERS) },
+    { label: "Urgent", value: data.stats.urgent, icon: ShieldAlert, tile: "danger" as const, tone: "text-danger-fg", onClick: () => setFilter({ priority: filters.priority === "Urgent" ? null : "Urgent" }) },
+    { label: "Possible duplicates", value: data.stats.duplicates, icon: Copy, tile: "warning" as const, tone: "text-warning-fg", onClick: () => setFilter({ duplicatesOnly: !filters.duplicatesOnly }) },
+    { label: "Resolved today", value: data.stats.resolvedToday, icon: CircleCheck, tile: "success" as const, tone: "text-success-fg" },
   ];
   const mine = data.stats.mine;
 
@@ -490,7 +491,7 @@ export function StaffBoard({
     <>
       {/* Stat cards */}
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, tone, onClick }) => (
+        {stats.map(({ label, value, icon, tile, tone, onClick }) => (
           <button
             key={label}
             type="button"
@@ -498,9 +499,9 @@ export function StaffBoard({
             disabled={!onClick}
             className="animate-slide-up rounded-3xl border border-border bg-surface p-4 text-left shadow-sm transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-md sm:p-5"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-start justify-between gap-2">
               <p className="eyebrow">{label}</p>
-              <Icon className={cn("size-4", tone)} />
+              <IconTile icon={icon} tone={tile} />
             </div>
             <p className={cn("mt-2 text-3xl font-extrabold", tone)}>{value}</p>
           </button>

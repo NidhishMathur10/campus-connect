@@ -43,6 +43,8 @@
   --color-warning-on-inverse: var(--warning-on-inverse);
   --color-highlight: var(--highlight);
   --color-accent-sky: var(--accent-sky);
+  --color-urgent-strip: var(--urgent-strip);
+  --color-urgent-strip-fg: var(--urgent-strip-fg);
   --color-danger-solid: var(--danger-solid);
   --color-danger-solid-fg: var(--danger-solid-fg);
   --color-warning-solid: var(--warning-solid);
@@ -215,6 +217,8 @@
   --warning-on-inverse: #fcd34d;
   --danger-solid: #dc2626;
   --danger-solid-fg: #ffffff;
+  --urgent-strip: #dc2626;
+  --urgent-strip-fg: #ffffff;
   --warning-solid: #b45309;
   --warning-solid-fg: #ffffff;
   --success-solid: #047857;
@@ -333,6 +337,8 @@
   --warning-on-inverse: #fcd34d;
   --danger-solid: #dc2626;
   --danger-solid-fg: #ffffff;
+  --urgent-strip: #7f1d1d;
+  --urgent-strip-fg: #fee2e2;
   --warning-solid: #b45309;
   --warning-solid-fg: #ffffff;
   --success-solid: #047857;
@@ -416,6 +422,55 @@
   --chart-4: #fbbf24;
   --chart-5: #34d399;
   color-scheme: dark;
+}
+
+/*
+ * The "lms" skin: the college LMS look, used only where a shell sets data-skin="lms"
+ * (student home, warden ticket board). Flat cards, thin borders, medium corners.
+ */
+html.dark:has([data-skin="lms"]) {
+  --bg: #0a111e;
+  --bg-top: #131d35;
+  --surface: #101929;
+  --surface-2: #172236;
+  --surface-accent: #161f33;
+  --surface-accent-2: #232447;
+  --surface-inverse: #172236;
+  --border: #28303f;
+  --text: #e8edf6;
+  --text-muted: #8e99af;
+  --primary: #7c5cdb;
+  --accent: #7c5cdb;
+  --accent-2: #7c5cdb;
+  --accent-text: #a990f2;
+  --accent-2-text: #b9a8f4;
+  --popover: #131d30;
+  --input-bg: #0d1524;
+  --input-border: #36425c;
+  --ring: #7c5cdb;
+  --highlight: #a990f2;
+  --accent-sky: #7c5cdb;
+  --shadow-color: rgba(0, 0, 0, 0);
+  --shadow-color-soft: rgba(0, 0, 0, 0);
+  --chart-dot-stroke: #101929;
+}
+html:has([data-skin="lms"]) {
+  --radius: 0.625rem;
+}
+html:has([data-skin="lms"]) body {
+  background-image: none;
+}
+html.dark:has([data-skin="lms"]) body {
+  background-image: linear-gradient(to bottom, var(--bg-top), var(--bg) 22rem);
+  /* The base style tiles the background for its grid; this is one wash, not a tile. */
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+html:has([data-skin="lms"]) :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"], button.rounded-full, a.rounded-full, .rounded-2xl, .rounded-3xl) {
+  border-radius: var(--radius);
+}
+html:has([data-skin="lms"]) :is(.shadow-sm, .shadow-md, .shadow-float) {
+  box-shadow: none;
 }
 
 @layer base {

@@ -21,7 +21,7 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
-  /** Optional sidebar heading; shown when it differs from the previous item (dean only). */
+  /** Optional sidebar heading; shown when it differs from the previous item. */
   group?: string;
 }
 
@@ -51,11 +51,15 @@ const MESS_MENU: NavItem = { href: "/mess-menu", label: "Mess menu", icon: Utens
 
 /** Sidebar items for every non-student role (must agree with ROUTE_ACCESS in config/roles). */
 export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
-  staff: [MY_JOBS, ADVANCED, HISTORY],
-  security_officer: [MY_JOBS, ADVANCED, LF_DESK, NOTICES, EMAIL_LOG],
-  arc: [BOARD, HISTORY],
-  sports_incharge: [SPORTS_DESK],
-  warden: [BOARD, HISTORY, NOTICES, INSIGHTS, ESCALATIONS, DIRECTORY, SPORTS_DESK, MESS_MENU, LOST_FOUND, EMAIL_LOG],
+  staff: [...inGroup("My work", MY_JOBS), ...inGroup("Tickets", ADVANCED, HISTORY)],
+  security_officer: [...inGroup("My work", MY_JOBS, ADVANCED), ...inGroup("Lost & Found", LF_DESK), ...inGroup("Updates", NOTICES, EMAIL_LOG)],
+  arc: inGroup("Tickets", BOARD, HISTORY),
+  sports_incharge: inGroup("Sports", SPORTS_DESK),
+  warden: [
+    ...inGroup("Tickets", BOARD, HISTORY, ESCALATIONS, INSIGHTS),
+    ...inGroup("Hostel life", NOTICES, MESS_MENU, SPORTS_DESK, LOST_FOUND),
+    ...inGroup("Admin", DIRECTORY, EMAIL_LOG),
+  ],
   dean: [
     ...inGroup("Hostel", ESCALATIONS, INSIGHTS, BOARD, HISTORY, DIRECTORY),
     ...inGroup("Safety", LF_DESK, LOST_FOUND),
@@ -66,7 +70,7 @@ export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
 };
 
 /** Extra sidebar item for Mess Committee staff (they share the generic staff role). */
-export const MESS_COMMITTEE_NAV: NavItem[] = [MESS_MENU];
+export const MESS_COMMITTEE_NAV: NavItem[] = inGroup("Mess", MESS_MENU);
 
 export function isActive(pathname: string, href: string, items?: NavItem[]): boolean {
   const matches = (h: string) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(`${h}/`));

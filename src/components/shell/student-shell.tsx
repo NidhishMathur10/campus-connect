@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Megaphone } from "lucide-react";
+import { CollegeBrand } from "@/components/brand/college-brand";
 import { APP_NAME, COLLEGE_NAME } from "@/config/college";
 import { cn } from "@/lib/utils";
 import { isActive, STUDENT_NAV } from "./nav-items";
@@ -28,16 +28,11 @@ export function StudentShell({
 
   return (
     // data-student-shell turns off the background grid (see scripts/build-theme-css.mjs).
-    <div data-student-shell className="flex min-h-dvh flex-col">
+    <div data-student-shell data-skin={pathname === "/" ? "lms" : undefined} className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-lg border border-border bg-surface pr-2 pl-3">
           <Link href="/" aria-label={`${APP_NAME}, ${COLLEGE_NAME} — home`} className="flex min-w-0 items-center gap-2">
-            {/* The official college badge, from zenithschool.ai. */}
-            <Image src="/brand/zenith-badge.svg" alt="" width={30} height={33} priority unoptimized className="shrink-0" />
-            <span className="hidden min-w-0 leading-tight min-[360px]:block">
-              <span className="block text-sm font-extrabold tracking-tight text-text sm:text-base">{APP_NAME}</span>
-              <span className="block truncate text-[10px] font-semibold text-text-muted sm:text-xs">{COLLEGE_NAME}</span>
-            </span>
+            <CollegeBrand textClassName="hidden min-[360px]:block" />
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">

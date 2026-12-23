@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Dumbbell, Plus } from "lucide-react";
+import { HomeCard } from "@/components/home/home-card";
 import { OpenComplaints } from "@/components/home/open-complaints";
 import { LandingPage } from "@/components/landing/landing-page";
 import { TodayMenuCard } from "@/components/mess/today-menu-card";
@@ -37,9 +38,7 @@ export default async function StudentHome() {
 
       {menu && <TodayMenuCard menu={menu} messLabel={mess ? MESS_LABELS[mess] : "Hostel mess"} nowIso={new Date().toISOString()} />}
 
-      <Link href="/hostel/sports" className="flex items-center gap-2 rounded-lg border border-border bg-surface p-4 text-sm font-bold text-text transition-colors hover:border-accent-blue">
-        <Dumbbell className="size-5 shrink-0 text-highlight" /> Sports equipment
-      </Link>
+      <HomeCard title="Sports equipment" icon={Dumbbell} tone="success" href="/hostel/sports" />
     </div>
   );
 }
