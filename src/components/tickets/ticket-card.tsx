@@ -17,7 +17,7 @@ export function Stars({ rating, className = "size-4" }: { rating: number; classN
 export function TicketCard({ ticket, basePath = "/tickets" }: { ticket: MyTicket; basePath?: string }) {
   return (
     // The title link is stretched over the whole card, so the "Merged into" link can sit on top.
-    <div className="group relative flex animate-slide-up flex-col gap-3 rounded-3xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent-blue hover:shadow-md">
+    <div className="group relative flex min-w-0 animate-slide-up flex-col gap-3 rounded-3xl border border-border bg-surface p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:border-accent-blue hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <p className="font-mono text-xs font-bold text-accent-text">{ticket.ticket_no}</p>

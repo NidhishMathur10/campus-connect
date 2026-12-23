@@ -33,7 +33,9 @@ export function JobsHeader({ user, userId, doneCount }: { user: ShellUser; userI
     <header className="mb-5 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <Link href="/jobs" aria-label={t.myJobs}>
-          <Logo />
+          {/* Icon only on phones, so the account menu stays on screen. */}
+          <Logo showText={false} className="sm:hidden" />
+          <Logo className="hidden sm:flex" />
         </Link>
         <div className="flex items-center gap-1">
           <button

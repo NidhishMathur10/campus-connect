@@ -63,22 +63,25 @@ export function StaffShell({
 
   return (
     <div className="min-h-dvh lg:pl-72">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 p-4 lg:block">
+      {/* Desktop sidebar. h-dvh, not inset-y-0: the page fade-in transforms an ancestor, which would size a fixed box to the whole page. */}
+      <aside className="fixed top-0 left-0 z-40 hidden h-dvh w-72 p-4 lg:block">
         <div className="flex h-full flex-col rounded-3xl border border-border/80 bg-surface p-4 shadow-float">
-          <Link href={items[0]?.href ?? "/"} className="px-2 pt-1">
+          <Link href={items[0]?.href ?? "/"} className="shrink-0 px-2 pt-1">
             <Logo />
           </Link>
           <p className="mt-1 px-2 text-xs font-semibold text-text-muted">{COLLEGE_NAME}</p>
 
-          <p className="eyebrow mt-8 mb-2 px-3">Workspace</p>
-          <NavLinks items={items} pathname={pathname} />
+          {/* Only the links scroll, so the logo above and the theme/user controls below stay on short screens. */}
+          <nav aria-label="Workspace" className="-mx-1 mt-6 mb-3 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+            <p className="eyebrow mt-2 mb-2 px-3">Workspace</p>
+            <NavLinks items={items} pathname={pathname} />
+          </nav>
 
-          <div className="mt-auto flex items-center justify-between px-2 pb-3">
+          <div className="flex shrink-0 items-center justify-between border-t border-border/80 px-2 py-3">
             <span className="eyebrow">Theme</span>
             <ThemeToggle />
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-surface-accent p-3">
+          <div className="flex shrink-0 items-center gap-3 rounded-2xl bg-surface-accent p-3">
             <UserAvatar name={user.fullName} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-text">{user.fullName}</p>
@@ -106,8 +109,10 @@ export function StaffShell({
                 </SheetTitle>
                 <p className="text-xs font-semibold text-text-muted">{COLLEGE_NAME}</p>
               </SheetHeader>
-              <p className="eyebrow mt-6 mb-2 px-3">Workspace</p>
-              <NavLinks items={items} pathname={pathname} onNavigate={() => setOpen(false)} />
+              <nav aria-label="Workspace" className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1">
+                <p className="eyebrow mt-2 mb-2 px-3">Workspace</p>
+                <NavLinks items={items} pathname={pathname} onNavigate={() => setOpen(false)} />
+              </nav>
             </SheetContent>
           </Sheet>
           <Logo showText={false} />

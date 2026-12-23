@@ -24,7 +24,7 @@ function hoursLabel(h: number | null): string {
 
 function Panel({ title, subtitle, children, className }: { title: string; subtitle?: string; children: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("animate-slide-up rounded-3xl border border-border bg-surface p-5 shadow-sm", className)}>
+    <section className={cn("min-w-0 animate-slide-up rounded-3xl border border-border bg-surface p-5 shadow-sm", className)}>
       <p className="eyebrow">{title}</p>
       {subtitle && <p className="mb-3 text-xs text-text-muted">{subtitle}</p>}
       <div className={subtitle ? "" : "mt-3"}>{children}</div>
