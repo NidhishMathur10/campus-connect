@@ -32,7 +32,8 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: APP_NAME,
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  // Setting `icons` here replaces the automatic link to src/app/icon.svg, so the tab icon is listed too.
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/icons/apple-touch-icon.png" },
   openGraph: {
     type: "website",
     siteName: `${APP_NAME} · ${COLLEGE_NAME}`,
