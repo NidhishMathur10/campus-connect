@@ -5,18 +5,13 @@ export type Lang = "en" | "hi";
 export const LANG_COOKIE = "jobs_lang";
 
 const en = {
-  goodMorning: "Good morning",
-  goodAfternoon: "Good afternoon",
-  goodEvening: "Good evening",
   doneToday: "Done today",
   advanced: "Advanced view",
   myJobs: "My Jobs",
-  tabTodo: "To do",
-  tabWorking: "Working",
-  tabDone: "Done today",
+  today: "Today",
+  later: "Later",
+  messMenu: "Mess menu",
   emptyTodo: "Nothing waiting for you. Nice work!",
-  emptyWorking: "No jobs in progress.",
-  emptyDone: "Nothing finished yet today.",
   start: "Start",
   resume: "Resume",
   done: "Done",
@@ -89,18 +84,13 @@ type Widen<T> = T extends string ? string : T;
 type Dict = { [K in keyof typeof en]: Widen<(typeof en)[K]> };
 
 const hi: Dict = {
-  goodMorning: "सुप्रभात",
-  goodAfternoon: "नमस्कार",
-  goodEvening: "शुभ संध्या",
   doneToday: "आज पूरे हुए",
   advanced: "एडवांस्ड व्यू",
   myJobs: "मेरे काम",
-  tabTodo: "करने हैं",
-  tabWorking: "चल रहे हैं",
-  tabDone: "आज पूरे",
+  today: "आज",
+  later: "बाद में",
+  messMenu: "मेस मेन्यू",
   emptyTodo: "कोई काम बाकी नहीं। बढ़िया!",
-  emptyWorking: "कोई काम चल नहीं रहा।",
-  emptyDone: "आज अभी तक कोई काम पूरा नहीं हुआ।",
   start: "शुरू करें",
   resume: "फिर शुरू करें",
   done: "हो गया",

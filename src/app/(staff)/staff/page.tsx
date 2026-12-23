@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { StaffBoard } from "@/components/staff/board";
+import { NeedsAttention } from "@/components/staff/needs-attention";
+import { T } from "@/components/i18n/lang";
 import { PageHeader } from "@/components/common/page-header";
 import { OnLeaveToggle, RunSlaCheckButton } from "@/components/staff/sla-controls";
 import { requireProfile } from "@/lib/auth";
@@ -45,11 +47,12 @@ export default async function StaffBoardPage({ searchParams }: { searchParams: P
   return (
     <>
       <PageHeader
-        eyebrow={scope}
-        title="Ticket Board"
-        description="Assign tickets, update status and review possible duplicates."
+        eyebrow={<T k={scope} />}
+        title={<T k="Ticket Board" />}
+        description={profile.role === "warden" ? undefined : <T k="Assign tickets, update status and review possible duplicates." />}
         actions={actions}
       />
+      {profile.role === "warden" && <NeedsAttention tickets={data.tickets} />}
       <ModerationFlags flags={flags} />
       <StaffBoard data={data} viewer={viewer} selectedTicketNo={selected} detail={detail} />
     </>

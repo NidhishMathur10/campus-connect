@@ -53,9 +53,9 @@ export const DEFAULT_TIMINGS: Record<Meal, { start: string; end: string }> = {
 
 export const DAILY_EXTRAS = ["Pickles"];
 
-/** Mess Committee (Mr. Sharma) and the Dean edit the menu; the warden can look at ratings. */
+/** Mess In-charge (Mr. Sharma) and the Dean edit the menu; the warden can look at ratings. */
 export function isMessManager(role: Role, department: string | null | undefined): boolean {
-  return role === "dean" || (role === "staff" && department === "Mess Committee");
+  return role === "dean" || (role === "staff" && department === "Mess In-charge");
 }
 export function canViewMessRatings(role: Role, department: string | null | undefined): boolean {
   return isMessManager(role, department) || role === "warden";

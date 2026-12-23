@@ -67,7 +67,7 @@ export async function rateMeal(input: z.input<typeof RateSchema>): Promise<Actio
 }
 
 // ---------------------------------------------------------------------------
-// Mess committee: edit the shared menu, timings, extras
+// Mess in-charge: edit the shared menu, timings, extras
 // ---------------------------------------------------------------------------
 const ItemSchema = z.object({
   name: z.string().trim().min(1).max(80),
@@ -89,7 +89,7 @@ export type SaveMenuInput = z.input<typeof SaveMenuSchema>;
 /** Replaces the shared ('all') menu, extras, timings and footer in one go. */
 export async function saveMenu(input: SaveMenuInput): Promise<ActionResult> {
   const profile = await requireManager();
-  if (!profile) return { ok: false, error: "Only the Mess Committee can edit the menu." };
+  if (!profile) return { ok: false, error: "Only the mess in-charge can edit the menu." };
   const parsed = SaveMenuSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Some entries are not valid. Check the dish names and times." };
   const { grid, extras, footer, timings } = parsed.data;

@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { signOut } from "@/app/(auth)/actions";
+import { useT } from "@/components/i18n/lang";
 import { forgetThisDevice } from "@/components/push/push-client";
 import { cn } from "@/lib/utils";
 
@@ -43,25 +44,26 @@ export function UserAvatar({ name, className }: { name: string; className?: stri
 }
 
 export function UserMenu({ user, align = "end", avatarClassName }: { user: ShellUser; align?: "start" | "end"; avatarClassName?: string }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
         <UserAvatar name={user.fullName} className={avatarClassName} />
-        <span className="sr-only">Open account menu</span>
+        <span className="sr-only">{t("Open account menu")}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-60 rounded-2xl p-2">
         <DropdownMenuLabel className="space-y-0.5 px-2 py-1.5">
           <p className="truncate text-sm font-bold text-text">{user.fullName}</p>
           <p className="truncate text-xs font-medium text-text-muted">
-            {user.roleLabel}
-            {user.subtitle ? ` · ${user.subtitle}` : ""}
+            {t(user.roleLabel)}
+            {user.subtitle ? ` · ${t(user.subtitle)}` : ""}
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="rounded-xl">
           <Link href="/profile">
             <UserRound className="size-4" />
-            Profile
+            {t("Profile")}
           </Link>
         </DropdownMenuItem>
         <form
@@ -74,7 +76,7 @@ export function UserMenu({ user, align = "end", avatarClassName }: { user: Shell
           <DropdownMenuItem asChild className="rounded-xl">
             <button type="submit" className="w-full">
               <LogOut className="size-4" />
-              Sign out
+              {t("Sign out")}
             </button>
           </DropdownMenuItem>
         </form>

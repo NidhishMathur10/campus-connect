@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BarChart3, Pencil } from "lucide-react";
@@ -12,7 +13,7 @@ import { loadMenu, loadRatingsDashboard } from "@/lib/mess/core";
 
 export const metadata: Metadata = { title: "Mess menu" };
 
-/** Mess Committee: edit the shared menu and timings, read meal ratings. Warden sees ratings only. */
+/** Mess in-charge: edit the shared menu and timings, read meal ratings. Warden sees ratings only. */
 export default async function MessMenuAdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const profile = await requireProfile(["staff", "warden", "dean"]);
   if (!canViewMessRatings(profile.role, profile.department)) redirect(`${ROLE_HOME[profile.role]}?denied=1`);
@@ -24,16 +25,16 @@ export default async function MessMenuAdminPage({ searchParams }: { searchParams
   return (
     <div className="mx-auto max-w-6xl">
       <PageHeader
-        eyebrow="Mess Committee"
-        title="Mess menu"
-        description={manager ? "Keep the weekly menu and serving times up to date, and see how students rate each meal." : "How students rate the mess meals (read-only)."}
+        eyebrow={<T k="Mess In-charge" />}
+        title={<T k="Mess menu" />}
+        description={manager ? <T k="Keep the weekly menu and serving times up to date, and see how students rate each meal." /> : "How students rate the mess meals (read-only)."}
       />
       {manager && (
         <ModuleTabs
           active={active}
           tabs={[
-            { value: "menu", label: "Edit menu", icon: Pencil, href: "/mess-menu" },
-            { value: "ratings", label: "Ratings", icon: BarChart3, href: "/mess-menu?tab=ratings" },
+            { value: "menu", label: <T k="Edit menu" />, icon: Pencil, href: "/mess-menu" },
+            { value: "ratings", label: <T k="Ratings" />, icon: BarChart3, href: "/mess-menu?tab=ratings" },
           ]}
         />
       )}

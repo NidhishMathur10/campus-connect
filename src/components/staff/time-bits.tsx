@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { useEffect, useState } from "react";
 import { PauseCircle, Timer } from "lucide-react";
 import { SLA_REMINDER_FRACTION } from "@/config/assignment";
@@ -49,12 +50,13 @@ export function SlaCountdown({
   now: number;
   className?: string;
 }) {
+  const t = useT();
   if (!dueAt || !OPEN_STATUSES.includes(status)) return null;
   if (pausedAt) {
     return (
       <span className={cn("inline-flex items-center gap-1 text-xs font-bold whitespace-nowrap text-neutral-fg", className)} title="Waiting for parts / external dependency — the SLA timer is paused">
         <PauseCircle className="size-3.5" />
-        SLA paused
+        {t("SLA paused")}
       </span>
     );
   }
@@ -74,7 +76,7 @@ export function SlaCountdown({
       title={`SLA due ${new Date(dueAt).toLocaleString("en-IN")}`}
     >
       <Timer className="size-3.5" />
-      {overdue ? `Overdue ${duration(left)}` : `${duration(left)} left`}
+      {t(overdue ? "Overdue {t}" : "{t} left", { t: duration(left) })}
     </span>
   );
 }

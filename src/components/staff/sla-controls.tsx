@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Palmtree, TimerReset } from "lucide-react";
@@ -41,6 +42,7 @@ export function RunSlaCheckButton() {
 
 /** Staff: "I'm on leave" — new tickets skip you while it is on. */
 export function OnLeaveToggle({ staffId, onLeave }: { staffId: string; onLeave: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
@@ -54,7 +56,7 @@ export function OnLeaveToggle({ staffId, onLeave }: { staffId: string; onLeave: 
           try {
             const res = await setStaffOnLeave(staffId, !onLeave);
             if (!res.ok) return void toast.error(res.error);
-            toast.success(onLeave ? "Welcome back — you'll get new tickets again" : "You're on leave — new tickets will skip you");
+            toast.success(t(onLeave ? "Welcome back — you'll get new tickets again" : "You're on leave — new tickets will skip you"));
             router.refresh();
           } catch {
             toast.error("Could not update. Please try again.");
@@ -67,7 +69,7 @@ export function OnLeaveToggle({ staffId, onLeave }: { staffId: string; onLeave: 
       )}
     >
       {pending ? <Loader2 className="size-4 animate-spin" /> : <Palmtree className="size-4" />}
-      {onLeave ? "On leave — tap to return" : "I'm on leave"}
+      {t(onLeave ? "On leave — tap to return" : "I'm on leave")}
     </button>
   );
 }

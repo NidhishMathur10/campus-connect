@@ -31,7 +31,7 @@ const DEPARTMENT_SHORT: Record<string, string> = {
   "Electrical Maintenance": "Electrical staff",
   Housekeeping: "Housekeeping staff",
   "IT Cell": "IT Cell staff",
-  "Mess Committee": "Mess Committee",
+  "Mess In-charge": "Mess In-charge",
   "Warden (manual triage)": "Warden",
 };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { useCallback, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { History } from "lucide-react";
@@ -28,6 +29,7 @@ export function HistoryView({
   selectedTicketNo: string | null;
   detail: StaffTicketDetail | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -50,29 +52,29 @@ export function HistoryView({
     <>
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-text-muted">
-          {tickets.length} ticket{tickets.length === 1 ? "" : "s"}
+          {t("{n} tickets", { n: tickets.length })}
           {tickets.length === 300 && " (showing the newest 300 — narrow the filters)"}
         </p>
         <LiveBadge live={live} />
       </div>
 
       {tickets.length === 0 ? (
-        <EmptyState icon={History} title="No tickets match" description="Try a wider date range or clear the filters." />
+        <EmptyState icon={History} title={t("No tickets match")} description={t("Try a wider date range or clear the filters.")} />
       ) : (
         <>
           <div className="hidden lg:block">
             <ListView tickets={tickets} now={now} staffName={staffName} onOpen={go} showRating />
           </div>
           <div className="space-y-2.5 lg:hidden">
-            {tickets.map((t) => (
-              <div key={t.id} className="space-y-1">
-                <StatusBadge status={t.status} className="text-[11px]" />
+            {tickets.map((x) => (
+              <div key={x.id} className="space-y-1">
+                <StatusBadge status={x.status} className="text-[11px]" />
                 <BoardCard
-                  ticket={t}
-                  assigneeName={staffName(t.assigned_to)}
+                  ticket={x}
+                  assigneeName={staffName(x.assigned_to)}
                   now={now}
                   canManage={false}
-                  onOpen={() => go(t.ticket_no)}
+                  onOpen={() => go(x.ticket_no)}
                   onMove={() => {}}
                 />
               </div>

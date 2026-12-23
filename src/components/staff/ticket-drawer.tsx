@@ -28,6 +28,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
+import { T, useT } from "@/components/i18n/lang";
 import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, StatusBadge, WaitingBadge } from "@/components/common/badges";
 import { DEMO_MODE } from "@/config/assignment";
 import { simulateDeadlinePassed } from "@/lib/assignment-actions";
@@ -70,7 +71,7 @@ function Section({ title, icon: Icon, children, className }: { title: string; ic
   return (
     <section className={cn("space-y-3 rounded-3xl border border-border bg-surface p-4 sm:p-5", className)}>
       <p className="eyebrow flex items-center gap-1.5">
-        {Icon && <Icon className="size-3.5" />} {title}
+        {Icon && <Icon className="size-3.5" />} <T k={title} />
       </p>
       {children}
     </section>
@@ -82,10 +83,10 @@ function ConfidenceBar({ label, value, meta }: { label: string; value: string; m
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow">{label}</p>
+        <p className="eyebrow"><T k={label} /></p>
         {pct != null && <span className="text-xs font-bold text-text-muted">{pct}%</span>}
       </div>
-      <p className="text-sm font-bold text-text">{value}</p>
+      <p className="text-sm font-bold text-text"><T k={value} /></p>
       {pct != null && (
         <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
           <div
@@ -130,9 +131,10 @@ function CompareColumn({
   t: Pick<Ticket, "ticket_no" | "title" | "summary" | "status" | "building" | "floor" | "room_no" | "spot" | "machine_id" | "photo_url" | "created_at">;
   reporters: number;
 }) {
+  const tr = useT();
   return (
     <div className="min-w-0 space-y-2 rounded-2xl border border-warning-fg/30 bg-surface p-3 text-sm">
-      <p className="eyebrow text-warning-fg">{heading}</p>
+      <p className="eyebrow text-warning-fg">{tr(heading)}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="font-mono text-xs font-bold text-text">{t.ticket_no}</span>
         <StatusBadge status={t.status} className="text-[11px]" />
@@ -140,12 +142,12 @@ function CompareColumn({
       <p className="font-bold text-text">{t.title}</p>
       {t.summary && <p className="text-xs text-text-muted">{t.summary}</p>}
       <p className="flex items-start gap-1 text-xs text-text-muted"><MapPin className="mt-0.5 size-3.5 shrink-0" /> {formatLocation(t)}</p>
-      <p className="flex items-center gap-1 text-xs text-text-muted"><Users className="size-3.5" /> {reporters} student{reporters === 1 ? "" : "s"}</p>
-      <p className="text-xs text-text-muted">Reported {formatDateTime(t.created_at)}</p>
+      <p className="flex items-center gap-1 text-xs text-text-muted"><Users className="size-3.5" /> {tr("{n} students", { n: reporters })}</p>
+      <p className="text-xs text-text-muted">{tr("Reported {d}", { d: formatDateTime(t.created_at) })}</p>
       {t.photo_url ? (
         <Photo url={t.photo_url} alt={`Photo on ${t.ticket_no}`} className="h-28 w-full" />
       ) : (
-        <p className="rounded-xl bg-surface-2 p-2 text-center text-xs text-text-muted">No photo</p>
+        <p className="rounded-xl bg-surface-2 p-2 text-center text-xs text-text-muted">{tr("No photo")}</p>
       )}
     </div>
   );
@@ -166,22 +168,23 @@ function DuplicateBanner({
   run: (key: string, fn: () => Promise<ActionResult>, success: string) => void;
   onOpenTicket: (ticketNo: string) => void;
 }) {
+  const tr = useT();
   const pct = Math.round((ticket.duplicate_score ?? 0) * 100);
   const origNo = original?.ticket_no ?? "the original";
   return (
     <div className="space-y-3 rounded-3xl border-2 border-warning-fg/30 bg-warning-bg p-4 sm:p-5">
       <div className="space-y-1">
-        <p className="eyebrow flex items-center gap-1.5 text-warning-fg"><Copy className="size-3.5" /> Duplicate review</p>
+        <p className="eyebrow flex items-center gap-1.5 text-warning-fg"><Copy className="size-3.5" /> {tr("Duplicate review")}</p>
         <p className="text-lg font-extrabold text-text">
-          Possible duplicate of{" "}
+          {tr("Possible duplicate of")}{" "}
           {original ? (
             <button type="button" onClick={() => onOpenTicket(original.ticket_no)} className="text-accent-text underline-offset-2 hover:underline">
               {original.ticket_no}
             </button>
           ) : (
-            "another ticket"
+            tr("another ticket")
           )}{" "}
-          ({pct}% similar)
+          ({tr("{n}% similar", { n: pct })})
         </p>
         {ticket.duplicate_reason && <p className="text-sm text-warning-fg"><Sparkles className="mr-1 inline size-3.5" />{ticket.duplicate_reason}</p>}
       </div>
@@ -198,10 +201,10 @@ function DuplicateBanner({
             disabled={!original}
             onClick={() => run("merge", () => mergeDuplicate(ticket.id), `Merged into ${origNo}`)}
           >
-            <GitMerge /> Merge into {origNo}
+            <GitMerge /> {tr("Merge into {t}", { t: origNo })}
           </Button>
           <Button variant="outline" className="flex-1" onClick={() => run("dismiss", () => dismissDuplicate(ticket.id), "Marked as not a duplicate")}>
-            <XCircle /> Not a duplicate
+            <XCircle /> {tr("Not a duplicate")}
           </Button>
         </div>
       )}
@@ -230,6 +233,7 @@ function ActionsPanel({
   busy: string | null;
   onRequestMove: (req: MoveRequest) => void;
 }) {
+  const tr = useT();
   const { ticket } = detail;
   const closed = ticket.status === "Closed" || ticket.status === "Merged";
   const options = assigneeOptions(staff, viewer, ticket.department);
@@ -260,7 +264,7 @@ function ActionsPanel({
     <Section title="Actions" icon={Wrench}>
       {closed ? (
         <div className="space-y-3">
-          <p className="text-sm text-text-muted">This ticket is {ticket.status.toLowerCase()} — read-only.</p>
+          <p className="text-sm text-text-muted">{tr(ticket.status)} · {tr("This ticket is read-only.")}</p>
           {viewer.role === "warden" && ticket.status === "Closed" && (
             <div className="space-y-2 rounded-2xl bg-danger-bg p-3">
               <Label htmlFor="reopen-reason" className="text-danger-fg">Reopen this ticket (warden)</Label>
@@ -297,7 +301,7 @@ function ActionsPanel({
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Assigned to</Label>
+              <Label>{tr("Assigned to")}</Label>
               <SimpleSelect
                 {...mapIds(options, ticket.assigned_to, (id) =>
                   run("assign", () => assignTicket(ticket.id, id), id ? "Ticket assigned" : "Ticket unassigned"),
@@ -309,12 +313,12 @@ function ActionsPanel({
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Move status</Label>
+              <Label>{tr("Move status")}</Label>
               <div className="flex flex-wrap gap-1.5">
-                {moves.length === 0 && <p className="text-xs text-text-muted">Waiting for the student to confirm.</p>}
+                {moves.length === 0 && <p className="text-xs text-text-muted">{tr("Waiting for the student to confirm.")}</p>}
                 {moves.map((to) => (
                   <Button key={to} size="sm" variant={to === "Resolved" ? "default" : "outline"} onClick={() => onRequestMove({ ticket, to })}>
-                    <ArrowRight /> {to}
+                    <ArrowRight /> {tr(to)}
                   </Button>
                 ))}
               </div>
@@ -325,10 +329,10 @@ function ActionsPanel({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-neutral-fg/30 bg-neutral-bg p-3 text-sm text-neutral-fg">
               <p className="flex min-w-0 items-start gap-2 font-semibold">
                 <PauseCircle className="mt-0.5 size-4 shrink-0" />
-                <span>Waiting for parts / external dependency{ticket.waiting_reason ? `: ${ticket.waiting_reason}` : ""}. The SLA timer is paused.</span>
+                <span>{tr("Waiting for parts / external dependency")}{ticket.waiting_reason ? `: ${ticket.waiting_reason}` : ""}. {tr("The SLA timer is paused.")}</span>
               </p>
               <Button size="sm" variant="outline" className="bg-surface text-text" disabled={busy === "resume"} onClick={() => run("resume", () => resumeTicketSla(ticket.id), "Work resumed — SLA timer running")}>
-                {busy === "resume" ? <Loader2 className="animate-spin" /> : <PlayCircle />} Resume work
+                {busy === "resume" ? <Loader2 className="animate-spin" /> : <PlayCircle />} {tr("Resume work")}
               </Button>
             </div>
           )}
@@ -336,7 +340,7 @@ function ActionsPanel({
             <div className="flex flex-wrap gap-2">
               {canHold && (
                 <Button size="sm" variant="outline" onClick={() => setWaitOpen(true)}>
-                  <PauseCircle /> Waiting for parts / external
+                  <PauseCircle /> {tr("Waiting for parts / external")}
                 </Button>
               )}
               {canSimulate && (
@@ -355,13 +359,13 @@ function ActionsPanel({
           <Dialog open={waitOpen} onOpenChange={setWaitOpen}>
             <DialogContent className="rounded-3xl sm:max-w-md">
               <DialogHeader className="text-left">
-                <DialogTitle className="text-lg font-extrabold text-text">Waiting for parts / external dependency</DialogTitle>
-                <DialogDescription>The SLA timer pauses until you resume work; the waiting time is added back to the deadline.</DialogDescription>
+                <DialogTitle className="text-lg font-extrabold text-text">{tr("Waiting for parts / external dependency")}</DialogTitle>
+                <DialogDescription>{tr("The SLA timer pauses until you resume work; the waiting time is added back to the deadline.")}</DialogDescription>
               </DialogHeader>
               <Textarea
                 value={waitNote}
                 onChange={(e) => setWaitNote(e.target.value)}
-                placeholder="What are you waiting for? e.g. New tap washer ordered, arrives tomorrow."
+                placeholder={tr("What are you waiting for? e.g. New tap washer ordered, arrives tomorrow.")}
                 maxLength={500}
                 className="min-h-24"
                 autoFocus
@@ -383,25 +387,25 @@ function ActionsPanel({
                   )
                 }
               >
-                {busy === "hold" ? <Loader2 className="animate-spin" /> : <PauseCircle />} Pause the timer
+                {busy === "hold" ? <Loader2 className="animate-spin" /> : <PauseCircle />} {tr("Pause the timer")}
               </Button>
             </DialogContent>
           </Dialog>
 
           <div className="space-y-2 rounded-2xl bg-surface-2 p-3">
-            <Label htmlFor="drawer-note" className="flex items-center gap-1.5"><MessageSquarePlus className="size-4" /> Add a note</Label>
+            <Label htmlFor="drawer-note" className="flex items-center gap-1.5"><MessageSquarePlus className="size-4" /> {tr("Add a note")}</Label>
             <Textarea
               id="drawer-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder={noteVisible ? "Message the student sees in their timeline" : "Internal note — only staff can see this"}
+              placeholder={tr(noteVisible ? "Message the student sees in their timeline" : "Internal note — only staff can see this")}
               maxLength={1000}
               className="min-h-16 bg-surface"
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-xs font-semibold text-text-muted">
                 <input type="checkbox" checked={noteVisible} onChange={(e) => setNoteVisible(e.target.checked)} className="size-4 accent-primary" />
-                Visible to the student
+                {tr("Visible to the student")}
               </label>
               <Button
                 size="sm"
@@ -419,13 +423,13 @@ function ActionsPanel({
                 }
               >
                 {busy === "note" ? <Loader2 className="animate-spin" /> : noteVisible ? <MessageSquarePlus /> : <Lock />}
-                {noteVisible ? "Add note" : "Add internal note"}
+                {tr(noteVisible ? "Add note" : "Add internal note")}
               </Button>
             </div>
           </div>
 
           <details className="group rounded-2xl border border-border p-3">
-            <summary className="cursor-pointer text-sm font-semibold text-text">Correct the AI (override category / department / priority)</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-text">{tr("Correct the AI (override category / department / priority)")}</summary>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               <SimpleSelect
                 value={OVERRIDE_LABELS[field]}
@@ -439,10 +443,10 @@ function ActionsPanel({
                 options={Object.values(OVERRIDE_LABELS)}
                 placeholder="Field"
               />
-              <SimpleSelect value={value} onChange={setValue} options={valueOptions} placeholder={`Current: ${ticket[field]}`} />
-              <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (required)" maxLength={300} className="sm:col-span-2" />
+              <SimpleSelect value={value} onChange={setValue} options={valueOptions} placeholder={tr("Current: {v}", { v: tr(ticket[field]) })} />
+              <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={tr("Reason (required)")} maxLength={300} className="sm:col-span-2" />
               {field === "department" && (
-                <p className="text-xs text-text-muted sm:col-span-2">Changing the department reroutes the ticket to that team (and releases the current assignee).</p>
+                <p className="text-xs text-text-muted sm:col-span-2">{tr("Changing the department reroutes the ticket to that team (and releases the current assignee).")}</p>
               )}
               <Button
                 size="sm"
@@ -464,7 +468,7 @@ function ActionsPanel({
                   )
                 }
               >
-                {busy === "override" && <Loader2 className="animate-spin" />} Save override
+                {busy === "override" && <Loader2 className="animate-spin" />} {tr("Save override")}
               </Button>
             </div>
           </details>
@@ -490,6 +494,7 @@ function EscalationPanel({
   run: (key: string, fn: () => Promise<ActionResult>, success: string) => void;
   busy: string | null;
 }) {
+  const tr = useT();
   const { ticket, escalations } = detail;
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -519,7 +524,7 @@ function EscalationPanel({
       )}
       {canEscalate && !hasActive && ticket.status !== "Merged" && (
         <Button variant="destructive" className="w-full" onClick={() => setOpen(true)}>
-          <ShieldAlert /> Escalate to {target}
+          <ShieldAlert /> {tr("Escalate to Dean")}
         </Button>
       )}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -584,6 +589,7 @@ export function TicketDrawer({
   onOpenTicket: (ticketNo: string) => void;
   onRequestMove: (req: MoveRequest) => void;
 }) {
+  const tr = useT();
   const [busy, setBusy] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
@@ -593,11 +599,11 @@ export function TicketDrawer({
       try {
         const res = await fn();
         if (res.ok) {
-          toast.success(success);
+          toast.success(tr(success));
           onChanged();
         } else toast.error(res.error);
       } catch {
-        toast.error("Something went wrong. Please try again.");
+        toast.error(tr("Something went wrong. Please try again."));
       } finally {
         setBusy(null);
       }
@@ -625,7 +631,7 @@ export function TicketDrawer({
         ) : (
           <div className="space-y-4 p-6">
             <SheetHeader className="p-0">
-              <SheetTitle>Loading ticket…</SheetTitle>
+              <SheetTitle>{tr("Loading ticket…")}</SheetTitle>
               <SheetDescription className="sr-only">Ticket details are loading</SheetDescription>
             </SheetHeader>
             <Skeleton className="h-8 w-2/3 rounded-full" />
@@ -657,6 +663,7 @@ function DrawerBody({
   onOpenTicket: (ticketNo: string) => void;
   onRequestMove: (req: MoveRequest) => void;
 }) {
+  const tr = useT();
   const now = useNow();
   const { ticket, events, reporter, reporterHidden, followerCount, original } = detail;
   const ai = ticket.ai_meta;
@@ -670,7 +677,7 @@ function DrawerBody({
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-primary px-3 py-1 font-mono text-sm font-bold text-primary-fg">{ticket.ticket_no}</span>
           <span className="eyebrow">{MODULE_LABELS[ticket.module]}</span>
-          {!canManage && <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-semibold text-text-muted">Read-only</span>}
+          {!canManage && <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-semibold text-text-muted">{tr("Read-only")}</span>}
         </div>
         <SheetTitle className="text-2xl font-extrabold tracking-tight text-text">{ticket.title}</SheetTitle>
         <SheetDescription asChild>
@@ -696,9 +703,9 @@ function DrawerBody({
               {ai?.moderation === "unchecked" && <NotModeratedBadge />}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
-              <span>Reported {formatDateTime(ticket.created_at)} ({timeAgo(ticket.created_at, now)})</span>
+              <span>{tr("Reported {d}", { d: formatDateTime(ticket.created_at) })} ({timeAgo(ticket.created_at, now)})</span>
               <SlaCountdown dueAt={ticket.sla_due_at} startAt={ticket.sla_started_at ?? ticket.created_at} pausedAt={ticket.sla_paused_at} status={ticket.status} now={now} />
-              <span>{ticket.department}{assignee ? ` · ${assignee.full_name}` : " · Unassigned"}</span>
+              <span>{tr(ticket.department)} · {assignee ? assignee.full_name : tr("Unassigned")}</span>
             </div>
           </div>
         </SheetDescription>
@@ -713,7 +720,7 @@ function DrawerBody({
           onClick={() => onOpenTicket(original.ticket_no)}
           className="flex w-full items-center gap-3 rounded-3xl border border-neutral-fg/30 bg-neutral-bg p-4 text-left text-sm font-semibold text-neutral-fg hover:border-accent-blue"
         >
-          <GitMerge className="size-5" /> Merged into {original.ticket_no} — open the original <ExternalLink className="ml-auto size-4" />
+          <GitMerge className="size-5" /> {tr("Merged into {t} — open the original", { t: original.ticket_no })} <ExternalLink className="ml-auto size-4" />
         </button>
       )}
 
@@ -723,17 +730,17 @@ function DrawerBody({
       <Section title="AI analysis" icon={Sparkles}>
         {ticket.details_incomplete && (
           <p className="flex items-start gap-2 rounded-2xl border border-warning-fg/30 bg-warning-bg p-3 text-sm text-warning-fg">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" /> Details incomplete — the student didn&apos;t answer every follow-up question. You may need to contact them.
+            <AlertCircle className="mt-0.5 size-4 shrink-0" /> {tr("Details incomplete — the student didn't answer every follow-up question. You may need to contact them.")}
           </p>
         )}
         {ai?.extracted_issue && (
           <div>
-            <p className="eyebrow">Extracted issue</p>
+            <p className="eyebrow">{tr("Extracted issue")}</p>
             <p className="text-sm font-semibold text-text">{ai.extracted_issue}</p>
           </div>
         )}
         <div>
-          <p className="eyebrow">Summary</p>
+          <p className="eyebrow">{tr("Summary")}</p>
           <p className="text-sm whitespace-pre-wrap text-text">{ticket.summary ?? ticket.english_text ?? ticket.original_text}</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -741,25 +748,26 @@ function DrawerBody({
           <ConfidenceBar label="Department" value={ticket.department} meta={ai?.department} />
           <ConfidenceBar label="Priority" value={ticket.priority} meta={ai?.priority} />
         </div>
-        {ai?.model === "manual" && <p className="text-xs text-text-muted">AI was unavailable — the student filled these in by hand.</p>}
+        {ai?.model === "manual" && <p className="text-xs text-text-muted">{tr("AI was unavailable — the student filled these in by hand.")}</p>}
         {ticket.photo_analysis && (
           <div className="space-y-1 rounded-2xl bg-surface-2 p-3 text-sm">
-            <p className="eyebrow flex items-center gap-1.5"><Camera className="size-3.5" /> Photo analysis</p>
-            <p className="text-text"><span className="font-semibold">Observed:</span> {ticket.photo_analysis.observed}</p>
+            <p className="eyebrow flex items-center gap-1.5"><Camera className="size-3.5" /> {tr("Photo analysis")}</p>
+            <p className="text-text"><span className="font-semibold">{tr("Observed:")}</span> {ticket.photo_analysis.observed}</p>
             <p className={cn("flex items-center gap-1.5 font-semibold", ticket.photo_analysis.matches_complaint ? "text-success-fg" : "text-danger-fg")}>
               {ticket.photo_analysis.matches_complaint ? <CheckCircle2 className="size-4" /> : <XCircle className="size-4" />}
-              {ticket.photo_analysis.matches_complaint ? "Matches the complaint" : "Doesn't match the complaint"}
+              {tr(ticket.photo_analysis.matches_complaint ? "Matches the complaint" : "Doesn't match the complaint")}
             </p>
             {ticket.photo_analysis.notes && <p className="text-text-muted">{ticket.photo_analysis.notes}</p>}
           </div>
         )}
       </Section>
 
-      <Section title={`Original complaint${translated ? ` (${languageName(ticket.language)})` : ""}`}>
+      <Section title="Original complaint">
+        {translated && <p className="text-xs font-semibold text-text-muted">{languageName(ticket.language)}</p>}
         <p className="text-sm whitespace-pre-wrap text-text">{ticket.original_text}</p>
         {translated && (
           <>
-            <p className="eyebrow flex items-center gap-1.5"><Languages className="size-3.5" /> English translation</p>
+            <p className="eyebrow flex items-center gap-1.5"><Languages className="size-3.5" /> {tr("English translation")}</p>
             <p className="text-sm text-text">{ticket.english_text}</p>
           </>
         )}
@@ -782,13 +790,13 @@ function DrawerBody({
       <Section title="Reporter" icon={User}>
         <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <div>
-            <p className="font-bold text-text">{reporterHidden ? CONFIDENTIAL_REPORTER : (reporter?.full_name ?? "Student")}</p>
+            <p className="font-bold text-text">{reporterHidden ? CONFIDENTIAL_REPORTER : (reporter?.full_name ?? tr("Student"))}</p>
             <p className="text-text-muted">
               {reporterHidden
                 ? "The student asked to hide their name. Only the Anti-Ragging Committee and the Dean can see who reported this."
                 : [reporter?.roll_no && `Roll ${reporter.roll_no}`, reporter?.hostel, reporter?.wing, reporter?.room && `Room ${reporter.room}`]
                     .filter(Boolean)
-                    .join(" · ") || "No profile details"}
+                    .join(" · ") || tr("No profile details")}
             </p>
             {!reporterHidden && ticket.hide_identity && (
               <p className="mt-1 text-xs font-semibold text-danger-fg">Name hidden from investigating staff — you can see it as {ticket.department === "Anti-Ragging Committee" ? "the committee" : "Dean"}.</p>
@@ -802,7 +810,7 @@ function DrawerBody({
             hidden={reporterHidden || ticket.is_confidential || ticket.module === "security"}
           />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-accent px-3 py-1 text-xs font-bold text-info-fg">
-            <Users className="size-3.5" /> <Bump value={affected} /> student{affected === 1 ? "" : "s"} affected
+            <Users className="size-3.5" /> <Bump value={affected} /> {tr("{n} students affected", { n: "" }).trim()}
           </span>
         </div>
       </Section>

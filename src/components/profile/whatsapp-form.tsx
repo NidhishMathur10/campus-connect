@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/components/i18n/lang";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ export function WhatsappForm({ initialPhone, initialOptIn }: { initialPhone: str
   const [saved, setSaved] = useState({ phone: initialPhone, optIn: initialOptIn });
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const t = useT();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,7 +28,7 @@ export function WhatsappForm({ initialPhone, initialOptIn }: { initialPhone: str
       }
       setPhone(res.phone);
       setSaved({ phone: res.phone, optIn: res.optIn });
-      toast.success(res.optIn ? "WhatsApp updates are on." : "WhatsApp settings saved.");
+      toast.success(res.optIn ? "WhatsApp updates are on." : t("WhatsApp settings saved."));
     });
   }
 
@@ -35,7 +37,7 @@ export function WhatsappForm({ initialPhone, initialOptIn }: { initialPhone: str
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor="phone">WhatsApp number</Label>
+        <Label htmlFor="phone">{t("WhatsApp number")}</Label>
         <Input
           id="phone"
           type="tel"
@@ -59,10 +61,10 @@ export function WhatsappForm({ initialPhone, initialOptIn }: { initialPhone: str
           disabled={pending}
           className="size-4 accent-primary"
         />
-        Automated WhatsApp alerts — coming soon
+        {t("Automated WhatsApp alerts — coming soon")}
       </label>
       <Button type="submit" disabled={pending || unchanged}>
-        {pending ? <Loader2 className="animate-spin" /> : <MessageCircle />} Save WhatsApp settings
+        {pending ? <Loader2 className="animate-spin" /> : <MessageCircle />} {t("Save WhatsApp settings")}
       </Button>
     </form>
   );

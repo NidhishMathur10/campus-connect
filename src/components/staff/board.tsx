@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { useCallback, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -143,6 +144,7 @@ function FilterControls({
   showDepartment: boolean;
   stacked?: boolean;
 }) {
+  const t = useT();
   const categories =
     filters.module === "hostel"
       ? HOSTEL_CATEGORIES
@@ -160,7 +162,7 @@ function FilterControls({
       )}
       aria-pressed={filters[key]}
     >
-      <Icon className="size-4" /> {label}
+      <Icon className="size-4" /> {t(label)}
     </button>
   );
   return (
@@ -212,6 +214,7 @@ function Column({
   children: React.ReactNode;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const t = useT();
   return (
     <div
       ref={setNodeRef}
@@ -224,7 +227,7 @@ function Column({
     >
       <div className="flex items-center justify-between px-2 pt-1 pb-3">
         <p className="flex items-center gap-2 text-sm font-extrabold text-text">
-          <span className={cn("size-2 rounded-full", STATUS_STYLES[status].dot)} /> {status}
+          <span className={cn("size-2 rounded-full", STATUS_STYLES[status].dot)} /> {t(status)}
           {status === "Closed" && <span className="text-xs font-semibold text-text-muted">last {CLOSED_ON_BOARD_DAYS} days</span>}
         </p>
         <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-bold text-text-muted shadow-sm">{count}</span>
@@ -269,6 +272,7 @@ export function ListView({
   showRating?: boolean;
 }) {
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "created_at", dir: -1 });
+  const t = useT();
   const rows = useMemo(() => [...tickets].sort((a, b) => compare(a, b, sort.key) * sort.dir), [tickets, sort]);
   return (
     <div className="overflow-x-auto rounded-3xl border border-border bg-surface shadow-sm">
@@ -282,14 +286,14 @@ export function ListView({
                   className="eyebrow inline-flex items-center gap-1 hover:text-text"
                   onClick={() => setSort((s) => ({ key: c.key, dir: s.key === c.key ? (s.dir === 1 ? -1 : 1) : 1 }))}
                 >
-                  {c.label}
+                  {t(c.label)}
                   {sort.key === c.key && (sort.dir === 1 ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />)}
                 </button>
               </th>
             ))}
-            <th className="eyebrow px-3 py-2.5">Location</th>
-            <th className="eyebrow px-3 py-2.5">Assignee</th>
-            {showRating && <th className="eyebrow px-3 py-2.5">Rating</th>}
+            <th className="eyebrow px-3 py-2.5">{t("Location")}</th>
+            <th className="eyebrow px-3 py-2.5">{t("Assignee")}</th>
+            {showRating && <th className="eyebrow px-3 py-2.5">{t("Rating")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -409,6 +413,7 @@ export function StaffBoard({
   const router = useRouter();
   const now = useNow();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const tr = useT();
   const [view, setView] = useState<"board" | "list">("board");
   const [selected, setSelected] = useState<string | null>(selectedTicketNo);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -500,7 +505,7 @@ export function StaffBoard({
             className="animate-slide-up rounded-3xl border border-border bg-surface p-4 text-left shadow-sm transition-all enabled:hover:-translate-y-0.5 enabled:hover:shadow-md sm:p-5"
           >
             <div className="flex items-start justify-between gap-2">
-              <p className="eyebrow">{label}</p>
+              <p className="eyebrow">{tr(label)}</p>
               <IconTile icon={icon} tone={tile} />
             </div>
             <p className={cn("mt-2 text-3xl font-extrabold", tone)}>{value}</p>
@@ -511,13 +516,13 @@ export function StaffBoard({
       {mine && (
         <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-3xl bg-surface-inverse px-5 py-3.5 text-text-inverse shadow-sm">
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Trophy className="size-4 text-warning-on-inverse" /> Resolved by me
+            <Trophy className="size-4 text-warning-on-inverse" /> {tr("Resolved by me")}
             <span className="text-xl font-extrabold">{mine.resolved}</span>
           </p>
           <p className="flex items-center gap-2 text-sm font-semibold">
-            <Star className="size-4 fill-star text-warning-on-inverse" /> My average rating
+            <Star className="size-4 fill-star text-warning-on-inverse" /> {tr("My average rating")}
             <span className="text-xl font-extrabold">{mine.avgRating ? mine.avgRating.toFixed(1) : "—"}</span>
-            {mine.ratedCount > 0 && <span className="text-xs text-text-inverse-muted">from {mine.ratedCount} rating{mine.ratedCount === 1 ? "" : "s"}</span>}
+            {mine.ratedCount > 0 && <span className="text-xs text-text-inverse-muted">{tr("from {n} ratings", { n: mine.ratedCount })}</span>}
           </p>
         </div>
       )}
@@ -530,7 +535,7 @@ export function StaffBoard({
             <Input
               value={filters.q}
               onChange={(e) => setFilter({ q: e.target.value })}
-              placeholder="Search CC-1004 or text…"
+              placeholder={tr("Search CC-1004 or text…")}
               className="h-10 rounded-full bg-surface pl-10"
             />
           </div>
@@ -538,16 +543,16 @@ export function StaffBoard({
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" className="lg:hidden">
-                <SlidersHorizontal /> Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
+                <SlidersHorizontal /> {tr("Filters")}{activeFilterCount > 0 && ` (${activeFilterCount})`}
               </Button>
             </SheetTrigger>
             <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl p-5">
               <SheetHeader className="p-0">
-                <SheetTitle className="text-lg font-extrabold text-text">Filters</SheetTitle>
-                <SheetDescription>Narrow down the tickets list.</SheetDescription>
+                <SheetTitle className="text-lg font-extrabold text-text">{tr("Filters")}</SheetTitle>
+                <SheetDescription>{tr("Narrow down the tickets list.")}</SheetDescription>
               </SheetHeader>
               <FilterControls filters={filters} set={setFilter} showModule={showModule} showDepartment={showDepartment} stacked />
-              <Button variant="ghost" onClick={() => setFilters({ ...NO_FILTERS, q: filters.q })}>Clear filters</Button>
+              <Button variant="ghost" onClick={() => setFilters({ ...NO_FILTERS, q: filters.q })}>{tr("Clear filters")}</Button>
             </SheetContent>
           </Sheet>
           <div className="ml-auto flex items-center gap-2">
@@ -567,7 +572,7 @@ export function StaffBoard({
                     view === v ? "bg-primary text-primary-fg" : "text-text-muted hover:bg-surface-2",
                   )}
                 >
-                  <Icon className="size-4" /> {label}
+                  <Icon className="size-4" /> {tr(label)}
                 </button>
               ))}
             </div>
@@ -577,7 +582,7 @@ export function StaffBoard({
           <FilterControls filters={filters} set={setFilter} showModule={showModule} showDepartment={showDepartment} />
           {(activeFilterCount > 0 || filters.q) && (
             <Button variant="ghost" size="sm" onClick={() => setFilters(NO_FILTERS)}>
-              <X /> Clear
+              <X /> {tr("Clear")}
             </Button>
           )}
         </div>
@@ -593,9 +598,9 @@ export function StaffBoard({
       {filtered.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title={tickets.length === 0 ? "No open tickets" : "No tickets match these filters"}
-          description={tickets.length === 0 ? "New complaints for your team appear here instantly." : "Try clearing a filter or the search."}
-          action={tickets.length > 0 ? <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button> : undefined}
+          title={tr(tickets.length === 0 ? "No open tickets" : "No tickets match these filters")}
+          description={tr(tickets.length === 0 ? "New complaints for your team appear here instantly." : "Try clearing a filter or the search.")}
+          action={tickets.length > 0 ? <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>{tr("Clear filters")}</Button> : undefined}
         />
       ) : (
         <>
@@ -625,14 +630,14 @@ export function StaffBoard({
                             {cardFor(t)}
                           </DraggableCard>
                         ))}
-                        {items.length === 0 && <p className="px-2 py-6 text-center text-xs text-text-muted">Nothing here</p>}
+                        {items.length === 0 && <p className="px-2 py-6 text-center text-xs text-text-muted">{tr("Nothing here")}</p>}
                       </Column>
                     );
                   })}
                 </div>
                 <DragOverlay dropAnimation={null}>{activeTicket ? <div className="w-72">{cardFor(activeTicket, true)}</div> : null}</DragOverlay>
               </DndContext>
-              <p className="mt-2 text-xs text-text-muted">Tip: drag a card to another column, or use the ••• menu on a card.</p>
+              <p className="mt-2 text-xs text-text-muted">{tr("Tip: drag a card to another column, or use the ••• menu on a card.")}</p>
             </div>
           )}
 

@@ -51,7 +51,7 @@ Washing machines (selectable IDs): New Hostel Ground NH-G-W1..W4; New Hostel 3rd
 | Room Repair | door, bed, cupboard, window, lock | Estate / Maintenance | Medium | 24h |
 | Gym | gym equipment/facility | Estate / Maintenance | Low | 72h |
 | Sports | courts, sports material | Estate / Maintenance | Low | 72h |
-| Mess Food | quality, quantity, hygiene of food | Mess Committee | Medium | 24h |
+| Mess Food | quality, quantity, hygiene of food | Mess In-charge | Medium | 24h |
 | Other | unclear / doesn't fit | Warden (manual triage) | Low | 72h |
 
 Priority rules: Urgent (SLA 2h) overrides any category for safety hazards — sparking, exposed wires, flooding near electricals, gas smell, fire risk, injury risk.
@@ -65,9 +65,9 @@ Priority rules: Urgent (SLA 2h) overrides any category for safety hazards — sp
 - dean — Dean of Student Affairs; sees hostel escalations + everything read-only.
 Staff/admin accounts are seeded only (no staff sign-up).
 
-Seeded demo accounts (password `demo1234` for all), shown as one-click quick-login buttons on the login page:
+Seeded demo accounts (password `demo1234` for all), shown as one-click quick-login buttons on the login page (Mr. Sharma is listed under Admins via `loginGroup`; their permissions are still `staff` in Mess In-charge):
 - Students: Aarav Mehta (2616400101, New Hostel, room 204), Priya Singh (2616400102, Old Hostel Girls Wing, room G-108), Rahul Verma (2616400103, Old Hostel Boys Wing, room B-305), Kabir Khanna (2616400104, New Hostel, room 204 — Aarav's roommate, for the "Me too" demo). Three more seeded New Hostel 2nd-floor students (Vikram 207, Ishaan 212, Dev 219; `hidden: true` in `demo-accounts.ts`, no quick-login button) exist only to make the floor-level seed pattern realistic; two more hidden students (Ananya 2616400108, Sahil 2616400109) add sports loan history and mess ratings.
-- Staff: Ramesh, Mahesh (Estate / Maintenance); Suresh, Dinesh (Electrical Maintenance); Kamla, Sunita (Housekeeping); Rohit, Ankit (IT Cell); Mr. Sharma (Mess Committee)
+- Staff: Ramesh, Mahesh (Estate / Maintenance); Suresh, Dinesh (Electrical Maintenance); Kamla, Sunita (Housekeeping); Rohit, Ankit (IT Cell); Mr. Sharma (Mess In-charge)
 - Warden: Mr. Rao · Dean: Dr. Iyer (Dean of Student Affairs)
 
 ## 5. Data model (Supabase)
@@ -115,7 +115,9 @@ Inspired by a modern SaaS look (do NOT copy any other site's logo — make our o
 - Flat and calm: medium corners (`--radius`), thin borders, no shadows, no gradients, grid or glow, few pill shapes, 16px spacing, no snow or fairy lights.
 - Stat cards and home cards have small tinted icon tiles (`IconTile`; red only for urgent/overdue); home cards have headings with "View all" (`HomeCard`).
 - Logo, tab icon and app icons are the official Zenith shield (`public/brand/zenith-badge.svg`, copied to `src/app/icon.svg`; `node scripts/build-icons.mjs` rebuilds `public/icons/`), next to the CampusConnect name (the college asked for it).
-- Staff sidebar (all staff roles): flat, full height, links grouped under small section labels.
+- Staff sidebar (all staff roles): flat, full height, links grouped under small section labels. The warden sees Ticket Board, Escalations, Mess checks and Notices; the rest is folded under "More".
+- **My Jobs (phones):** one list of today's jobs (urgent, started, reopened, or due today / within 12h), with "Later" and "Done today" folded; Advanced view, Mess menu and phone alerts sit below.
+- **Warden's first screen:** `NeedsAttention` above the board lists urgent and overdue tickets, then mess checks missed today or yesterday.
 - The urgent strip is a calmer dark red in dark mode (`--urgent-strip`).
 - Font: Manrope (fallback DM Sans) via next/font; big bold headings; small uppercase letter-spaced labels (e.g. "AI SUMMARY", "PRIORITY")
 - Badges: priority Urgent=red, High=orange, Medium=amber, Low=slate; each category its own soft color + lucide icon
@@ -194,7 +196,8 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **One source of truth:** `scripts/theme-tokens.json` (light + dark value for every token) → `npm run theme:build` writes `src/app/globals.css`. Never edit the generated token block by hand.
 - **Tokens:** `--bg --surface --surface-2 --surface-inverse --border --text --text-muted --text-inverse --primary --primary-fg --accent --input-bg --input-border --placeholder --ring`, plus a `-bg`/`-fg` pair for success, warning, danger, info, violet, neutral, every priority (`prio-*`) and category (`cat-*`). Tailwind utilities: `bg-surface`, `text-text-muted`, `bg-warning-bg text-warning-fg`, ...
 - **Rules:** use no raw palette colours (`bg-white`, `text-slate-500`, `border-amber-200`, hex/rgb) in `src/`; a `*-bg` / surface token is always used with its matching `*-fg` / text token. `npm run check:theme` enforces both and checks WCAG contrast of every pair in both modes; run it before committing UI changes.
-- Toggle: `src/components/theme/theme-toggle.tsx` (next-themes, class strategy, default System).
+- Logged-in users choose the theme in **Settings** on `/profile` (`SettingsSection`); headers and sidebars have no switch. `theme-toggle.tsx` is only on logged-out pages (next-themes, class strategy, default System).
+- **Hindi for staff:** department workers (and the mess in-charge) get My Jobs, job pages, Advanced view, All Tickets, Mess menu, Mess checks and Profile in Hindi; security officers choose it for My Jobs. The choice is `profiles.language` (cookie fallback), set on `/profile` or My Jobs. Phrases live in `src/lib/i18n/staff.ts` (English phrase = key; missing = English); My Jobs keeps `components/jobs/i18n.ts`. Warden, Dean and students stay in English. Ticket text is never translated, only titles on My Jobs.
 
 ## 18. WhatsApp (share buttons now; automated alerts behind a flag)
 - **Automated sending is OFF by default.** `WHATSAPP_AUTOMATED_ENABLED=true` turns on the Twilio code below; when unset/false `deliverWhatsApp()` returns immediately (no Twilio call, nothing logged). Reason: the Twilio trial sender only allows pre-approved templates without variables ("ContentSid Required"); production needs Meta-approved templates with variables.
@@ -252,10 +255,10 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **Schema:** adds `push_subscriptions` — re-run `schema.sql`. iPhone only supports push for apps added to the Home Screen (iOS 16.4+).
 
 ## 25. Mess menu (Hostel module)
-- **Config:** `src/config/mess.ts` — meals, default timings (Breakfast 07:30–09:30, Lunch 12:30–14:30, Snacks 17:00–18:00, Dinner 20:00–22:00), `DEFAULT_MENU` (the printed 2026-27 Odd Sem chart, Mon = day 0), campus-time helpers (`campusNow`, `mealStatus`), `messForStudent()` (New Hostel -> new_hostel, Old Hostel Girls Wing -> girls, else old_hostel), `isMessManager()` = Dean or `staff` in department "Mess Committee" (Mr. Sharma).
+- **Config:** `src/config/mess.ts` — meals, default timings (Breakfast 07:30–09:30, Lunch 12:30–14:30, Snacks 17:00–18:00, Dinner 20:00–22:00), `DEFAULT_MENU` (the printed 2026-27 Odd Sem chart, Mon = day 0), campus-time helpers (`campusNow`, `mealStatus`), `messForStudent()` (New Hostel -> new_hostel, Old Hostel Girls Wing -> girls, else old_hostel), `isMessManager()` = Dean or `staff` in department "Mess In-charge" (Mr. Sharma).
 - **Data (schema.sql, re-run it):** `mess_menus` (mess `all|girls|old_hostel|new_hostel`, semester, day 0–6, meal, `items` jsonb `[{name, type veg|nonveg|either, alt?, alt_type?}]`, note), `daily_extras` (Pickles), `mess_timings`, `mess_menu_meta` (title + footer), `meal_ratings` (unique user/date/meal), `mess_translations` (cached Hindi dish names), `mess_rating_summaries` (cached AI comment summary). One shared menu is stored as mess = `all`; a row for a specific mess overrides it per day + meal (`loadMenu` in `src/lib/mess/core.ts`). If the tables are missing/empty the built-in `DEFAULT_MENU` is shown.
 - **Student:** compact current/next meal card on the home page (`TodayMenuCard`: meal, time, dish names, links to the full menu); **Mess** tab (`/hostel/mess`): weekly grid on desktop, day tabs on mobile, today's meals with **Rate this meal** (only after the meal has started; the comment is moderated by `moderateMealComment`; re-rating replaces) and **Report a problem** (-> `/hostel?mess=<meal>`, which pre-fills the report form with the student's mess building, the meal and a starter sentence). Hindi dish names come from Gemini transliteration, cached in `mess_translations`.
-- **Mess committee:** `/mess-menu` (nav "Mess menu"; warden and Dean also, warden read-only ratings): menu editor (day tabs x meals, veg/non-veg toggle per dish, "or choose" alternative, timings, daily extras, footer), **Upload menu photo** (`POST /api/mess/import`, one Gemini call reads the chart; the result only fills the editor, nothing is saved until "Save menu"), and **Ratings** (30-day averages per meal and day, lowest-rated dishes, cached AI summary of comments, refreshed when the comment count changes).
+- **Mess in-charge:** `/mess-menu` (nav "Mess menu"; warden and Dean also, warden read-only ratings): menu editor (day tabs x meals, veg/non-veg toggle per dish, "or choose" alternative, timings, daily extras, footer), **Upload menu photo** (`POST /api/mess/import`, one Gemini call reads the chart; the result only fills the editor, nothing is saved until "Save menu"), and **Ratings** (30-day averages per meal and day, lowest-rated dishes, cached AI summary of comments, refreshed when the comment count changes).
 - **Seed (`npm run seed`):** the full menu, timings, and sample ratings with comments (none for today, so the live rating demo works).
 
 ## 26. Mess committee checks
@@ -264,5 +267,5 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **Each item:** who, when, pass/fail, a live camera photo (no gallery), note required on fail.
 - **Failures:** one "Mess Food" ticket per meal; later failures are added to it, highest priority wins, a fixed ticket is reopened. The first member to fail an item is the reporter and confirms the fix. No duplicate detection.
 - **Students:** "Checked" only when every item passed; "Problem found" as soon as one fails (stays after the fix); otherwise nothing. Never names or photos.
-- **History:** `/mess-checks` for warden, Mess Committee staff and Dean, including missed items (derived from the current timings, not stored). Photos (private bucket `mess-check-photos`, signed links) are for the warden, mess in-charge and the member who took them; the Dean sees results only. Photos are deleted after 60 days, records stay; there is no scheduler, so this runs when the warden or in-charge opens history.
+- **History:** `/mess-checks` for warden, Mess In-charge staff and Dean, including missed items (derived from the current timings, not stored). Photos (private bucket `mess-check-photos`, signed links) are for the warden, mess in-charge and the member who took them; the Dean sees results only. Photos are deleted after 60 days, records stay; there is no scheduler, so this runs when the warden or in-charge opens history.
 - **Schema:** `mess_committee_members`, `mess_check_stages`, `mess_check_items`, `mess_check_meals`, `mess_checks`, `mess_closures` (RLS on, no policies = server only) — re-run `schema.sql`. Settings live in `app_settings`.

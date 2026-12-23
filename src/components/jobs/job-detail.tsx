@@ -10,6 +10,7 @@ import type { TicketStatus } from "@/config/statuses";
 import { formatDateTime } from "@/lib/format";
 import type { JobTicket } from "@/lib/jobs/types";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/lang";
 import { JobActions } from "./job-actions";
 import { JobBadges, jobLocation, PhotoThumb, TimeLeft, useJobTitle } from "./job-card";
 import { JobsHeader } from "./jobs-list";
@@ -47,6 +48,7 @@ export function JobDetailView({
   userId: string;
 }) {
   const { t, applyPatch, onServerData, lang, hindiTitle, requestHindi } = useJobs();
+  const tr = useT();
   useEffect(() => onServerData(), [job, events, onServerData]);
   useEffect(() => {
     if (lang === "hi") requestHindi([job]);
@@ -113,10 +115,10 @@ export function JobDetailView({
                 <p className="eyebrow">{t.whatHappened}</p>
                 <p className="text-lg whitespace-pre-wrap text-text">{description}</p>
                 {original && (
-                  <>
-                    <p className="eyebrow pt-2">{t.originalText}</p>
+                  <details>
+                    <summary className="cursor-pointer py-1 text-base font-bold text-text-muted">{t.originalText}</summary>
                     <p className="text-lg whitespace-pre-wrap text-text-muted">{original}</p>
-                  </>
+                  </details>
                 )}
               </section>
             )}
@@ -140,8 +142,8 @@ export function JobDetailView({
           </>
         )}
 
-        <section className="space-y-3 rounded-3xl border border-border bg-surface p-5">
-          <p className="eyebrow">{t.history}</p>
+        <details className="space-y-3 rounded-3xl border border-border bg-surface p-5">
+          <summary className="eyebrow cursor-pointer">{t.history}</summary>
           {events.length === 0 ? (
             <p className="text-base text-text-muted">{t.noHistory}</p>
           ) : (
@@ -150,7 +152,7 @@ export function JobDetailView({
                 <li key={e.id} className="relative">
                   <span className="absolute top-1.5 -left-[1.6rem] size-3 rounded-full border-2 border-surface bg-primary" />
                   <p className="text-base font-bold text-text">
-                    {e.type === "status_change" && e.toStatus ? e.toStatus : e.type === "created" ? "Reported" : e.type === "reopened" ? "Reopened" : "Note"}
+                    {tr(e.type === "status_change" && e.toStatus ? e.toStatus : e.type === "created" ? "Reported" : e.type === "reopened" ? "Reopened" : "Note")}
                   </p>
                   {e.note && <p className="text-base text-text-muted">{e.note}</p>}
                   <p suppressHydrationWarning className="text-sm text-text-muted">
@@ -161,7 +163,7 @@ export function JobDetailView({
               ))}
             </ol>
           )}
-        </section>
+        </details>
 
         {mine && open ? (
           <div className="sticky bottom-3 z-10 rounded-3xl border border-border bg-surface/95 p-3 shadow-float backdrop-blur">

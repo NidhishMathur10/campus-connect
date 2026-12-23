@@ -10,20 +10,23 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { cn } from "@/lib/utils";
 import type { Role } from "@/config/roles";
 import { isActive, MESS_COMMITTEE_NAV, STAFF_NAV, type NavItem } from "./nav-items";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useT } from "@/components/i18n/lang";
 import { NotificationBell } from "./notification-bell";
 import { UserAvatar, UserMenu, type ShellUser } from "./user-menu";
 
 function NavLinks({ items, pathname, onNavigate }: { items: NavItem[]; pathname: string; onNavigate?: () => void }) {
-  return (
+  const t = useT();
+  const main = items.filter((i) => i.group !== "More");
+  const more = items.filter((i) => i.group === "More");
+  const list = (entries: NavItem[]) => (
     <ul className="space-y-0.5">
-      {items.map((item, idx) => {
-        const heading = item.group && item.group !== items[idx - 1]?.group ? item.group : null;
+      {entries.map((item, idx) => {
+        const heading = item.group && item.group !== "More" && item.group !== entries[idx - 1]?.group ? item.group : null;
         const active = isActive(pathname, item.href, items);
         const Icon = item.icon;
         return (
           <li key={item.href}>
-            {heading && <p className={cn("eyebrow mb-1 px-3", idx > 0 && "mt-4")}>{heading}</p>}
+            {heading && <p className={cn("eyebrow mb-1 px-3", idx > 0 && "mt-4")}>{t(heading)}</p>}
             <Link
               href={item.href}
               onClick={onNavigate}
@@ -33,12 +36,23 @@ function NavLinks({ items, pathname, onNavigate }: { items: NavItem[]; pathname:
               )}
             >
               <Icon className="size-4.5" />
-              {item.label}
+              {t(item.label)}
             </Link>
           </li>
         );
       })}
     </ul>
+  );
+  if (!more.length) return list(main);
+  return (
+    <>
+      {list(main)}
+      {/* Less-used pages, folded away unless you are on one. */}
+      <details className="mt-2" open={more.some((i) => isActive(pathname, i.href, items))}>
+        <summary className="cursor-pointer rounded-lg px-3 py-2 text-sm font-semibold text-text-muted hover:bg-surface-accent">{t("More")}</summary>
+        {list(more)}
+      </details>
+    </>
   );
 }
 
@@ -55,10 +69,11 @@ export function StaffShell({
   role: Exclude<Role, "student">;
   children: ReactNode;
 }) {
-  const items = role === "staff" && user.subtitle === "Mess Committee" ? [...STAFF_NAV[role], ...MESS_COMMITTEE_NAV] : STAFF_NAV[role];
+  const items = role === "staff" && user.subtitle === "Mess In-charge" ? [...STAFF_NAV[role], ...MESS_COMMITTEE_NAV] : STAFF_NAV[role];
   const showBell = role === "security_officer" || role === "sports_incharge";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const t = useT();
 
   return (
     <div className="min-h-dvh lg:pl-64">
@@ -74,15 +89,11 @@ export function StaffShell({
             <NavLinks items={items} pathname={pathname} />
           </nav>
 
-          <div className="flex shrink-0 items-center justify-between border-t border-border px-2 py-3">
-            <span className="eyebrow">Theme</span>
-            <ThemeToggle />
-          </div>
           <div className="flex shrink-0 items-center gap-3 rounded-lg bg-surface-accent p-3">
             <UserAvatar name={user.fullName} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold text-text">{user.fullName}</p>
-              <p className="truncate text-xs text-text-muted">{user.subtitle ?? user.roleLabel}</p>
+              <p className="truncate text-xs text-text-muted">{t(user.subtitle ?? user.roleLabel)}</p>
             </div>
             {showBell && <NotificationBell userId={userId} align="start" />}
             <UserMenu user={user} align="start" />
@@ -95,7 +106,7 @@ export function StaffShell({
         <nav className="flex h-14 items-center justify-between gap-2 rounded-lg border border-border bg-surface px-2">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open menu">
+              <Button variant="ghost" size="icon" aria-label={t("Open menu")}>
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
@@ -112,7 +123,6 @@ export function StaffShell({
           </Sheet>
           <CollegeBrand textClassName="hidden min-[420px]:block" />
           <div className="flex items-center gap-1">
-            <ThemeToggle variant="menu" />
             {showBell && <NotificationBell userId={userId} />}
             <UserMenu user={user} />
           </div>

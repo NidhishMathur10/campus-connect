@@ -48,7 +48,7 @@ export async function recordFailure({
         title,
         summary: text,
         category: "Mess Food",
-        department: "Mess Committee",
+        department: "Mess In-charge",
         priority,
         ai_meta: { model: "manual", manual_entry: true, is_safety_hazard: false, mess_check: true },
         building: MESS_BUILDING[mess],

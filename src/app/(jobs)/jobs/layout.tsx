@@ -1,14 +1,12 @@
-import { cookies } from "next/headers";
 import { JobsProvider } from "@/components/jobs/jobs-provider";
-import { LANG_COOKIE, type Lang } from "@/components/jobs/i18n";
 import { requireProfile } from "@/lib/auth";
+import { savedLang } from "@/lib/i18n/server";
 
 const serverNow = () => Date.now();
 
 /** Simple, phone-first workspace for department staff ("My Jobs"). The full board stays at /staff. */
 export default async function JobsLayout({ children }: { children: React.ReactNode }) {
-  await requireProfile(["staff", "security_officer"]);
-  const lang: Lang = (await cookies()).get(LANG_COOKIE)?.value === "hi" ? "hi" : "en";
+  const lang = await savedLang(await requireProfile(["staff", "security_officer"]));
 
   return (
     <JobsProvider initialLang={lang} initialNow={serverNow()}>

@@ -1,4 +1,6 @@
+import { LangProvider } from "@/components/i18n/lang";
 import { StaffShell } from "@/components/shell/staff-shell";
+import { staffLang } from "@/lib/i18n/server";
 import { requireProfile } from "@/lib/auth";
 import { ROLE_LABELS, type Role } from "@/config/roles";
 
@@ -16,6 +18,7 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const role = profile.role as Exclude<Role, "student">;
 
   return (
+    <LangProvider lang={await staffLang(profile)}>
     <StaffShell
       role={role}
       userId={profile.id}
@@ -27,5 +30,6 @@ export default async function StaffLayout({ children }: { children: React.ReactN
     >
       {children}
     </StaffShell>
+    </LangProvider>
   );
 }

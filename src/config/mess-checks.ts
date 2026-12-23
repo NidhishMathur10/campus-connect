@@ -72,9 +72,9 @@ export interface BoardMeal {
   stages: BoardStage[];
 }
 
-/** Mess Committee staff (the in-charge), the warden and the Dean read the history. */
+/** Mess In-charge staff (the in-charge), the warden and the Dean read the history. */
 export function canViewCheckHistory(role: Role, department: string | null | undefined): boolean {
-  return role === "warden" || role === "dean" || (role === "staff" && department === "Mess Committee");
+  return role === "warden" || role === "dean" || (role === "staff" && department === "Mess In-charge");
 }
 
 /** A campus date + "HH:MM" as a real moment. */

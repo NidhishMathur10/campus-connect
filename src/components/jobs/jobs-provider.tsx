@@ -3,10 +3,12 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { LangProvider } from "@/components/i18n/lang";
+import { saveLanguage } from "@/lib/i18n/actions";
 import { getHindiTitles } from "@/lib/jobs/actions";
 import type { JobTicket } from "@/lib/jobs/types";
 import type { ActionResult } from "@/lib/tickets/actions";
-import { LANG_COOKIE, TEXT, type Lang, type Text } from "./i18n";
+import { TEXT, type Lang, type Text } from "./i18n";
 
 /** What a pending action does to the card while its 5-second Undo window is open. */
 export type JobPatch = Partial<JobTicket> | "gone";
@@ -70,11 +72,8 @@ export function JobsProvider({
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    try {
-      document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
-    } catch {
-      // cookies blocked: the choice just won't be remembered
-    }
+    // Saved on the profile (and a cookie), so it follows them to another phone.
+    void saveLanguage(l);
   }, []);
 
   const clearPatch = useCallback((id: string) => {
@@ -182,5 +181,9 @@ export function JobsProvider({
     [lang, setLang, now, applyPatch, schedule, onServerData, hindiTitle, requestHindi],
   );
 
-  return <JobsContext.Provider value={value}>{children}</JobsContext.Provider>;
+  return (
+    <JobsContext.Provider value={value}>
+      <LangProvider lang={lang}>{children}</LangProvider>
+    </JobsContext.Provider>
+  );
 }

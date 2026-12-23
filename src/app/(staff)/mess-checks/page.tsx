@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { History, Settings } from "lucide-react";
@@ -27,8 +28,8 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
   const header = (
     <PageHeader
       eyebrow={setup ? MESS_LABELS[setup.settings.mess] : "Mess"}
-      title="Mess checks"
-      description={warden ? "What the student committee checked, what was missed, and the checklist settings." : "What the student committee checked and what was missed."}
+      title={<T k="Mess checks" />}
+      description={warden ? "What the student committee checked, what was missed, and the checklist settings." : <T k="What the student committee checked and what was missed." />}
     />
   );
   if (!setup) {
@@ -68,7 +69,7 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
         <ModuleTabs
           active={tab}
           tabs={[
-            { value: "history", label: "History", icon: History, href: "/mess-checks" },
+            { value: "history", label: <T k="History" />, icon: History, href: "/mess-checks" },
             { value: "settings", label: "Settings", icon: Settings, href: "/mess-checks?tab=settings" },
           ]}
         />

@@ -16,7 +16,7 @@ const MAX_BYTES = 6 * 1024 * 1024;
 export async function POST(request: Request) {
   const reply = (body: ImportMenuResponse, status = 200) => NextResponse.json(body, { status });
   const { profile } = await getCurrentProfile();
-  if (!profile || !isMessManager(profile.role, profile.department)) return reply({ ok: false, error: "Only the Mess Committee can import a menu." }, 403);
+  if (!profile || !isMessManager(profile.role, profile.department)) return reply({ ok: false, error: "Only the mess in-charge can import a menu." }, 403);
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("photo");

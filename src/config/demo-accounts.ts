@@ -19,6 +19,8 @@ export interface DemoAccount {
   caption: string;
   /** Seeded as a real account (for realistic data) but not shown as a quick-login button. */
   hidden?: boolean;
+  /** Which quick-login group to show under, when not the one for the role. Looks only; no extra permissions. */
+  loginGroup?: string;
   /** Staff: buildings they cover — auto-assignment tries these first. */
   preferredBuildings?: string[];
   /** Staff: seeded as on leave (skipped by auto-assignment). */
@@ -47,7 +49,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   { loginId: "sunita", emailLocal: "sunita", fullName: "Sunita", role: "staff", department: "Housekeeping", preferredBuildings: ["New Hostel"], onLeave: true, caption: "Housekeeping" },
   { loginId: "rohit", emailLocal: "rohit", fullName: "Rohit", role: "staff", department: "IT Cell", preferredBuildings: ["Block A", "Block B"], caption: "IT Cell" },
   { loginId: "ankit", emailLocal: "ankit", fullName: "Ankit", role: "staff", department: "IT Cell", preferredBuildings: ["New Hostel", "Old Hostel"], caption: "IT Cell" },
-  { loginId: "sharma", emailLocal: "mr.sharma", fullName: "Mr. Sharma", role: "staff", department: "Mess Committee", caption: "Mess Committee" },
+  { loginId: "sharma", emailLocal: "mr.sharma", fullName: "Mr. Sharma", role: "staff", department: "Mess In-charge", caption: "Mess In-charge", loginGroup: "Admins" },
   // Safety & Security
   { loginId: "yadav", emailLocal: "mr.yadav", fullName: "Mr. Yadav – Security Officer", role: "security_officer", department: "Security Office", caption: "Security Office" },
   { loginId: "mehra", emailLocal: "dr.mehra", fullName: "Dr. Mehra – Anti-Ragging Committee Nodal Officer", role: "arc", department: "Anti-Ragging Committee", caption: "Anti-Ragging Committee" },

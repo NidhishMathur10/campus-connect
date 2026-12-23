@@ -1,0 +1,83 @@
+/** Hindi for the screens department staff use. The English phrase is the key, so anything missing just stays English. */
+export type Lang = "en" | "hi";
+
+export const HI: Record<string, string> = {
+  // Menu and account
+  "My work": "मेरा काम", "Tickets": "टिकट", "Mess": "मेस", "More": "और",
+  "My Jobs": "मेरे काम", "Advanced view": "पूरा बोर्ड", "All Tickets": "सभी टिकट", "Mess menu": "मेस मेन्यू", "Mess checks": "मेस जाँच",
+  "Profile": "प्रोफ़ाइल", "Sign out": "साइन आउट", "Open account menu": "खाता मेन्यू खोलें", "Open menu": "मेन्यू खोलें",
+  "Notifications": "सूचनाएँ", "You're all caught up": "कोई नई सूचना नहीं", "Ticket updates and answers to your questions will show up here.": "टिकट के अपडेट यहाँ दिखेंगे।",
+  // Statuses, priorities, categories, departments
+  "Submitted": "दर्ज", "Assigned": "सौंपा गया", "In Progress": "काम जारी", "Resolved": "हल हुआ", "Closed": "बंद", "Reported": "दर्ज", "Note": "नोट", "Reopened": "दोबारा खुला", "Merged": "जोड़ा गया",
+  "Urgent": "अर्जेंट", "High": "ऊँची", "Medium": "मध्यम", "Low": "कम",
+  "Plumbing": "प्लंबिंग", "Water Supply": "पानी", "Electricity": "बिजली", "Cleanliness": "सफ़ाई", "Internet": "इंटरनेट", "Laundry": "लॉन्ड्री", "Room Repair": "कमरे की मरम्मत", "Gym": "जिम", "Sports": "खेल", "Mess Food": "मेस का खाना", "Other": "अन्य",
+  "Estate / Maintenance": "एस्टेट / रखरखाव", "Electrical Maintenance": "बिजली रखरखाव", "Housekeeping": "हाउसकीपिंग", "IT Cell": "आईटी सेल", "Mess In-charge": "मेस प्रभारी", "Warden (manual triage)": "वार्डन",
+  // Badges
+  "Confidential": "गोपनीय", "Escalated": "आगे भेजा गया", "Auto-assigned": "अपने-आप सौंपा", "Reassigned": "दोबारा सौंपा", "Waiting on parts": "सामान का इंतज़ार",
+  "Affects whole floor": "पूरी मंज़िल पर असर", "Affects whole building": "पूरी इमारत पर असर", "Not moderated": "जाँच नहीं हुई", "Duplicate?": "दोहराया हुआ?",
+  // Board and lists
+  "Ticket Board": "टिकट बोर्ड", "Your department": "आपका विभाग", "Assign tickets, update status and review possible duplicates.": "टिकट सौंपें, स्थिति बदलें और दोहराए टिकट देखें।",
+  "Open": "खुले", "Possible duplicates": "संभावित दोहराव", "Resolved today": "आज हल हुए", "Resolved by me": "मेरे हल किए", "My average rating": "मेरी औसत रेटिंग", "from {n} ratings": "{n} रेटिंग से",
+  "Search CC-1004 or text…": "CC-1004 या शब्द खोजें…", "Filters": "फ़िल्टर", "Narrow down the tickets list.": "टिकट सूची छोटी करें।", "Clear filters": "फ़िल्टर हटाएँ", "Clear": "हटाएँ",
+  "Board": "बोर्ड", "List": "सूची", "Category": "श्रेणी", "Department": "विभाग", "Priority": "प्राथमिकता", "Building": "इमारत", "Module": "भाग",
+  "All categories": "सभी श्रेणियाँ", "All departments": "सभी विभाग", "All priorities": "सभी प्राथमिकताएँ", "All buildings": "सभी इमारतें", "All modules": "सभी भाग",
+  "Duplicates only": "सिर्फ़ दोहराए", "Escalated only": "सिर्फ़ आगे भेजे", "Nothing here": "कुछ नहीं",
+  "Tip: drag a card to another column, or use the ••• menu on a card.": "कार्ड को दूसरे कॉलम में खींचें, या ••• मेन्यू दबाएँ।",
+  "No open tickets": "कोई खुला टिकट नहीं", "No tickets match these filters": "इन फ़िल्टर से कोई टिकट नहीं मिला", "New complaints for your team appear here instantly.": "नई शिकायतें यहाँ तुरंत दिखेंगी।", "Try clearing a filter or the search.": "फ़िल्टर या खोज हटाकर देखें।",
+  "Ticket": "टिकट", "Title": "शीर्षक", "Status": "स्थिति", "Age": "कब", "SLA": "समय-सीमा", "Location": "जगह", "Assignee": "किसे सौंपा", "Rating": "रेटिंग",
+  "Unassigned": "किसी को नहीं सौंपा", "Move ticket": "टिकट आगे बढ़ाएँ", "Move to": "यहाँ भेजें", "Awaiting student confirmation": "छात्र की पुष्टि बाकी", "Closed · not rated": "बंद · रेटिंग नहीं",
+  "SLA paused": "टाइमर रुका", "Overdue {t}": "{t} की देरी", "{t} left": "{t} बाकी",
+  "I'm on leave": "मैं छुट्टी पर हूँ", "On leave — tap to return": "छुट्टी पर — लौटने के लिए दबाएँ", "Welcome back — you'll get new tickets again": "वापसी पर स्वागत — नए टिकट फिर मिलेंगे", "You're on leave — new tickets will skip you": "आप छुट्टी पर हैं — नए टिकट नहीं मिलेंगे",
+  // History page
+  "History": "इतिहास", "Every ticket you can see — including Closed and Merged — with ratings.": "आपके सभी टिकट, बंद और जोड़े गए भी।",
+  "Ticket no. or text": "टिकट नंबर या शब्द", "All statuses": "सभी स्थितियाँ", "Anyone": "कोई भी", "Reported from": "कब से", "Reported to": "कब तक", "Any": "कोई भी", "Closed, not rated": "बंद, रेटिंग नहीं", "Apply": "लागू करें",
+  "No tickets match": "कोई टिकट नहीं मिला", "Try a wider date range or clear the filters.": "तारीख़ें बढ़ाएँ या फ़िल्टर हटाएँ।", "{n} tickets": "{n} टिकट",
+  // Ticket popup
+  "Loading ticket…": "टिकट खुल रहा है…", "Read-only": "सिर्फ़ देखें", "Actions": "काम", "Assigned to": "किसे सौंपा", "Move status": "स्थिति बदलें",
+  "Waiting for the student to confirm.": "छात्र की पुष्टि का इंतज़ार।", "This ticket is read-only.": "यह टिकट सिर्फ़ देखने के लिए है।",
+  "Resume work": "काम फिर शुरू करें", "Waiting for parts / external": "सामान / बाहरी मदद का इंतज़ार", "Waiting for parts / external dependency": "सामान या बाहरी मदद का इंतज़ार", "The SLA timer is paused.": "टाइमर रुका हुआ है।",
+  "The SLA timer pauses until you resume work; the waiting time is added back to the deadline.": "काम फिर शुरू करने तक टाइमर रुका रहेगा।",
+  "What are you waiting for? e.g. New tap washer ordered, arrives tomorrow.": "किस चीज़ का इंतज़ार है? जैसे: नया वॉशर कल आएगा।", "Pause the timer": "टाइमर रोकें",
+  "Add a note": "नोट लिखें", "Message the student sees in their timeline": "यह संदेश छात्र को दिखेगा", "Internal note — only staff can see this": "अंदरूनी नोट — सिर्फ़ स्टाफ़ को दिखेगा", "Visible to the student": "छात्र को दिखे", "Add note": "नोट जोड़ें", "Add internal note": "अंदरूनी नोट जोड़ें",
+  "Correct the AI (override category / department / priority)": "AI को सुधारें (श्रेणी / विभाग / प्राथमिकता)", "Field": "क्या बदलें", "Current: {v}": "अभी: {v}", "Reason (required)": "कारण (ज़रूरी)", "Changing the department reroutes the ticket to that team (and releases the current assignee).": "विभाग बदलने पर टिकट उस टीम को जाएगा।", "Save override": "बदलाव सहेजें",
+  "Escalation": "आगे भेजना", "Escalate to Dean": "डीन को भेजें",
+  "Duplicate review": "दोहराव की जाँच", "Possible duplicate of": "शायद इसी का दोहराव:", "another ticket": "दूसरा टिकट", "{n}% similar": "{n}% मिलता-जुलता", "This ticket": "यह टिकट", "Original": "पहला टिकट", "Not a duplicate": "दोहराव नहीं है", "Merge into {t}": "{t} में जोड़ें",
+  "Reported {d}": "दर्ज: {d}", "No photo": "फ़ोटो नहीं", "{n} students": "{n} छात्र", "{n} students affected": "{n} छात्र प्रभावित",
+  "Merged into {t} — open the original": "{t} में जोड़ा गया — पहला टिकट खोलें",
+  "AI analysis": "AI की जाँच", "Details incomplete — the student didn't answer every follow-up question. You may need to contact them.": "जानकारी अधूरी है — छात्र से पूछना पड़ सकता है।",
+  "Extracted issue": "समस्या", "Summary": "सार", "AI was unavailable — the student filled these in by hand.": "AI उपलब्ध नहीं था — छात्र ने खुद भरा।",
+  "Photo analysis": "फ़ोटो की जाँच", "Observed:": "दिखा:", "Matches the complaint": "शिकायत से मेल खाती है", "Doesn't match the complaint": "शिकायत से मेल नहीं खाती",
+  "Original complaint": "मूल शिकायत", "English translation": "अंग्रेज़ी अनुवाद", "Reporter": "किसने बताया", "Student": "छात्र", "No profile details": "कोई जानकारी नहीं", "Full history (staff view)": "पूरा इतिहास",
+  // Move dialog
+  "Assign to": "किसे सौंपें", "Choose staff": "स्टाफ़ चुनें", "Note for the student": "छात्र के लिए नोट", "(optional)": "(ज़रूरी नहीं)", "Optional note": "नोट (ज़रूरी नहीं)", "This appears in the student's progress history.": "यह छात्र को दिखेगा।", "Move to {s}": "{s} करें",
+  "{t} moved to {s}": "{t}: {s}", "Could not move the ticket. Please try again.": "टिकट नहीं बदला। दोबारा कोशिश करें।", "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। दोबारा कोशिश करें।",
+  "Ticket assigned": "टिकट सौंपा गया", "Marked as not a duplicate": "दोहराव नहीं — दर्ज", "Ticket unassigned": "टिकट हटाया गया", "Work resumed — SLA timer running": "काम फिर शुरू", "Ticket on hold — SLA timer paused": "टिकट रोका गया", "Note sent to the student": "नोट छात्र को भेजा", "Internal note added": "अंदरूनी नोट जुड़ा", "Escalated to the Dean": "डीन को भेजा", "{f} updated": "{f} बदला गया",
+  // Mess menu
+  "Keep the weekly menu and serving times up to date, and see how students rate each meal.": "हफ़्ते का मेन्यू और समय सही रखें, और रेटिंग देखें।",
+  "Edit menu": "मेन्यू बदलें", "Ratings": "रेटिंग", "Upload menu photo": "मेन्यू की फ़ोटो डालें", "Take a straight-on photo of the printed chart. The AI fills the grid below; nothing is saved until you press Save.": "छपे चार्ट की सीधी फ़ोटो लें। AI नीचे भर देगा; सेव दबाने तक कुछ नहीं बदलेगा।",
+  "Choose photo": "फ़ोटो चुनें", "Reading the chart…": "चार्ट पढ़ा जा रहा है…", "Imported from the photo — check every day for mistakes (dish names, veg / non-veg), then press Save.": "फ़ोटो से भरा गया — हर दिन जाँचें, फिर सेव दबाएँ।",
+  "Monday": "सोमवार", "Tuesday": "मंगलवार", "Wednesday": "बुधवार", "Thursday": "गुरुवार", "Friday": "शुक्रवार", "Saturday": "शनिवार", "Sunday": "रविवार",
+  "Mon": "सोम", "Tue": "मंगल", "Wed": "बुध", "Thu": "गुरु", "Fri": "शुक्र", "Sat": "शनि", "Sun": "रवि",
+  "Breakfast": "नाश्ता", "Lunch": "दोपहर का खाना", "Snacks": "शाम का नाश्ता", "Dinner": "रात का खाना",
+  "Dish name": "खाने का नाम", "Remove dish": "हटाएँ", "Or choose…": "या यह…", "+ Add “or choose” alternative": "+ दूसरा विकल्प जोड़ें", "No dishes yet.": "अभी कुछ नहीं।", "Add dish": "और जोड़ें",
+  "Serving times": "खाने का समय", "Served every day with all meals": "हर खाने के साथ रोज़", "Separate with commas.": "कॉमा से अलग करें।", "Footer note": "नीचे का नोट", "Save menu": "मेन्यू सेव करें", "Menu saved. Students see it now.": "मेन्यू सेव हो गया।",
+  "No ratings yet": "अभी कोई रेटिंग नहीं", "Students can rate a meal once it has started. Ratings from the last 30 days show up here.": "पिछले 30 दिन की रेटिंग यहाँ दिखेंगी।", "Overall · 30 days": "कुल · 30 दिन", "{n} ratings": "{n} रेटिंग", "By day and meal": "दिन और खाने के हिसाब से", "Day": "दिन", "All": "सब",
+  "Lowest-rated dishes": "सबसे कम पसंद", "A dish is scored by the meals it was served in (at least 2 ratings).": "कम से कम 2 रेटिंग वाले खाने।", "Not enough ratings yet.": "अभी काफ़ी रेटिंग नहीं।", "What students say": "छात्र क्या कहते हैं", "Liked": "पसंद", "Complaints": "शिकायतें", "Suggestion:": "सुझाव:",
+  "A summary appears once there are 3 comments ({n} so far).": "3 टिप्पणियों के बाद सार दिखेगा (अभी {n})।", "The AI summary isn't available right now. It will be tried again on the next visit.": "AI सार अभी उपलब्ध नहीं है।",
+  // Mess checks history
+  "What the student committee checked and what was missed.": "छात्र समिति ने क्या जाँचा और क्या छूटा।", "{n} missed": "{n} छूटे", "Mess closed": "मेस बंद", "No checks on this day.": "इस दिन कोई जाँच नहीं।", "← Older": "← पुराने", "Newer →": "नए →",
+  "Passed": "ठीक", "Failed": "ठीक नहीं", "Missed": "छूट गया", "Not open yet": "अभी शुरू नहीं", "Waiting to be checked": "जाँच बाकी", "Checks had not started": "जाँच शुरू नहीं हुई थी", "You": "आप", "Photo deleted after 60 days": "60 दिन बाद फ़ोटो हटा दी गई",
+  "✓ Checked": "✓ जाँचा गया", "! Problem found": "! कमी मिली", "Cutting": "कटाई", "Cooking": "पकाना", "Final": "अंतिम जाँच",
+  "Vegetables cut properly and cleanly": "सब्ज़ियाँ साफ़ और सही कटी", "Clean kitchen and counters": "रसोई और काउंटर साफ़", "Hygiene": "स्वच्छता", "Caps and gloves": "टोपी और दस्ताने", "Food cooked and tasted": "खाना पका और चखा गया", "Matches the menu": "मेन्यू के अनुसार", "Drinking water": "पीने का पानी",
+  // Profile
+  "Account": "खाता", "Your details and where we send ticket updates.": "आपकी जानकारी।", "Your details": "आपकी जानकारी", "Name": "नाम", "Role": "पद", "Staff": "स्टाफ़",
+  "Settings": "सेटिंग", "Theme": "रंग-रूप", "Light": "हल्का", "Dark": "गहरा", "System": "फ़ोन जैसा", "Language": "भाषा",
+  "College email": "कॉलेज ईमेल", "Ticket updates are emailed here. It must be a college address (@{d}).": "टिकट के अपडेट यहाँ आते हैं। कॉलेज का पता होना चाहिए (@{d})।", "Email address": "ईमेल", "Save email": "ईमेल सेव करें", "Email updated.": "ईमेल बदल गया।", "No email saved yet, so you will not get email updates.": "ईमेल नहीं है, इसलिए अपडेट नहीं आएँगे।",
+  "WhatsApp updates": "WhatsApp अपडेट", "Save your number so staff can reach you on WhatsApp. Automated alerts are coming soon.": "अपना नंबर सेव करें। अपने-आप अलर्ट जल्द आएँगे।", "WhatsApp number": "WhatsApp नंबर", "Automated WhatsApp alerts — coming soon": "अपने-आप WhatsApp अलर्ट — जल्द", "Save WhatsApp settings": "WhatsApp सेव करें", "WhatsApp settings saved.": "सेव हो गया।",
+  "Phone notifications & app": "फ़ोन अलर्ट और ऐप", "Get a notification on this phone the moment a job is assigned to you. Staff rarely check email, so turn this on.": "काम मिलते ही इस फ़ोन पर अलर्ट पाने के लिए इसे चालू करें।",
+};
+
+export function translate(lang: Lang, text: string, vars?: Record<string, string | number>): string {
+  const out = (lang === "hi" && HI[text]) || text;
+  return vars ? out.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)) : out;
+}

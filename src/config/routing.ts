@@ -22,7 +22,7 @@ export const DEPARTMENTS = [
   "Electrical Maintenance",
   "Housekeeping",
   "IT Cell",
-  "Mess Committee",
+  "Mess In-charge",
   "Warden (manual triage)",
   "Anti-Ragging Committee",
   "Security Office",
@@ -85,7 +85,7 @@ export const HOSTEL_ROUTING: RoutingRule[] = [
   { category: "Room Repair", typicalIssues: "door, bed, cupboard, window, lock", departments: ["Estate / Maintenance"], defaultPriority: "Medium", slaHours: 24 },
   { category: "Gym", typicalIssues: "gym equipment/facility", departments: ["Estate / Maintenance"], defaultPriority: "Low", slaHours: 72 },
   { category: "Sports", typicalIssues: "courts, sports material", departments: ["Estate / Maintenance"], defaultPriority: "Low", slaHours: 72 },
-  { category: "Mess Food", typicalIssues: "quality, quantity, hygiene of food", departments: ["Mess Committee"], defaultPriority: "Medium", slaHours: 24, requiredDetails: "which mess and which meal" },
+  { category: "Mess Food", typicalIssues: "quality, quantity, hygiene of food", departments: ["Mess In-charge"], defaultPriority: "Medium", slaHours: 24, requiredDetails: "which mess and which meal" },
   { category: "Other", typicalIssues: "unclear / doesn't fit", departments: ["Warden (manual triage)"], defaultPriority: "Low", slaHours: 72 },
 ];
 

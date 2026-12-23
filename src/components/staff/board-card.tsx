@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { Bump } from "@/components/common/celebrate";
 import { ArrowRight, Copy, Hourglass, MapPin, MoreHorizontal, RotateCcw, Users } from "lucide-react";
 import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, WaitingBadge } from "@/components/common/badges";
@@ -52,11 +53,12 @@ export function AssigneeAvatar({ name, className }: { name: string | null; class
 
 /** Small flag pills shared by the card and the list view. */
 export function TicketFlags({ ticket }: { ticket: BoardTicket }) {
+  const t = useT();
   return (
     <>
       {ticket.status === "Reopened" && (
         <span className="inline-flex items-center gap-1 rounded-full bg-danger-solid px-2 py-0.5 text-[11px] font-bold text-danger-solid-fg">
-          <RotateCcw className="size-3" /> Reopened
+          <RotateCcw className="size-3" /> {t("Reopened")}
         </span>
       )}
       {ticket.duplicate_status === "flagged" && (
@@ -64,7 +66,7 @@ export function TicketFlags({ ticket }: { ticket: BoardTicket }) {
           className="inline-flex items-center gap-1 rounded-full border border-warning-fg/30 bg-warning-bg px-2 py-0.5 text-[11px] font-bold text-warning-fg"
           title="Possible duplicate — review it"
         >
-          <Copy className="size-3" /> ⚠ Duplicate?
+          <Copy className="size-3" /> ⚠ {t("Duplicate?")}
         </span>
       )}
       <ScopeBadge scope={ticket.scope} className="px-2 text-[11px]" />
@@ -97,6 +99,7 @@ export function BoardCard({
 }) {
   const moves = STAFF_TRANSITIONS[ticket.status] ?? [];
   const overdue = isOverdue(ticket, now);
+  const t = useT();
 
   return (
     <div
@@ -127,7 +130,7 @@ export function BoardCard({
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label="Move ticket"
+                aria-label={t("Move ticket")}
                 className="-mt-1 -mr-1 shrink-0 text-text-muted"
                 onClick={(e) => e.stopPropagation()}
                 onPointerDown={(e) => e.stopPropagation()}
@@ -136,10 +139,10 @@ export function BoardCard({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-              <DropdownMenuLabel className="text-xs">Move to</DropdownMenuLabel>
+              <DropdownMenuLabel className="text-xs">{t("Move to")}</DropdownMenuLabel>
               {moves.map((to) => (
                 <DropdownMenuItem key={to} onSelect={() => onMove(to)}>
-                  <ArrowRight className="size-3.5" /> {to}
+                  <ArrowRight className="size-3.5" /> {t(to)}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -155,12 +158,12 @@ export function BoardCard({
 
       {ticket.status === "Resolved" && (
         <p className="flex items-center gap-1.5 rounded-xl bg-success-bg px-2 py-1 text-[11px] font-bold text-success-fg">
-          <Hourglass className="size-3" /> Awaiting student confirmation
+          <Hourglass className="size-3" /> {t("Awaiting student confirmation")}
         </p>
       )}
       {ticket.status === "Closed" && (
         <p className="flex items-center gap-1.5 text-[11px] font-semibold text-text-muted">
-          {ticket.rating ? <Stars rating={ticket.rating} className="size-3.5" /> : "Closed · not rated"}
+          {ticket.rating ? <Stars rating={ticket.rating} className="size-3.5" /> : t("Closed · not rated")}
         </p>
       )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ArrowRight, Loader2 } from "lucide-react";
@@ -67,6 +68,7 @@ function MoveForm({
   staff: StaffMember[];
   onConfirm: (input: { note: string; assigneeId: string | null }) => Promise<boolean>;
 }) {
+  const t = useT();
   const { ticket, to } = request;
   const needsAssignee = to === "Assigned" && !ticket.assigned_to;
   const options = assigneeOptions(staff, viewer, ticket.department);
@@ -98,7 +100,7 @@ function MoveForm({
 
       {needsAssignee && (
         <div className="space-y-1.5">
-          <Label>Assign to</Label>
+          <Label>{t("Assign to")}</Label>
           <SimpleSelect
             {...mapIds(options, assigneeId, setAssigneeId)}
             options={options.map((o) => o.label)}
@@ -109,22 +111,22 @@ function MoveForm({
 
       <div className="space-y-1.5">
         <Label htmlFor="move-note">
-          Note for the student {noteRequired ? <span className="text-danger-fg">*</span> : <span className="text-text-muted">(optional)</span>}
+          {t("Note for the student")} {noteRequired ? <span className="text-danger-fg">*</span> : <span className="text-text-muted">{t("(optional)")}</span>}
         </Label>
         <Textarea
           id="move-note"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder={PLACEHOLDER[to] ?? "Optional note"}
+          placeholder={PLACEHOLDER[to] ?? t("Optional note")}
           maxLength={1000}
           className="min-h-24"
           autoFocus
         />
-        <p className="text-xs text-text-muted">This appears in the student&apos;s progress history.</p>
+        <p className="text-xs text-text-muted">{t("This appears in the student's progress history.")}</p>
       </div>
 
       <Button onClick={submit} disabled={!valid || pending} className="w-full">
-        {pending ? <Loader2 className="animate-spin" /> : <ArrowRight />} Move to {to}
+        {pending ? <Loader2 className="animate-spin" /> : <ArrowRight />} {t("Move to {s}", { s: t(to) })}
       </Button>
     </>
   );
@@ -170,6 +172,7 @@ export function useMoveFlow({
   /** Called inside the transition so a useOptimistic update sticks until the server answers. */
   onOptimistic?: (move: { id: string; status: TicketStatus }) => void;
 }) {
+  const t = useT();
   const [request, setRequest] = useState<MoveRequest | null>(null);
   const [, startTransition] = useTransition();
 
@@ -184,11 +187,11 @@ export function useMoveFlow({
             resolve(false);
             return;
           }
-          toast.success(`${req.ticket.ticket_no} moved to ${req.to}`);
+          toast.success(t("{t} moved to {s}", { t: req.ticket.ticket_no, s: t(req.to) }));
           setRequest(null);
           resolve(true);
         } catch {
-          toast.error("Could not move the ticket. Please try again.");
+          toast.error(t("Could not move the ticket. Please try again."));
           resolve(false);
         }
       });

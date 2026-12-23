@@ -7,6 +7,8 @@ import type { DuplicateStatus, TicketEventType, TicketStatus } from "@/config/st
 /** Row types mirroring supabase/schema.sql. */
 
 export interface Profile {
+  /** Chosen screen language (staff). Null until they pick one. */
+  language?: "en" | "hi" | null;
   id: string;
   full_name: string;
   roll_no: string | null;

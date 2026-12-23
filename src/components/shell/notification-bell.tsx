@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { Bell, BellOff, PackageSearch, Ticket, Megaphone, Dumbbell } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useT } from "@/components/i18n/lang";
 import { createClient } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/format";
 import type { AppNotification } from "@/lib/types";
@@ -135,6 +136,7 @@ export function NotificationBell(props: BellProps) {
 function BellInner({ userId, align = "end", className, badgeClassName }: BellProps) {
   const { items, setItems } = useNotifications(userId);
   const unread = items.filter((n) => !n.read_at).length;
+  const t = useT();
 
   async function markAllRead() {
     const ids = items.filter((n) => !n.read_at).map((n) => n.id);
@@ -156,15 +158,15 @@ function BellInner({ userId, align = "end", className, badgeClassName }: BellPro
         <span className="sr-only">Notifications{unread ? ` (${unread} unread)` : ""}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl p-2">
-        <DropdownMenuLabel className="px-2 py-1.5 text-sm font-bold text-text">Notifications</DropdownMenuLabel>
+        <DropdownMenuLabel className="px-2 py-1.5 text-sm font-bold text-text">{t("Notifications")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.length === 0 ? (
           <div className="flex flex-col items-center px-3 py-8 text-center">
             <span className="mb-3 grid size-12 place-items-center rounded-2xl bg-surface-accent text-accent-text">
               <BellOff className="size-6" />
             </span>
-            <p className="text-sm font-bold text-text">You&apos;re all caught up</p>
-            <p className="mt-1 text-xs text-text-muted">Ticket updates and answers to your questions will show up here.</p>
+            <p className="text-sm font-bold text-text">{t("You're all caught up")}</p>
+            <p className="mt-1 text-xs text-text-muted">{t("Ticket updates and answers to your questions will show up here.")}</p>
           </div>
         ) : (
           <ul className="max-h-96 space-y-0.5 overflow-y-auto">

@@ -56,11 +56,8 @@ export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
   security_officer: [...inGroup("My work", MY_JOBS, ADVANCED), ...inGroup("Lost & Found", LF_DESK), ...inGroup("Updates", NOTICES, EMAIL_LOG)],
   arc: inGroup("Tickets", BOARD, HISTORY),
   sports_incharge: inGroup("Sports", SPORTS_DESK),
-  warden: [
-    ...inGroup("Tickets", BOARD, HISTORY, ESCALATIONS, INSIGHTS),
-    ...inGroup("Hostel life", NOTICES, MESS_MENU, MESS_CHECKS, SPORTS_DESK, LOST_FOUND),
-    ...inGroup("Admin", DIRECTORY, EMAIL_LOG),
-  ],
+  // The daily four stay in view; everything else is folded under "More" (nothing is removed).
+  warden: [BOARD, ESCALATIONS, MESS_CHECKS, NOTICES, ...inGroup("More", HISTORY, INSIGHTS, MESS_MENU, SPORTS_DESK, LOST_FOUND, DIRECTORY, EMAIL_LOG)],
   dean: [
     ...inGroup("Hostel", ESCALATIONS, INSIGHTS, BOARD, HISTORY, DIRECTORY),
     ...inGroup("Safety", LF_DESK, LOST_FOUND),
@@ -70,7 +67,7 @@ export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
   ],
 };
 
-/** Extra sidebar item for Mess Committee staff (they share the generic staff role). */
+/** Extra sidebar item for the mess in-charge (they share the generic staff role). */
 export const MESS_COMMITTEE_NAV: NavItem[] = inGroup("Mess", MESS_MENU, MESS_CHECKS);
 
 export function isActive(pathname: string, href: string, items?: NavItem[]): boolean {

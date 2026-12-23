@@ -41,7 +41,7 @@ const FEATURES: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: GitMerge, title: "Merge with shared updates", text: "Staff merge duplicates and everyone affected gets the same updates." },
   { icon: Lock, title: "Confidential Safety", text: "Ragging, harassment and threats reach only the right committee." },
   { icon: TrendingUp, title: "Auto-escalation", text: "Recurring, reopened and overdue issues go to the Dean." },
-  { icon: Utensils, title: "Mess menu", text: "The week's menu on your phone, with meal ratings for the Mess Committee." },
+  { icon: Utensils, title: "Mess menu", text: "The week's menu on your phone, with meal ratings for the mess in-charge." },
   { icon: Megaphone, title: "Notices", text: "Urgent alerts and known issues for your hostel, in English or Hindi." },
   { icon: PackageSearch, title: "Lost & Found", text: "AI matches what students lost with what others found, photos included." },
   { icon: ShieldCheck, title: "Safe claiming", text: "Owners prove it is theirs and collect from the Security Office. Valuables stay hidden." },

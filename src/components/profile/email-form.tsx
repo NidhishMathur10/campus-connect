@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
+import { useT } from "@/components/i18n/lang";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,6 +15,7 @@ export function EmailForm({ initialEmail, domain }: { initialEmail: string; doma
   const [saved, setSaved] = useState(initialEmail);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const t = useT();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,14 +32,14 @@ export function EmailForm({ initialEmail, domain }: { initialEmail: string; doma
       }
       setEmail(res.email);
       setSaved(res.email);
-      toast.success("Email updated.");
+      toast.success(t("Email updated."));
     });
   }
 
   return (
     <form onSubmit={submit} noValidate className="space-y-3">
       <div className="space-y-2">
-        <Label htmlFor="email">Email address</Label>
+        <Label htmlFor="email">{t("Email address")}</Label>
         <Input
           id="email"
           type="email"
@@ -53,11 +55,11 @@ export function EmailForm({ initialEmail, domain }: { initialEmail: string; doma
         />
         {error && <p className="text-xs font-medium text-danger-fg">{error}</p>}
         {!saved && !error && (
-          <p className="text-xs font-medium text-warning-fg">No email saved yet, so you will not get email updates.</p>
+          <p className="text-xs font-medium text-warning-fg">{t("No email saved yet, so you will not get email updates.")}</p>
         )}
       </div>
       <Button type="submit" disabled={pending || email.trim().toLowerCase() === saved}>
-        {pending ? <Loader2 className="animate-spin" /> : <Mail />} Save email
+        {pending ? <Loader2 className="animate-spin" /> : <Mail />} {t("Save email")}
       </Button>
     </form>
   );

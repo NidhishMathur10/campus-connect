@@ -11,7 +11,7 @@ export function EmptyState({
   className,
 }: {
   icon?: LucideIcon;
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
   className?: string;

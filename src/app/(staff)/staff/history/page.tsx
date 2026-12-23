@@ -1,3 +1,6 @@
+import { T } from "@/components/i18n/lang";
+import { staffLang } from "@/lib/i18n/server";
+import { translate } from "@/lib/i18n/staff";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search } from "lucide-react";
@@ -23,7 +26,7 @@ const field =
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="space-y-1">
-      <span className="eyebrow block px-1">{label}</span>
+      <span className="eyebrow block px-1"><T k={label} /></span>
       {children}
     </label>
   );
@@ -53,38 +56,42 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       ? staff.filter((s) => s.department === profile.department)
       : staff;
 
+  // <option> can only hold text, so these are translated here rather than with <T>.
+  const lang = await staffLang(profile);
+  const t = (s: string) => translate(lang, s);
+
   return (
     <>
       <PageHeader
-        eyebrow="History"
-        title="All Tickets"
-        description="Every ticket you can see — including Closed and Merged — with ratings."
+        eyebrow={t("History")}
+        title={t("All Tickets")}
+        description={t("Every ticket you can see — including Closed and Merged — with ratings.")}
       />
 
       {/* Plain GET form: filters live in the URL, so they can be shared and survive refresh. */}
       <form className="mb-5 grid animate-slide-up gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
         <Field label="Ticket no. or text">
-          <input name="q" defaultValue={filters.q ?? ""} placeholder="CC-1004 or 'tap'" className={field} />
+          <input name="q" defaultValue={filters.q ?? ""} placeholder="CC-1004" className={field} />
         </Field>
         <Field label="Status">
           <select name="status" defaultValue={filters.status ?? ""} className={field}>
-            <option value="">All statuses</option>
+            <option value="">{t("All statuses")}</option>
             {TICKET_STATUSES.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{t(s)}</option>
             ))}
           </select>
         </Field>
         <Field label="Category">
           <select name="category" defaultValue={filters.category ?? ""} className={field}>
-            <option value="">All categories</option>
+            <option value="">{t("All categories")}</option>
             {categories.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>{t(c)}</option>
             ))}
           </select>
         </Field>
         <Field label="Assignee">
           <select name="assignee" defaultValue={filters.assignee ?? ""} className={field}>
-            <option value="">Anyone</option>
+            <option value="">{t("Anyone")}</option>
             {assignees.map((s) => (
               <option key={s.id} value={s.id}>{s.full_name}{profile.role === "staff" ? "" : ` · ${s.department}`}</option>
             ))}
@@ -98,16 +105,16 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
         </Field>
         <Field label="Rating">
           <select name="rating" defaultValue={filters.rating ?? ""} className={field}>
-            <option value="">Any</option>
+            <option value="">{t("Any")}</option>
             {[5, 4, 3, 2, 1].map((n) => (
               <option key={n} value={n}>{"★".repeat(n)} ({n})</option>
             ))}
-            <option value="unrated">Closed, not rated</option>
+            <option value="unrated">{t("Closed, not rated")}</option>
           </select>
         </Field>
         <div className="flex items-end gap-2">
-          <Button type="submit" className="flex-1"><Search /> Apply</Button>
-          <Button variant="ghost" asChild><Link href="/staff/history">Clear</Link></Button>
+          <Button type="submit" className="flex-1"><Search /> {t("Apply")}</Button>
+          <Button variant="ghost" asChild><Link href="/staff/history">{t("Clear")}</Link></Button>
         </div>
       </form>
 

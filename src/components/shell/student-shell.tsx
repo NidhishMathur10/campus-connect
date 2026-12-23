@@ -8,7 +8,6 @@ import { CollegeBrand } from "@/components/brand/college-brand";
 import { APP_NAME, COLLEGE_NAME } from "@/config/college";
 import { cn } from "@/lib/utils";
 import { isActive, STUDENT_NAV } from "./nav-items";
-import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { NotificationBell } from "./notification-bell";
 import { UserMenu, type ShellUser } from "./user-menu";
 
@@ -55,7 +54,6 @@ export function StudentShell({
           </ul>
 
           <div className="flex items-center gap-1">
-            <ThemeToggle variant="auto" className="rounded-lg [&>button]:rounded-md" />
             <Link
               href="/hostel/notices"
               aria-label={unreadNotices > 0 ? `Notices, ${unreadNotices} unread` : "Notices"}

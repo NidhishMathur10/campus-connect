@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
+import { T } from "@/components/i18n/lang";
+import { SettingsSection } from "@/components/profile/settings-section";
+import { savedLang, staffLang } from "@/lib/i18n/server";
 import { EmailForm } from "@/components/profile/email-form";
 import { WhatsappForm } from "@/components/profile/whatsapp-form";
 import { InstallApp, PushToggle } from "@/components/push/push-controls";
@@ -11,6 +14,9 @@ export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
+  const lang = await staffLang(profile);
+  // Security officers choose a language for My Jobs; their other screens are English.
+  const language = profile.role === "staff" || profile.role === "security_officer" ? await savedLang(profile) : null;
   const details: [string, string | null][] = [
     ["Name", profile.full_name],
     ["Role", ROLE_LABELS[profile.role]],
@@ -21,47 +27,49 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader eyebrow="Account" title="Profile" description="Your details and where we send ticket updates." />
+      <PageHeader eyebrow={<T k="Account" />} title={<T k="Profile" />} description={<T k="Your details and where we send ticket updates." />} />
+
+      <SettingsSection language={language} />
 
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-        <p className="eyebrow">Your details</p>
+        <p className="eyebrow"><T k="Your details" /></p>
         <dl className="grid gap-3 sm:grid-cols-2">
           {details
             .filter(([, value]) => !!value)
             .map(([label, value]) => (
               <div key={label}>
-                <dt className="text-xs font-semibold text-text-muted">{label}</dt>
-                <dd className="text-sm font-bold text-text">{value}</dd>
+                <dt className="text-xs font-semibold text-text-muted"><T k={label} /></dt>
+                <dd className="text-sm font-bold text-text">{label === "Role" || label === "Department" ? <T k={value!} /> : value}</dd>
               </div>
             ))}
         </dl>
       </section>
 
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-        <p className="eyebrow">College email</p>
+        <p className="eyebrow"><T k="College email" /></p>
         <p className="text-sm text-text-muted">
-          Ticket updates are emailed here. It must be a college address (@{collegeEmailDomain()}).
+          <T k="Ticket updates are emailed here. It must be a college address (@{d})." v={{ d: collegeEmailDomain() }} />
         </p>
         <EmailForm initialEmail={profile.email ?? ""} domain={collegeEmailDomain()} />
       </section>
 
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-        <p className="eyebrow">WhatsApp updates</p>
+        <p className="eyebrow"><T k="WhatsApp updates" /></p>
         <p className="text-sm text-text-muted">
-          Save your number so staff can reach you on WhatsApp. Automated alerts are coming soon.
+          <T k="Save your number so staff can reach you on WhatsApp. Automated alerts are coming soon." />
         </p>
         <WhatsappForm initialPhone={profile.phone ?? ""} initialOptIn={profile.whatsapp_optin} />
       </section>
 
       <section className="animate-slide-up space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
-        <p className="eyebrow">Phone notifications &amp; app</p>
+        <p className="eyebrow"><T k="Phone notifications & app" /></p>
         <p className="text-sm text-text-muted">
           {profile.role === "student"
             ? "Get a notification on this phone when your ticket changes. Works best once the app is installed."
-            : "Get a notification on this phone the moment a job is assigned to you. Staff rarely check email, so turn this on."}
+            : <T k="Get a notification on this phone the moment a job is assigned to you. Staff rarely check email, so turn this on." />}
         </p>
-        <PushToggle audience={profile.role === "student" ? "student" : "staff"} />
-        <InstallApp />
+        <PushToggle audience={profile.role === "student" ? "student" : "staff"} lang={lang} />
+        <InstallApp lang={lang} />
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/lang";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,8 @@ export function SimpleSelect({
   /** Display text per option value (default: the value itself). */
   labels?: Record<string, string>;
 }) {
+  // Values stay as they are; only what is shown is translated.
+  const t = useT();
   return (
     <Select
       value={value ?? (noneLabel ? NONE : "")}
@@ -38,13 +41,13 @@ export function SimpleSelect({
       disabled={disabled}
     >
       <SelectTrigger id={id} aria-invalid={invalid || undefined} className={cn("w-full", className)}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={t(placeholder)} />
       </SelectTrigger>
       <SelectContent position="popper" className="max-h-72">
-        {noneLabel && <SelectItem value={NONE}>{noneLabel}</SelectItem>}
+        {noneLabel && <SelectItem value={NONE}>{t(noneLabel)}</SelectItem>}
         {options.map((o) => (
           <SelectItem key={o} value={o}>
-            {labels?.[o] ?? o}
+            {t(labels?.[o] ?? o)}
           </SelectItem>
         ))}
       </SelectContent>
