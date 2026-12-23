@@ -139,6 +139,10 @@ ${block(1)}
   html {
     @apply font-sans;
   }
+  /* Student screens have a plain background. */
+  body:has([data-student-shell]) {
+    background-image: none;
+  }
   body {
     background-color: var(--bg);
     color: var(--text);

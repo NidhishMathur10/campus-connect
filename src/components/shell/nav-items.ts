@@ -2,10 +2,8 @@ import {
   BarChart3,
   House,
   LayoutDashboard,
-  ShieldCheck,
   Siren,
   Ticket,
-  Building2,
   History,
   Megaphone,
   Mail,
@@ -22,8 +20,6 @@ import type { Role } from "@/config/roles";
 export interface NavItem {
   href: string;
   label: string;
-  /** Shorter label for the mobile bottom bar. */
-  shortLabel?: string;
   icon: LucideIcon;
   /** Optional sidebar heading; shown when it differs from the previous item (dean only). */
   group?: string;
@@ -33,10 +29,9 @@ const inGroup = (group: string, ...items: NavItem[]): NavItem[] => items.map((i)
 
 export const STUDENT_NAV: NavItem[] = [
   { href: "/", label: "Home", icon: House },
-  { href: "/hostel", label: "Hostel", icon: Building2 },
-  { href: "/safety", label: "Safety", icon: ShieldCheck },
-  { href: "/tickets", label: "My Tickets", icon: Ticket },
-  { href: "/lost-found", label: "Lost & Found", shortLabel: "Lost/Found", icon: PackageSearch },
+  { href: "/tickets", label: "Complaints", icon: Ticket },
+  { href: "/hostel/mess", label: "Mess", icon: UtensilsCrossed },
+  { href: "/lost-found", label: "Lost & Found", icon: PackageSearch },
 ];
 
 const BOARD: NavItem = { href: "/staff", label: "Ticket Board", icon: LayoutDashboard };

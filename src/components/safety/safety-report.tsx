@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ReportFlow } from "@/components/report/report-flow";
 import { EmergencyPanel } from "./emergency-panel";
 
 /** Safety & Security report: the shared report flow plus an emergency panel that turns red on danger. */
-export function SafetyReport({ userId, buildings }: { userId: string; buildings: readonly string[] }) {
+export function SafetyReport({ userId, buildings, children }: { userId: string; buildings: readonly string[]; children?: ReactNode }) {
   const [emergency, setEmergency] = useState(false);
 
   return (
     <div className="space-y-5">
       <EmergencyPanel emergency={emergency} />
+      {children}
       <ReportFlow
         module="security"
         userId={userId}

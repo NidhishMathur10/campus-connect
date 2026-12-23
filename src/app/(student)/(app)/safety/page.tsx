@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Lock, Ticket } from "lucide-react";
+import { Lock } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { SafetyReport } from "@/components/safety/safety-report";
-import { Button } from "@/components/ui/button";
 import { BUILDINGS } from "@/config/locations";
 import { requireProfile } from "@/lib/auth";
 
@@ -21,19 +19,15 @@ export default async function SafetyPage() {
         eyebrow="Safety & Security"
         title="Report a safety concern"
         description="Ragging, harassment, bullying, threats, theft or a suspicious person. You are not in trouble for speaking up."
-        actions={
-          <Button variant="outline" asChild>
-            <Link href="/tickets"><Ticket /> My tickets</Link>
-          </Button>
-        }
       />
-      <p className="mb-5 flex items-start gap-2 rounded-2xl border border-border bg-surface p-4 text-sm text-text-muted">
-        <Lock className="mt-0.5 size-4 shrink-0 text-text" />
-        Ragging, harassment and threat reports are confidential: only you, the Anti-Ragging Committee or the assigned
-        Security Officer, and the Dean of Student Affairs can see them. You can also hide your name from the
-        investigating staff.
-      </p>
-      <SafetyReport userId={profile.id} buildings={SAFETY_LOCATIONS} />
+      <SafetyReport userId={profile.id} buildings={SAFETY_LOCATIONS}>
+        <p className="flex items-start gap-2 rounded-2xl border border-border bg-surface p-4 text-sm text-text-muted">
+          <Lock className="mt-0.5 size-4 shrink-0 text-text" />
+          Ragging, harassment and threat reports are confidential: only you, the Anti-Ragging Committee or the assigned
+          Security Officer, and the Dean of Student Affairs can see them. You can also hide your name from the
+          investigating staff.
+        </p>
+      </SafetyReport>
     </div>
   );
 }

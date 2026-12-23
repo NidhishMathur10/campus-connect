@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { Megaphone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { COLLEGE_NAME } from "@/config/college";
 import { cn } from "@/lib/utils";
@@ -12,15 +13,27 @@ import { NotificationBell } from "./notification-bell";
 import { UserMenu, type ShellUser } from "./user-menu";
 
 /** Student layout: floating pill navbar on top, bottom tab bar on mobile. */
-export function StudentShell({ user, userId, children }: { user: ShellUser; userId: string; children: ReactNode }) {
+export function StudentShell({
+  user,
+  userId,
+  unreadNotices,
+  children,
+}: {
+  user: ShellUser;
+  userId: string;
+  unreadNotices: number;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    // data-student-shell turns off the background grid (see scripts/build-theme-css.mjs).
+    <div data-student-shell className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-full border border-border/80 bg-surface/90 py-2 pr-2 pl-4 shadow-float backdrop-blur">
-          <Link href="/" className="flex min-w-0 items-center gap-3">
-            <Logo />
+          <Link href="/" aria-label="Home" className="flex min-w-0 items-center gap-3">
+            <Logo showText={false} className="min-[400px]:hidden" />
+            <Logo className="hidden min-[400px]:inline-flex" />
             <span className="hidden truncate rounded-full bg-surface-accent px-2.5 py-1 text-xs font-semibold text-text-muted lg:inline">
               {COLLEGE_NAME}
             </span>
@@ -34,7 +47,7 @@ export function StudentShell({ user, userId, children }: { user: ShellUser; user
                   <Link
                     href={item.href}
                     className={cn(
-                      "rounded-full px-3 py-2 text-sm font-semibold transition-colors lg:px-4",
+                      "rounded-full px-3 py-2 text-sm font-semibold whitespace-nowrap transition-colors lg:px-4",
                       active ? "bg-primary text-primary-fg" : "text-text-muted hover:bg-surface-2 hover:text-text",
                     )}
                   >
@@ -47,6 +60,18 @@ export function StudentShell({ user, userId, children }: { user: ShellUser; user
 
           <div className="flex items-center gap-1">
             <ThemeToggle variant="auto" />
+            <Link
+              href="/hostel/notices"
+              aria-label={unreadNotices > 0 ? `Notices, ${unreadNotices} unread` : "Notices"}
+              className="relative grid size-10 place-items-center rounded-full text-text-muted hover:bg-surface-2 hover:text-text"
+            >
+              <Megaphone className="size-5" />
+              {unreadNotices > 0 && (
+                <span className="absolute top-1 right-1 grid min-w-4.5 place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-bold text-danger-solid-fg">
+                  {unreadNotices > 9 ? "9+" : unreadNotices}
+                </span>
+              )}
+            </Link>
             <NotificationBell userId={userId} />
             <UserMenu user={user} />
           </div>
@@ -59,7 +84,7 @@ export function StudentShell({ user, userId, children }: { user: ShellUser; user
 
       {/* Mobile bottom tab bar */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-        <ul className="grid grid-cols-6">
+        <ul className="grid grid-cols-4">
           {STUDENT_NAV.map((item) => {
             const active = isActive(pathname, item.href);
             const Icon = item.icon;
@@ -80,7 +105,7 @@ export function StudentShell({ user, userId, children }: { user: ShellUser; user
                   >
                     <Icon className="size-5" />
                   </span>
-                  {item.shortLabel ?? item.label}
+                  {item.label}
                 </Link>
               </li>
             );

@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ ticketNo:
 export default async function StudentTicketPage({ params }: { params: Promise<{ ticketNo: string }> }) {
   const profile = await requireProfile(["student"]);
   const { ticketNo } = await params;
-  return <TicketPage rawTicketNo={ticketNo} viewerId={profile.id} basePath="/tickets" backLabel="My tickets" />;
+  return <TicketPage rawTicketNo={ticketNo} viewerId={profile.id} basePath="/tickets" backLabel="Complaints" />;
 }

@@ -7,22 +7,26 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { acknowledgeNotice } from "@/lib/notices/actions";
 import type { Notice } from "@/lib/types";
-import { formatWhen } from "./notice-bits";
 
 export interface BannerNotice extends Pick<Notice, "id" | "title" | "title_hi" | "summary" | "body" | "body_hi" | "created_at"> {
   href: string;
 }
 
 /** Red banner for urgent alerts, shown until the student taps "Got it" or the alert expires. */
-export function UrgentBanner({ notices }: { notices: BannerNotice[] }) {
+export function UrgentBanner({ notices, allHref }: { notices: BannerNotice[]; allHref?: string }) {
   const [hidden, setHidden] = useState<string[]>([]);
   const visible = notices.filter((n) => !hidden.includes(n.id));
   if (visible.length === 0) return null;
   return (
-    <div className="mb-6 space-y-3" role="alert">
+    <div className="mb-6 space-y-2" role="alert">
       {visible.map((n) => (
         <BannerItem key={n.id} notice={n} onDone={() => setHidden((h) => [...h, n.id])} />
       ))}
+      {allHref && (
+        <Link href={allHref} className="block w-fit px-2 py-1 text-sm font-bold text-accent-text hover:underline">
+          All notices →
+        </Link>
+      )}
     </div>
   );
 }
@@ -32,7 +36,6 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
   const [hindi, setHindi] = useState(false);
   const canHindi = !!notice.body_hi;
   const title = hindi ? notice.title_hi || notice.title : notice.title;
-  const text = hindi ? notice.body_hi! : notice.summary || notice.body;
 
   function gotIt() {
     start(async () => {
@@ -43,28 +46,21 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
   }
 
   return (
-    <div className="animate-slide-up flex flex-col gap-3 rounded-3xl bg-danger-solid p-4 text-danger-solid-fg shadow-lg sm:flex-row sm:items-center sm:p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-danger-solid-fg/15">
-        <Siren className="size-6" />
-      </span>
-      <div className="min-w-0 flex-1" lang={hindi ? "hi" : "en"}>
-        <p className="text-xs font-bold tracking-wider uppercase opacity-80">Urgent alert · {formatWhen(notice.created_at)}</p>
-        <p className="text-lg leading-snug font-extrabold">{title}</p>
-        <p className="line-clamp-3 text-sm opacity-90">{text}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {canHindi && (
-          <button type="button" onClick={() => setHindi((h) => !h)} className="rounded-full px-3 py-1.5 text-sm font-bold underline-offset-2 hover:underline">
-            {hindi ? "English" : "हिन्दी"}
-          </button>
-        )}
-        <Button variant="outline" asChild className="border-transparent bg-danger-solid-fg/15 text-danger-solid-fg hover:bg-danger-solid-fg/25 hover:text-danger-solid-fg">
-          <Link href={notice.href}>Details</Link>
-        </Button>
-        <Button onClick={gotIt} disabled={pending} className="bg-danger-solid-fg text-danger-solid hover:bg-danger-solid-fg/90">
-          {pending ? <Loader2 className="animate-spin" /> : <Check />} Got it
-        </Button>
-      </div>
+    <div className="animate-slide-up flex items-center gap-2 rounded-2xl bg-danger-solid py-2 pr-2 pl-3 text-danger-solid-fg shadow-sm">
+      <Siren className="size-5 shrink-0" aria-hidden />
+      {/* The title opens the full notice. */}
+      <Link href={notice.href} lang={hindi ? "hi" : "en"} className="min-w-0 flex-1 text-sm leading-snug font-bold underline-offset-2 hover:underline">
+        <span className="sr-only">Urgent alert: </span>
+        <span className="line-clamp-3">{title}</span>
+      </Link>
+      {canHindi && (
+        <button type="button" onClick={() => setHindi((h) => !h)} className="shrink-0 rounded-full px-2 py-1.5 text-xs font-bold underline-offset-2 hover:underline">
+          {hindi ? "EN" : "हिन्दी"}
+        </button>
+      )}
+      <Button size="sm" onClick={gotIt} disabled={pending} className="shrink-0 bg-danger-solid-fg text-danger-solid hover:bg-danger-solid-fg/90">
+        {pending ? <Loader2 className="animate-spin" /> : <Check />} Got it
+      </Button>
     </div>
   );
 }

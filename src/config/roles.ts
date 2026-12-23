@@ -52,6 +52,7 @@ export const ROUTE_ACCESS: { prefix: string; roles: Role[] }[] = [
   { prefix: "/sports", roles: ["sports_incharge", "warden", "dean"] },
   { prefix: "/hostel", roles: ["student"] },
   { prefix: "/safety", roles: ["student"] },
+  { prefix: "/report", roles: ["student"] },
   { prefix: "/tickets", roles: ["student"] },
 ];
 

@@ -66,7 +66,7 @@ export async function seedNotices(db: SupabaseClient, u: (loginId: string) => Se
       body: "Electricity in New Hostel will be switched off from 2 PM to 4 PM today for urgent line maintenance. Please save your work and charge your devices beforehand.",
       body_hi: "ज़रूरी लाइन मेंटेनेंस के लिए आज दोपहर 2 से 4 बजे तक न्यू हॉस्टल में बिजली बंद रहेगी। कृपया अपना काम सेव कर लें और डिवाइस पहले से चार्ज कर लें।",
       summary: "No power in New Hostel from 2 PM to 4 PM today.",
-      audience: { all: true },
+      audience: { buildings: ["New Hostel"] },
       expires: new Date(now + 12 * H),
     },
     {
