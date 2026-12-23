@@ -23,7 +23,7 @@ for (const n of [
   "text", "text-muted", "text-inverse", "text-inverse-muted",
   "primary", "primary-fg", "accent-fg", "accent-text",
   "input-bg", "input-border", "placeholder", "border", "ring", "star",
-  "info-on-inverse", "warning-on-inverse",
+  "info-on-inverse", "warning-on-inverse", "highlight", "accent-sky",
   "danger-solid", "danger-solid-fg", "warning-solid", "warning-solid-fg", "success-solid", "success-solid-fg", "whatsapp", "whatsapp-fg", "scrim",
 ]) alias(n, n);
 theme.push(
@@ -120,7 +120,7 @@ ${theme.join("\n")}
 }
 
 :root {
-  /* ===== Light (our original design) ===== */
+  /* ===== Light (Zenith School of AI colours) ===== */
 ${block(0)}
   --radius: 0.75rem;
   color-scheme: light;

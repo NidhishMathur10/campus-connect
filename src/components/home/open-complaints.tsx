@@ -17,15 +17,15 @@ export function OpenComplaints({ tickets }: { tickets: MyTicket[] }) {
       </div>
 
       {tickets.length === 0 ? (
-        <div className="flex items-center gap-4 rounded-3xl border border-dashed border-border bg-surface p-5">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-success-bg text-success-fg"><PartyPopper className="size-5" /></span>
+        <div className="flex items-center gap-4 rounded-lg border border-dashed border-border bg-surface p-4">
+          <span className="grid size-11 shrink-0 place-items-center rounded-md bg-success-bg text-success-fg"><PartyPopper className="size-5" /></span>
           <p className="text-sm text-text-muted">
             <span className="block font-bold text-text">Nothing open. All good!</span>
             If something breaks, report it and follow it here.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-border overflow-hidden rounded-3xl border border-border bg-surface shadow-sm">
+        <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface">
           {tickets.slice(0, SHOWN).map((t) => (
             <li key={t.id}>
               <Link href={`/tickets/${t.ticket_no}`} className="flex items-center gap-3 p-4 transition-colors hover:bg-surface-2">
@@ -33,7 +33,7 @@ export function OpenComplaints({ tickets }: { tickets: MyTicket[] }) {
                   {/* A safety report's title is not shown here: others may see a student's home screen. */}
                   <span className="line-clamp-2 font-bold text-text">{t.is_confidential ? "Confidential report" : t.title}</span>
                   <span className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={t.status} />
+                    <StatusBadge status={t.status} className="rounded-sm" />
                     <span className="font-mono text-xs text-text-muted">{t.ticket_no}</span>
                   </span>
                 </span>

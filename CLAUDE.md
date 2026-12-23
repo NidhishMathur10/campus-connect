@@ -110,9 +110,9 @@ Escalations go to the Dean. Escalated tickets show a red "Escalated" badge to st
 
 ## 9. Design system
 Inspired by a modern SaaS look (do NOT copy any other site's logo — make our own simple logo: two overlapping rounded rings or a chat-bubble + check mark).
-- Background: off-white (#F8FAFC) with a faint grid pattern
-- Primary: deep navy #0F172A (buttons, hero/feature cards, white text); accents: sky-blue tints (#EFF6FF, #DBEAFE) for cards, vivid accent #3B82F6 / violet #7C3AED sparingly
-- Floating pill-shaped white navbar with soft shadow; rounded-3xl cards, thin slate borders, soft shadows; pill buttons
+- Colours follow Zenith School of AI (zenithschool.ai) and are set in `scripts/theme-tokens.json` for every screen: navy #020617 (dark background), violet #5A3E99 (main buttons), #7569C0 / #7188D5 (highlights), #69A9E8 (small accents). Red only for urgent things. Non-student screens keep a faint grid on the background.
+- Student home, header and tabs are flat and calm: no gradients or glow, `rounded-lg` corners, few pill shapes, 16px spacing. The header shows the official college badge (`public/brand/zenith-badge.svg`) with the CampusConnect name (the college asked for it; elsewhere our own chat-bubble mark is still used).
+- Other screens (not yet restyled): floating white sidebar/navbar with soft shadow; rounded-3xl cards, thin borders, pill buttons.
 - Font: Manrope (fallback DM Sans) via next/font; big bold headings; small uppercase letter-spaced labels (e.g. "AI SUMMARY", "PRIORITY")
 - Badges: priority Urgent=red, High=orange, Medium=amber, Low=slate; each category its own soft color + lucide icon
 - Fully responsive: students get a bottom tab bar on mobile; staff get sidebar + board on laptop, stacked list on mobile

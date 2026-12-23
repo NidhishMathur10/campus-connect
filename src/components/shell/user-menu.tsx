@@ -42,11 +42,11 @@ export function UserAvatar({ name, className }: { name: string; className?: stri
   );
 }
 
-export function UserMenu({ user, align = "end" }: { user: ShellUser; align?: "start" | "end" }) {
+export function UserMenu({ user, align = "end", avatarClassName }: { user: ShellUser; align?: "start" | "end"; avatarClassName?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-full p-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-        <UserAvatar name={user.fullName} />
+        <UserAvatar name={user.fullName} className={avatarClassName} />
         <span className="sr-only">Open account menu</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={align} className="w-60 rounded-2xl p-2">

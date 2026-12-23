@@ -23,10 +23,10 @@ export default async function StudentHome() {
   ]);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-3xl font-extrabold tracking-tight text-text">Hi {firstName}</h1>
 
-      <Button asChild className="h-16 w-full rounded-3xl text-lg font-extrabold">
+      <Button asChild className="h-14 w-full rounded-lg text-base font-extrabold hover:shadow-none">
         <Link href="/report"><Plus className="size-6" /> Report a problem</Link>
       </Button>
 
@@ -37,8 +37,8 @@ export default async function StudentHome() {
 
       {menu && <TodayMenuCard menu={menu} messLabel={mess ? MESS_LABELS[mess] : "Hostel mess"} nowIso={new Date().toISOString()} />}
 
-      <Link href="/hostel/sports" className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-4 text-sm font-bold text-text transition-colors hover:border-accent-blue">
-        <Dumbbell className="size-5 shrink-0 text-accent-text" /> Sports equipment
+      <Link href="/hostel/sports" className="flex items-center gap-2 rounded-lg border border-border bg-surface p-4 text-sm font-bold text-text transition-colors hover:border-accent-blue">
+        <Dumbbell className="size-5 shrink-0 text-highlight" /> Sports equipment
       </Link>
     </div>
   );

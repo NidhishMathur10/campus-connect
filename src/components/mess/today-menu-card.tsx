@@ -32,9 +32,9 @@ export function TodayMenuCard({ menu, messLabel, nowIso }: { menu: MenuData; mes
     <Link
       href="/hostel/mess"
       aria-label={`${headline}. Full mess menu`}
-      className="flex items-center gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm transition-colors hover:border-accent-blue"
+      className="flex items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-accent-blue"
     >
-      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-surface-accent text-accent-text"><UtensilsCrossed className="size-5" /></span>
+      <span className="grid size-11 shrink-0 place-items-center rounded-md bg-surface-accent text-highlight"><UtensilsCrossed className="size-5" /></span>
       <span className="min-w-0 flex-1">
         <span className={status.state === "now" ? "block font-extrabold text-success-fg" : "block font-extrabold text-text"}>{headline}</span>
         <span className="line-clamp-2 text-sm text-text">{dishes || "No menu has been added for this meal yet."}</span>

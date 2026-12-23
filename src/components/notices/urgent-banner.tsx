@@ -18,7 +18,7 @@ export function UrgentBanner({ notices, allHref }: { notices: BannerNotice[]; al
   const visible = notices.filter((n) => !hidden.includes(n.id));
   if (visible.length === 0) return null;
   return (
-    <div className="mb-6 space-y-2" role="alert">
+    <div className="mb-4 space-y-2" role="alert">
       {visible.map((n) => (
         <BannerItem key={n.id} notice={n} onDone={() => setHidden((h) => [...h, n.id])} />
       ))}
@@ -46,7 +46,7 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
   }
 
   return (
-    <div className="animate-slide-up flex items-center gap-2 rounded-2xl bg-danger-solid py-2 pr-2 pl-3 text-danger-solid-fg shadow-sm">
+    <div className="animate-slide-up flex items-center gap-2 rounded-lg bg-danger-solid py-2 pr-2 pl-3 text-danger-solid-fg">
       <Siren className="size-5 shrink-0" aria-hidden />
       {/* The title opens the full notice. */}
       <Link href={notice.href} lang={hindi ? "hi" : "en"} className="min-w-0 flex-1 text-sm leading-snug font-bold underline-offset-2 hover:underline">
@@ -54,11 +54,11 @@ function BannerItem({ notice, onDone }: { notice: BannerNotice; onDone: () => vo
         <span className="line-clamp-3">{title}</span>
       </Link>
       {canHindi && (
-        <button type="button" onClick={() => setHindi((h) => !h)} className="shrink-0 rounded-full px-2 py-1.5 text-xs font-bold underline-offset-2 hover:underline">
+        <button type="button" onClick={() => setHindi((h) => !h)} className="shrink-0 rounded-md px-2 py-1.5 text-xs font-bold underline-offset-2 hover:underline">
           {hindi ? "EN" : "हिन्दी"}
         </button>
       )}
-      <Button size="sm" onClick={gotIt} disabled={pending} className="shrink-0 bg-danger-solid-fg text-danger-solid hover:bg-danger-solid-fg/90">
+      <Button size="sm" onClick={gotIt} disabled={pending} className="shrink-0 rounded-md bg-danger-solid-fg text-danger-solid hover:bg-danger-solid-fg/90">
         {pending ? <Loader2 className="animate-spin" /> : <Check />} Got it
       </Button>
     </div>

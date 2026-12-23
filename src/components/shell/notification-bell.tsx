@@ -109,8 +109,16 @@ export class RealtimeBoundary extends Component<{ children: ReactNode; fallback?
   }
 }
 
+interface BellProps {
+  userId: string;
+  align?: "start" | "end";
+  /** Style overrides for the button and the unread count (the student header). */
+  className?: string;
+  badgeClassName?: string;
+}
+
 /** In-app bell: latest 20 notifications, live via Realtime (RLS: own rows only). */
-export function NotificationBell(props: { userId: string; align?: "start" | "end" }) {
+export function NotificationBell(props: BellProps) {
   return (
     <RealtimeBoundary
       fallback={
@@ -124,7 +132,7 @@ export function NotificationBell(props: { userId: string; align?: "start" | "end
   );
 }
 
-function BellInner({ userId, align = "end" }: { userId: string; align?: "start" | "end" }) {
+function BellInner({ userId, align = "end", className, badgeClassName }: BellProps) {
   const { items, setItems } = useNotifications(userId);
   const unread = items.filter((n) => !n.read_at).length;
 
@@ -138,10 +146,10 @@ function BellInner({ userId, align = "end" }: { userId: string; align?: "start" 
 
   return (
     <DropdownMenu onOpenChange={(open) => !open && void markAllRead()}>
-      <DropdownMenuTrigger className="relative grid size-10 place-items-center rounded-full text-text-muted outline-none hover:bg-surface-2 focus-visible:ring-3 focus-visible:ring-ring/50">
+      <DropdownMenuTrigger className={cn("relative grid size-10 place-items-center rounded-full text-text-muted outline-none hover:bg-surface-2 focus-visible:ring-3 focus-visible:ring-ring/50", className)}>
         <Bell className="size-5" aria-hidden="true" />
         {unread > 0 && (
-          <span className="absolute top-1 right-1 grid min-w-4.5 place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-bold text-danger-solid-fg">
+          <span className={cn("absolute top-1 right-1 grid min-w-4.5 place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-bold text-danger-solid-fg", badgeClassName)}>
             {unread > 9 ? "9+" : unread}
           </span>
         )}
