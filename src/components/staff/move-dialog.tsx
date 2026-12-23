@@ -71,7 +71,7 @@ function MoveForm({
   const t = useT();
   const { ticket, to } = request;
   const needsAssignee = to === "Assigned" && !ticket.assigned_to;
-  const options = assigneeOptions(staff, viewer, ticket.department);
+  const options = assigneeOptions(staff, viewer, ticket.department, t);
   const [assigneeId, setAssigneeId] = useState<string | null>(
     needsAssignee && viewer.role !== "warden" ? viewer.id : null,
   );
@@ -138,15 +138,15 @@ export interface AssigneeOption {
 }
 
 /** Department staff only — the warden may pick anyone (their department listed first). */
-export function assigneeOptions(staff: StaffMember[], viewer: Viewer, department: string): AssigneeOption[] {
+export function assigneeOptions(staff: StaffMember[], viewer: Viewer, department: string, t: (text: string) => string = (s) => s): AssigneeOption[] {
   const list = viewer.role === "warden" ? staff : staff.filter((s) => s.department === department);
   return [...list]
     .sort((a, b) => Number(b.department === department) - Number(a.department === department))
     .map((s) => ({
       id: s.id,
       label:
-        (viewer.role === "warden" ? `${s.full_name} · ${s.department ?? "Staff"}` : `${s.full_name}${s.id === viewer.id ? " (me)" : ""}`) +
-        (s.on_leave ? " (on leave)" : ""),
+        (viewer.role === "warden" ? `${s.full_name} · ${s.department ?? "Staff"}` : `${s.full_name}${s.id === viewer.id ? ` (${t("me")})` : ""}`) +
+        (s.on_leave ? ` (${t("on leave")})` : ""),
     }));
 }
 

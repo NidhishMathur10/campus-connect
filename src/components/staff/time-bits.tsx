@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "@/components/i18n/lang";
+import { useLang, useT } from "@/components/i18n/lang";
 import { useEffect, useState } from "react";
 import { PauseCircle, Timer } from "lucide-react";
 import { SLA_REMINDER_FRACTION } from "@/config/assignment";
@@ -82,9 +82,10 @@ export function SlaCountdown({
 }
 
 export function Age({ iso, now, className }: { iso: string; now: number; className?: string }) {
+  const lang = useLang();
   return (
     <span suppressHydrationWarning className={className}>
-      {timeAgo(iso, now)}
+      {timeAgo(iso, now, lang)}
     </span>
   );
 }

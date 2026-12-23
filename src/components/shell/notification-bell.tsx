@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { Bell, BellOff, PackageSearch, Ticket, Megaphone, Dumbbell } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { useT } from "@/components/i18n/lang";
+import { useLang, useT } from "@/components/i18n/lang";
 import { createClient } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/format";
 import type { AppNotification } from "@/lib/types";
@@ -137,6 +137,7 @@ function BellInner({ userId, align = "end", className, badgeClassName }: BellPro
   const { items, setItems } = useNotifications(userId);
   const unread = items.filter((n) => !n.read_at).length;
   const t = useT();
+  const lang = useLang();
 
   async function markAllRead() {
     const ids = items.filter((n) => !n.read_at).map((n) => n.id);
@@ -180,7 +181,7 @@ function BellInner({ userId, align = "end", className, badgeClassName }: BellPro
                   <span className="min-w-0 flex-1">
                     <span className={cn("block text-sm", n.read_at ? "font-medium text-text" : "font-bold text-text")}>{n.title}</span>
                     {n.body && <span className="block truncate text-xs text-text-muted">{n.body}</span>}
-                    <span className="block text-[11px] text-text-muted">{timeAgo(n.created_at)}</span>
+                    <span className="block text-[11px] text-text-muted">{timeAgo(n.created_at, undefined, lang)}</span>
                   </span>
                   {!n.read_at && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent-blue" />}
                 </>

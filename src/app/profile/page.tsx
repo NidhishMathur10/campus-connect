@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
 import { T } from "@/components/i18n/lang";
@@ -15,7 +17,6 @@ export const metadata: Metadata = { title: "Profile" };
 export default async function ProfilePage() {
   const profile = await requireProfile();
   const lang = await staffLang(profile);
-  // Security officers choose a language for My Jobs; their other screens are English.
   const language = profile.role === "staff" || profile.role === "security_officer" ? await savedLang(profile) : null;
   const details: [string, string | null][] = [
     ["Name", profile.full_name],
@@ -25,9 +26,17 @@ export default async function ProfilePage() {
     ["Hostel", [profile.hostel, profile.wing, profile.room && `Room ${profile.room}`].filter(Boolean).join(" · ") || null],
   ];
 
+  const worker = profile.role === "staff" || profile.role === "security_officer";
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader eyebrow={<T k="Account" />} title={<T k="Profile" />} description={<T k="Your details and where we send ticket updates." />} />
+
+      {worker && (
+        <Link href="/jobs" className="flex h-14 items-center justify-center gap-2 rounded-lg border border-border bg-surface text-lg font-bold text-text lg:hidden">
+          <ArrowLeft className="size-5" /> <T k="My Jobs" />
+        </Link>
+      )}
 
       <SettingsSection language={language} />
 

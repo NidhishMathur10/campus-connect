@@ -1,6 +1,7 @@
 "use client";
 
-import { useT } from "@/components/i18n/lang";
+import { translate } from "@/lib/i18n/staff";
+import { useLang, useT } from "@/components/i18n/lang";
 import { useCallback, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -414,6 +415,7 @@ export function StaffBoard({
   const now = useNow();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const tr = useT();
+  const lang = useLang();
   const [view, setView] = useState<"board" | "list">("board");
   const [selected, setSelected] = useState<string | null>(selectedTicketNo);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -426,8 +428,8 @@ export function StaffBoard({
 
   const live = useLiveTickets({
     onTicketInsert: useCallback((t: Ticket) => {
-      toast.info(`New ticket ${t.ticket_no} in ${t.category}`, { description: t.title });
-    }, []),
+      toast.info(translate(lang, "New ticket {t} in {c}", { t: t.ticket_no, c: translate(lang, t.category) }), { description: t.title });
+    }, [lang]),
   });
 
   const sensors = useSensors(

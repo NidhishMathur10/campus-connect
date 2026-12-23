@@ -77,6 +77,20 @@ export const HI: Record<string, string> = {
   "Phone notifications & app": "फ़ोन अलर्ट और ऐप", "Get a notification on this phone the moment a job is assigned to you. Staff rarely check email, so turn this on.": "काम मिलते ही इस फ़ोन पर अलर्ट पाने के लिए इसे चालू करें।",
 };
 
+Object.assign(HI, {
+  "Status": "स्थिति", "No updates yet.": "अभी कोई अपडेट नहीं।", "Staff only": "सिर्फ़ स्टाफ़",
+  "Ticket submitted": "टिकट दर्ज हुआ", "Status changed": "स्थिति बदली", "Internal note": "अंदरूनी नोट", "Directive from the Dean": "डीन का निर्देश", "Note from staff": "स्टाफ़ का नोट",
+  "Flagged as possible duplicate": "शायद दोहराया हुआ", "Merged into another ticket": "दूसरे टिकट में जोड़ा गया", "Duplicate merged in": "दोहराया टिकट जोड़ा गया", "Details corrected by staff": "स्टाफ़ ने जानकारी सुधारी", "Reopened — not fixed yet": "दोबारा खुला — अभी ठीक नहीं", "Rated": "रेटिंग दी", "Another student has this problem": "एक और छात्र को यही समस्या",
+  "Warden": "वार्डन", "Dean of Student Affairs": "डीन", "Security Officer": "सुरक्षा अधिकारी", "Security Office": "सुरक्षा कार्यालय",
+  "Send update on WhatsApp": "WhatsApp पर अपडेट भेजें", "Share on WhatsApp": "WhatsApp पर भेजें", "Safety hazard": "सुरक्षा खतरा",
+  "Live": "लाइव", "Connecting…": "जुड़ रहा है…", "Updates appear automatically": "अपडेट अपने-आप आते हैं", "Connecting to live updates…": "लाइव अपडेट से जुड़ रहा है…",
+  "Recurring": "बार-बार", "Reopened twice": "दो बार दोबारा खुला", "SLA breached": "समय-सीमा टूटी", "Manual": "हाथ से", "Safety report": "सुरक्षा रिपोर्ट", "open": "खुला", "acknowledged": "देख लिया", "resolved": "हल",
+  "English": "अंग्रेज़ी", "me": "मैं", "on leave": "छुट्टी पर", "Hindi": "हिंदी", "New ticket {t} in {c}": "नया टिकट {t}: {c}", "Deadline moved to the past — now run the SLA check": "समय-सीमा बदली गई", "Ticket reopened": "टिकट दोबारा खोला",
+  "Lost & Found": "खोया-पाया", "Lost & Found desk": "खोया-पाया डेस्क", "Updates": "अपडेट", "Notices": "नोटिस", "Notification log": "सूचना लॉग",
+  "Ragging": "रैगिंग", "Harassment / Bullying": "उत्पीड़न", "Threat / Fight / Violence": "धमकी / झगड़ा / हिंसा", "Theft / Lost item": "चोरी / खोया सामान", "Unauthorized entry / Suspicious person": "अनजान या संदिग्ध व्यक्ति", "Other safety concern": "अन्य सुरक्षा चिंता",
+  "Hostel & Campus": "हॉस्टल और कैंपस", "Safety & Security": "सुरक्षा",
+});
+
 export function translate(lang: Lang, text: string, vars?: Record<string, string | number>): string {
   const out = (lang === "hi" && HI[text]) || text;
   return vars ? out.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)) : out;

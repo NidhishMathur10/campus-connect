@@ -9,7 +9,7 @@ export default async function JobsLayout({ children }: { children: React.ReactNo
   const lang = await savedLang(await requireProfile(["staff", "security_officer"]));
 
   return (
-    <JobsProvider initialLang={lang} initialNow={serverNow()}>
+    <JobsProvider lang={lang} initialNow={serverNow()}>
       <main className="mx-auto min-h-dvh w-full max-w-2xl px-4 pt-4 pb-16 sm:pt-6">{children}</main>
     </JobsProvider>
   );

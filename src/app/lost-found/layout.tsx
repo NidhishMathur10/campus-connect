@@ -1,4 +1,6 @@
+import { LangProvider } from "@/components/i18n/lang";
 import { StaffShell } from "@/components/shell/staff-shell";
+import { staffLang } from "@/lib/i18n/server";
 import { StudentFrame } from "@/components/shell/student-frame";
 import { LF_ALL_ROLES } from "@/config/lost-found";
 import { ROLE_LABELS, type Role } from "@/config/roles";
@@ -10,6 +12,7 @@ export default async function LostFoundLayout({ children }: { children: React.Re
   if (profile.role === "student") return <StudentFrame profile={profile}>{children}</StudentFrame>;
   const role = profile.role as Exclude<Role, "student">;
   return (
+    <LangProvider lang={await staffLang(profile)}>
     <StaffShell
       role={role}
       userId={profile.id}
@@ -17,5 +20,6 @@ export default async function LostFoundLayout({ children }: { children: React.Re
     >
       {children}
     </StaffShell>
+    </LangProvider>
   );
 }

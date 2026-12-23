@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { Menu } from "lucide-react";
+import { Menu, Settings } from "lucide-react";
 import { CollegeBrand } from "@/components/brand/college-brand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -124,6 +124,11 @@ export function StaffShell({
           <CollegeBrand textClassName="hidden min-[420px]:block" />
           <div className="flex items-center gap-1">
             {showBell && <NotificationBell userId={userId} />}
+            {(role === "staff" || role === "security_officer") && (
+              <Link href="/profile" className="inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-sm font-bold text-text hover:bg-surface-2">
+                <Settings className="size-4" /> {t("Profile")}
+              </Link>
+            )}
             <UserMenu user={user} />
           </div>
         </nav>

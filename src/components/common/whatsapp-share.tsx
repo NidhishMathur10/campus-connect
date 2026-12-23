@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
+import { useT } from "@/components/i18n/lang";
 import { cn } from "@/lib/utils";
 
 /** Digits only, as wa.me wants it. Null if it doesn't look like an international number. */
@@ -40,6 +41,7 @@ export function WhatsAppShareButton({
   hidden?: boolean;
   className?: string;
 }) {
+  const t = useT();
   if (hidden) return null;
   const open = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -59,7 +61,7 @@ export function WhatsAppShareButton({
         className,
       )}
     >
-      <MessageCircle className="size-4" /> {kind === "update" ? "Send update on WhatsApp" : "Share on WhatsApp"}
+      <MessageCircle className="size-4" /> {t(kind === "update" ? "Send update on WhatsApp" : "Share on WhatsApp")}
     </a>
   );
 }

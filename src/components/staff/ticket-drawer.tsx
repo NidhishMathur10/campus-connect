@@ -28,7 +28,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { T, useT } from "@/components/i18n/lang";
+import { T, useLang, useT } from "@/components/i18n/lang";
 import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, StatusBadge, WaitingBadge } from "@/components/common/badges";
 import { DEMO_MODE } from "@/config/assignment";
 import { simulateDeadlinePassed } from "@/lib/assignment-actions";
@@ -132,6 +132,7 @@ function CompareColumn({
   reporters: number;
 }) {
   const tr = useT();
+  const lang = useLang();
   return (
     <div className="min-w-0 space-y-2 rounded-2xl border border-warning-fg/30 bg-surface p-3 text-sm">
       <p className="eyebrow text-warning-fg">{tr(heading)}</p>
@@ -143,7 +144,7 @@ function CompareColumn({
       {t.summary && <p className="text-xs text-text-muted">{t.summary}</p>}
       <p className="flex items-start gap-1 text-xs text-text-muted"><MapPin className="mt-0.5 size-3.5 shrink-0" /> {formatLocation(t)}</p>
       <p className="flex items-center gap-1 text-xs text-text-muted"><Users className="size-3.5" /> {tr("{n} students", { n: reporters })}</p>
-      <p className="text-xs text-text-muted">{tr("Reported {d}", { d: formatDateTime(t.created_at) })}</p>
+      <p className="text-xs text-text-muted">{tr("Reported {d}", { d: formatDateTime(t.created_at, lang) })}</p>
       {t.photo_url ? (
         <Photo url={t.photo_url} alt={`Photo on ${t.ticket_no}`} className="h-28 w-full" />
       ) : (
@@ -199,7 +200,7 @@ function DuplicateBanner({
           <Button
             className="flex-1 bg-warning-solid text-warning-solid-fg hover:brightness-90"
             disabled={!original}
-            onClick={() => run("merge", () => mergeDuplicate(ticket.id), `Merged into ${origNo}`)}
+            onClick={() => run("merge", () => mergeDuplicate(ticket.id), tr("Merged into {t}", { t: origNo }))}
           >
             <GitMerge /> {tr("Merge into {t}", { t: origNo })}
           </Button>
@@ -236,7 +237,7 @@ function ActionsPanel({
   const tr = useT();
   const { ticket } = detail;
   const closed = ticket.status === "Closed" || ticket.status === "Merged";
-  const options = assigneeOptions(staff, viewer, ticket.department);
+  const options = assigneeOptions(staff, viewer, ticket.department, tr);
   const moves = STAFF_TRANSITIONS[ticket.status] ?? [];
 
   const [note, setNote] = useState("");
@@ -464,7 +465,7 @@ function ActionsPanel({
                       }
                       return res;
                     },
-                    `${OVERRIDE_LABELS[field]} updated`,
+                    tr("{f} updated", { f: tr(OVERRIDE_LABELS[field]) }),
                   )
                 }
               >
@@ -514,7 +515,7 @@ function EscalationPanel({
                 className="flex items-center justify-between gap-2 rounded-2xl border border-danger-fg/30 bg-danger-bg px-3 py-2 text-sm font-semibold text-danger-fg hover:border-danger-fg/30"
               >
                 <span className="flex items-center gap-2">
-                  <ShieldAlert className="size-4" /> {ESCALATION_REASON_LABELS[e.reason]} · {e.status}
+                  <ShieldAlert className="size-4" /> {tr(ESCALATION_REASON_LABELS[e.reason])} · {tr(e.status)}
                 </span>
                 <ExternalLink className="size-4" />
               </Link>
@@ -664,6 +665,7 @@ function DrawerBody({
   onRequestMove: (req: MoveRequest) => void;
 }) {
   const tr = useT();
+  const lang = useLang();
   const now = useNow();
   const { ticket, events, reporter, reporterHidden, followerCount, original } = detail;
   const ai = ticket.ai_meta;
@@ -676,7 +678,7 @@ function DrawerBody({
       <SheetHeader className="space-y-2 p-0 pr-10">
         <div className="flex flex-wrap items-center gap-2">
           <span className="rounded-full bg-primary px-3 py-1 font-mono text-sm font-bold text-primary-fg">{ticket.ticket_no}</span>
-          <span className="eyebrow">{MODULE_LABELS[ticket.module]}</span>
+          <span className="eyebrow"><T k={MODULE_LABELS[ticket.module]} /></span>
           {!canManage && <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-semibold text-text-muted">{tr("Read-only")}</span>}
         </div>
         <SheetTitle className="text-2xl font-extrabold tracking-tight text-text">{ticket.title}</SheetTitle>
@@ -703,7 +705,7 @@ function DrawerBody({
               {ai?.moderation === "unchecked" && <NotModeratedBadge />}
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-muted">
-              <span>{tr("Reported {d}", { d: formatDateTime(ticket.created_at) })} ({timeAgo(ticket.created_at, now)})</span>
+              <span>{tr("Reported {d}", { d: formatDateTime(ticket.created_at, lang) })} ({timeAgo(ticket.created_at, now, lang)})</span>
               <SlaCountdown dueAt={ticket.sla_due_at} startAt={ticket.sla_started_at ?? ticket.created_at} pausedAt={ticket.sla_paused_at} status={ticket.status} now={now} />
               <span>{tr(ticket.department)} · {assignee ? assignee.full_name : tr("Unassigned")}</span>
             </div>
@@ -763,7 +765,7 @@ function DrawerBody({
       </Section>
 
       <Section title="Original complaint">
-        {translated && <p className="text-xs font-semibold text-text-muted">{languageName(ticket.language)}</p>}
+        {translated && <p className="text-xs font-semibold text-text-muted">{tr(languageName(ticket.language))}</p>}
         <p className="text-sm whitespace-pre-wrap text-text">{ticket.original_text}</p>
         {translated && (
           <>

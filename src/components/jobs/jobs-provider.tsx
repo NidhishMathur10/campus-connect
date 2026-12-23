@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { LangProvider } from "@/components/i18n/lang";
-import { saveLanguage } from "@/lib/i18n/actions";
 import { getHindiTitles } from "@/lib/jobs/actions";
 import type { JobTicket } from "@/lib/jobs/types";
 import type { ActionResult } from "@/lib/tickets/actions";
@@ -20,7 +19,6 @@ interface Pending {
 
 interface JobsContextValue {
   lang: Lang;
-  setLang: (l: Lang) => void;
   t: Text;
   now: number;
   /** Applies pending (not yet saved) changes to a ticket from the server; null = hide it. */
@@ -44,23 +42,23 @@ export function useJobs(): JobsContextValue {
 const UNDO_MS = 5000;
 
 export function JobsProvider({
-  initialLang,
+  lang,
   initialNow,
   children,
 }: {
-  initialLang: Lang;
+  /** Chosen in Settings on Profile. */
+  lang: Lang;
   initialNow: number;
   children: ReactNode;
 }) {
   const router = useRouter();
-  const [lang, setLangState] = useState<Lang>(initialLang);
   const [now, setNow] = useState(initialNow);
   const [patches, setPatches] = useState<Record<string, JobPatch>>({});
   const [hindi, setHindi] = useState<Record<string, string>>({});
   const pending = useRef(new Map<string, Pending>());
   const committed = useRef(new Set<string>());
   const asked = useRef(new Set<string>());
-  const langRef = useRef(initialLang);
+  const langRef = useRef(lang);
   useEffect(() => {
     langRef.current = lang;
   }, [lang]);
@@ -68,12 +66,6 @@ export function JobsProvider({
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15_000);
     return () => clearInterval(id);
-  }, []);
-
-  const setLang = useCallback((l: Lang) => {
-    setLangState(l);
-    // Saved on the profile (and a cookie), so it follows them to another phone.
-    void saveLanguage(l);
   }, []);
 
   const clearPatch = useCallback((id: string) => {
@@ -177,8 +169,8 @@ export function JobsProvider({
   const hindiTitle = useCallback((t: JobTicket) => t.title_hi ?? hindi[t.id] ?? null, [hindi]);
 
   const value = useMemo<JobsContextValue>(
-    () => ({ lang, setLang, t: TEXT[lang], now, applyPatch, schedule, onServerData, hindiTitle, requestHindi }),
-    [lang, setLang, now, applyPatch, schedule, onServerData, hindiTitle, requestHindi],
+    () => ({ lang, t: TEXT[lang], now, applyPatch, schedule, onServerData, hindiTitle, requestHindi }),
+    [lang, now, applyPatch, schedule, onServerData, hindiTitle, requestHindi],
   );
 
   return (

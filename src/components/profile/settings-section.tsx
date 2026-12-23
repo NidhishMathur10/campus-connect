@@ -44,8 +44,8 @@ export function SettingsSection({ language }: { language: Lang | null }) {
       </div>
       {language && (
         <div className="space-y-2">
-          <p className="text-sm font-bold text-text">{t("Language")}</p>
-          <div role="radiogroup" aria-label={t("Language")} className="flex gap-2">
+          <p className="text-sm font-bold text-text">Language / भाषा</p>
+          <div role="radiogroup" aria-label="Language / भाषा" className="flex gap-2">
             {([["en", "English"], ["hi", "हिंदी"]] as const).map(([value, label]) => (
               <button
                 key={value}

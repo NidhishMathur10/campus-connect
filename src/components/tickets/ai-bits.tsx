@@ -1,3 +1,4 @@
+import { T } from "@/components/i18n/lang";
 import { AlertTriangle, Camera, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PhotoAnalysis } from "@/lib/types";
@@ -51,7 +52,7 @@ export function PhotoAnalysisBox({ analysis }: { analysis: PhotoAnalysis }) {
 export function SafetyBadge({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1 rounded-full bg-danger-solid px-2.5 py-0.5 text-xs font-bold text-danger-solid-fg", className)}>
-      <AlertTriangle className="size-3" /> Safety hazard
+      <AlertTriangle className="size-3" /> <T k="Safety hazard" />
     </span>
   );
 }

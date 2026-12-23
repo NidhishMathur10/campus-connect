@@ -1,3 +1,6 @@
+"use client";
+
+import { useLang, useT } from "@/components/i18n/lang";
 import {
   ArrowRightLeft,
   CheckCircle2,
@@ -55,8 +58,10 @@ const EVENT_META: Record<TicketEventType, { icon: LucideIcon; color: string; lab
 
 /** Vertical progress history built from ticket_events. */
 export function TicketTimeline({ events }: { events: TicketEvent[] }) {
+  const t = useT();
+  const lang = useLang();
   if (events.length === 0) {
-    return <p className="text-sm text-text-muted">No updates yet.</p>;
+    return <p className="text-sm text-text-muted">{t("No updates yet.")}</p>;
   }
   return (
     <ol className="relative space-y-5">
@@ -80,20 +85,20 @@ export function TicketTimeline({ events }: { events: TicketEvent[] }) {
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <p className="flex items-center gap-2 font-bold text-text">
-                  {meta.label(e)}
+                  {e.type === "status_change" && e.to_status ? `${t("Status")} → ${t(e.to_status)}` : t(meta.label(e))}
                   {(e.is_internal || INTERNAL_EVENT_TYPES.includes(e.type)) && (
                     <span className="rounded-full bg-warning-bg px-2 py-0.5 text-[10px] font-bold tracking-wider text-warning-fg uppercase">
-                      Staff only
+                      {t("Staff only")}
                     </span>
                   )}
                 </p>
-                <time className="text-xs text-text-muted" dateTime={e.created_at} title={formatDateTime(e.created_at)}>
-                  {formatDateTime(e.created_at)} · {timeAgo(e.created_at)}
+                <time className="text-xs text-text-muted" dateTime={e.created_at} title={formatDateTime(e.created_at, lang)}>
+                  {formatDateTime(e.created_at, lang)} · {timeAgo(e.created_at, undefined, lang)}
                 </time>
               </div>
               <p className="text-xs font-medium text-text-muted">
                 {e.actor_name ?? "CampusConnect"}
-                {e.actor_role && ` · ${ROLE_LABELS[e.actor_role]}`}
+                {e.actor_role && ` · ${t(ROLE_LABELS[e.actor_role])}`}
               </p>
               {e.note && <p className="mt-1 text-sm text-text">{e.note}</p>}
             </div>

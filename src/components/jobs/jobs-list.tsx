@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
-import { CheckCircle2, ChevronDown, ClipboardCheck, Languages, LayoutDashboard, UtensilsCrossed } from "lucide-react";
+import { CheckCircle2, ChevronDown, ClipboardCheck, LayoutDashboard, Settings, UtensilsCrossed } from "lucide-react";
 import { NotificationBell } from "@/components/shell/notification-bell";
 import { UserMenu, type ShellUser } from "@/components/shell/user-menu";
 import { Logo } from "@/components/brand/logo";
@@ -34,7 +34,7 @@ function isToday(j: JobTicket, now: number): boolean {
 }
 
 export function JobsHeader({ userId, user }: { user: ShellUser; userId: string }) {
-  const { t, lang, setLang } = useJobs();
+  const { t } = useJobs();
   return (
     <header className="mb-4 flex items-center justify-between gap-2">
       <Link href="/jobs" aria-label={t.myJobs}>
@@ -43,14 +43,9 @@ export function JobsHeader({ userId, user }: { user: ShellUser; userId: string }
         <Logo className="hidden sm:flex" />
       </Link>
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={() => setLang(lang === "en" ? "hi" : "en")}
-          aria-label={t.language}
-          className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-base font-bold text-text hover:bg-surface-2"
-        >
-          <Languages className="size-4" /> {lang === "en" ? "हिंदी" : "English"}
-        </button>
+        <Link href="/profile" className="inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-base font-bold text-text hover:bg-surface-2">
+          <Settings className="size-4" /> {t.profile}
+        </Link>
         <NotificationBell userId={userId} />
         <UserMenu user={user} />
       </div>
@@ -96,7 +91,7 @@ export function JobsList({ data, user, userId }: { data: JobsData; user: ShellUs
     };
   }, [data, applyPatch, now]);
 
-  // Hindi titles are made once per ticket on the server, only when someone switches to हिंदी.
+  // Hindi titles are made once per ticket on the server, only for people who chose हिंदी.
   useEffect(() => {
     if (lang === "hi") requestHindi([...today, ...later]);
   }, [lang, today, later, requestHindi]);

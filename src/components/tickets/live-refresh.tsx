@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { RealtimeBoundary } from "@/components/shell/notification-bell";
+import { useT } from "@/components/i18n/lang";
 import { cn } from "@/lib/utils";
 import type { Ticket } from "@/lib/types";
 
@@ -63,6 +64,7 @@ export function useLiveTickets({
 }
 
 export function LiveBadge({ live, className }: { live: boolean; className?: string }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -70,10 +72,10 @@ export function LiveBadge({ live, className }: { live: boolean; className?: stri
         live ? "bg-success-bg text-success-fg" : "bg-surface-2 text-text-muted",
         className,
       )}
-      title={live ? "Updates appear automatically" : "Connecting to live updates…"}
+      title={t(live ? "Updates appear automatically" : "Connecting to live updates…")}
     >
       <span className={cn("size-1.5 rounded-full", live ? "animate-pulse bg-success-fg" : "bg-text-muted")} />
-      {live ? "Live" : "Connecting…"}
+      {t(live ? "Live" : "Connecting…")}
     </span>
   );
 }
