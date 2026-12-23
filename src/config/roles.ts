@@ -40,6 +40,8 @@ export const ROLE_HOME: Record<Role, string> = {
  */
 export const ROUTE_ACCESS: { prefix: string; roles: Role[] }[] = [
   { prefix: "/jobs", roles: ["staff", "security_officer"] },
+  // The page itself also requires the Mess In-charge department.
+  { prefix: "/mess-desk", roles: ["staff"] },
   { prefix: "/staff", roles: ["staff", "security_officer", "arc", "warden", "dean"] },
   { prefix: "/lost-found/desk", roles: ["security_officer", "dean"] },
   { prefix: "/lost-found", roles: ["student", "security_officer", "warden", "dean"] },

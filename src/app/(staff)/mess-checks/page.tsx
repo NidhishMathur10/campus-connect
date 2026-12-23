@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { History, Settings } from "lucide-react";
 import { ModuleTabs } from "@/components/common/module-tabs";
 import { PageHeader } from "@/components/common/page-header";
+import { MessTabs } from "@/components/mess-checks/mess-tabs";
 import { HistoryView } from "@/components/mess-checks/history-view";
 import { SettingsPanel, type Member } from "@/components/mess-checks/settings-panel";
 import { campusNow, MESS_LABELS } from "@/config/mess";
-import { canViewCheckHistory, HISTORY_DAYS, shiftDate } from "@/config/mess-checks";
+import { canViewCheckHistory, HISTORY_DAYS, isMessInCharge, shiftDate } from "@/config/mess-checks";
 import { ROLE_HOME } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
 import { loadMenu } from "@/lib/mess/core";
@@ -27,7 +28,7 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
   const setup = await loadCheckSetup();
   const header = (
     <PageHeader
-      eyebrow={setup ? MESS_LABELS[setup.settings.mess] : "Mess"}
+      eyebrow={<T k={setup ? MESS_LABELS[setup.settings.mess] : "Mess"} />}
       title={<T k="Mess checks" />}
       description={warden ? "What the student committee checked, what was missed, and the checklist settings." : <T k="What the student committee checked and what was missed." />}
     />
@@ -65,6 +66,7 @@ export default async function MessChecksPage({ searchParams }: { searchParams: P
   return (
     <div className="mx-auto max-w-5xl">
       {header}
+      {isMessInCharge(profile.role, profile.department) && <MessTabs active="checks" />}
       {warden && (
         <ModuleTabs
           active={tab}

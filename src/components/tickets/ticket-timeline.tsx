@@ -1,6 +1,6 @@
 "use client";
 
-import { useLang, useT } from "@/components/i18n/lang";
+import { useLang, useMessText, useT } from "@/components/i18n/lang";
 import {
   ArrowRightLeft,
   CheckCircle2,
@@ -60,6 +60,7 @@ const EVENT_META: Record<TicketEventType, { icon: LucideIcon; color: string; lab
 export function TicketTimeline({ events }: { events: TicketEvent[] }) {
   const t = useT();
   const lang = useLang();
+  const mess = useMessText();
   if (events.length === 0) {
     return <p className="text-sm text-text-muted">{t("No updates yet.")}</p>;
   }
@@ -100,7 +101,7 @@ export function TicketTimeline({ events }: { events: TicketEvent[] }) {
                 {e.actor_name ?? "CampusConnect"}
                 {e.actor_role && ` · ${t(ROLE_LABELS[e.actor_role])}`}
               </p>
-              {e.note && <p className="mt-1 text-sm text-text">{e.note}</p>}
+              {e.note && <p className="mt-1 text-sm text-text">{mess(e.note)}</p>}
             </div>
           </li>
         );

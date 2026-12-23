@@ -9,6 +9,7 @@ import { getCategoryStyle } from "@/config/styles";
 import type { TicketStatus } from "@/config/statuses";
 import { formatDateTime } from "@/lib/format";
 import type { JobTicket } from "@/lib/jobs/types";
+import { messText } from "@/lib/i18n/staff";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/lang";
 import { JobActions } from "./job-actions";
@@ -63,7 +64,7 @@ export function JobDetailView({
     <>
       <JobsHeader user={user} userId={userId} />
 
-      <Link href="/jobs" className="mb-4 inline-flex h-11 items-center gap-1.5 text-base font-bold text-text-muted hover:text-text">
+      <Link href="/jobs?view=jobs" className="mb-4 inline-flex h-11 items-center gap-1.5 text-base font-bold text-text-muted hover:text-text">
         <ArrowLeft className="size-5" /> {t.back}
       </Link>
 
@@ -113,11 +114,11 @@ export function JobDetailView({
             {description && (
               <section className="space-y-2 rounded-3xl border border-border bg-surface p-5">
                 <p className="eyebrow">{t.whatHappened}</p>
-                <p className="text-lg whitespace-pre-wrap text-text">{description}</p>
+                <p className="text-lg whitespace-pre-wrap text-text">{messText(lang, description)}</p>
                 {original && (
                   <details>
                     <summary className="cursor-pointer py-1 text-base font-bold text-text-muted">{t.originalText}</summary>
-                    <p className="text-lg whitespace-pre-wrap text-text-muted">{original}</p>
+                    <p className="text-lg whitespace-pre-wrap text-text-muted">{messText(lang, original)}</p>
                   </details>
                 )}
               </section>
@@ -154,7 +155,7 @@ export function JobDetailView({
                   <p className="text-base font-bold text-text">
                     {tr(e.type === "status_change" && e.toStatus ? e.toStatus : e.type === "created" ? "Reported" : e.type === "reopened" ? "Reopened" : "Note")}
                   </p>
-                  {e.note && <p className="text-base text-text-muted">{e.note}</p>}
+                  {e.note && <p className="text-base whitespace-pre-wrap text-text-muted">{messText(lang, e.note)}</p>}
                   <p suppressHydrationWarning className="text-sm text-text-muted">
                     {formatDateTime(e.at)}
                     {e.who ? ` · ${e.who}` : ""}

@@ -6,6 +6,8 @@ import { ModuleTabs } from "@/components/common/module-tabs";
 import { PageHeader } from "@/components/common/page-header";
 import { MenuEditor } from "@/components/mess/menu-editor";
 import { RatingsDashboardView } from "@/components/mess/ratings-dashboard";
+import { MessTabs } from "@/components/mess-checks/mess-tabs";
+import { isMessInCharge } from "@/config/mess-checks";
 import { canViewMessRatings, isMessManager } from "@/config/mess";
 import { ROLE_HOME } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
@@ -29,7 +31,9 @@ export default async function MessMenuAdminPage({ searchParams }: { searchParams
         title={<T k="Mess menu" />}
         description={manager ? <T k="Keep the weekly menu and serving times up to date, and see how students rate each meal." /> : "How students rate the mess meals (read-only)."}
       />
-      {manager && (
+      {isMessInCharge(profile.role, profile.department) ? (
+        <MessTabs active={active} />
+      ) : manager && (
         <ModuleTabs
           active={active}
           tabs={[

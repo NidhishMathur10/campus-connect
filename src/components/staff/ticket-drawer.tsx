@@ -28,7 +28,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { T, useLang, useT } from "@/components/i18n/lang";
+import { MessText, T, useLang, useT } from "@/components/i18n/lang";
 import { AutoAssignedBadge, CategoryBadge, ConfidentialBadge, EscalatedBadge, NotModeratedBadge, PriorityBadge, ReassignedBadge, ScopeBadge, StatusBadge, WaitingBadge } from "@/components/common/badges";
 import { DEMO_MODE } from "@/config/assignment";
 import { simulateDeadlinePassed } from "@/lib/assignment-actions";
@@ -140,7 +140,7 @@ function CompareColumn({
         <span className="font-mono text-xs font-bold text-text">{t.ticket_no}</span>
         <StatusBadge status={t.status} className="text-[11px]" />
       </div>
-      <p className="font-bold text-text">{t.title}</p>
+      <p className="font-bold text-text"><MessText text={t.title} /></p>
       {t.summary && <p className="text-xs text-text-muted">{t.summary}</p>}
       <p className="flex items-start gap-1 text-xs text-text-muted"><MapPin className="mt-0.5 size-3.5 shrink-0" /> {formatLocation(t)}</p>
       <p className="flex items-center gap-1 text-xs text-text-muted"><Users className="size-3.5" /> {tr("{n} students", { n: reporters })}</p>
@@ -681,7 +681,7 @@ function DrawerBody({
           <span className="eyebrow"><T k={MODULE_LABELS[ticket.module]} /></span>
           {!canManage && <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-semibold text-text-muted">{tr("Read-only")}</span>}
         </div>
-        <SheetTitle className="text-2xl font-extrabold tracking-tight text-text">{ticket.title}</SheetTitle>
+        <SheetTitle className="text-2xl font-extrabold tracking-tight text-text"><MessText text={ticket.title} /></SheetTitle>
         <SheetDescription asChild>
           <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5">
@@ -743,7 +743,7 @@ function DrawerBody({
         )}
         <div>
           <p className="eyebrow">{tr("Summary")}</p>
-          <p className="text-sm whitespace-pre-wrap text-text">{ticket.summary ?? ticket.english_text ?? ticket.original_text}</p>
+          <p className="text-sm whitespace-pre-wrap text-text"><MessText text={ticket.summary ?? ticket.english_text ?? ticket.original_text} /></p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           <ConfidenceBar label="Category" value={ticket.category} meta={ai?.category} />
@@ -766,7 +766,7 @@ function DrawerBody({
 
       <Section title="Original complaint">
         {translated && <p className="text-xs font-semibold text-text-muted">{tr(languageName(ticket.language))}</p>}
-        <p className="text-sm whitespace-pre-wrap text-text">{ticket.original_text}</p>
+        <p className="text-sm whitespace-pre-wrap text-text"><MessText text={ticket.original_text} /></p>
         {translated && (
           <>
             <p className="eyebrow flex items-center gap-1.5"><Languages className="size-3.5" /> {tr("English translation")}</p>

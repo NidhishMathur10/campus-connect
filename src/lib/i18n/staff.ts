@@ -91,6 +91,42 @@ Object.assign(HI, {
   "Hostel & Campus": "हॉस्टल और कैंपस", "Safety & Security": "सुरक्षा",
 });
 
+Object.assign(HI, {
+  "Dashboard": "डैशबोर्ड", "Overview": "सारांश", "Jobs": "काम", "Menu": "मेन्यू", "Checks": "जाँच",
+  "Mess": "मेस", "Girls Mess": "गर्ल्स मेस", "Old Hostel Mess": "पुराना हॉस्टल मेस", "New Hostel Mess": "नया हॉस्टल मेस",
+  "Today's checks": "आज की जाँच", "{d} of {n} checked": "{n} में से {d} जाँचे", "Ready for check": "जाँच के लिए तैयार", "Open this check now?": "यह जाँच अभी खोलें?", "Yes, open now": "हाँ, अभी खोलें", "Cancel": "रद्द करें",
+  "Opened. Committee members have been told.": "खोल दिया। समिति को बता दिया गया।", "Open now": "अभी खुली", "Closed for today": "समय खत्म", "Opened early by {n}": "{n} ने पहले खोला", "Nothing to check": "जाँचने को कुछ नहीं",
+  "Open mess tickets": "खुले मेस टिकट", "No open mess tickets.": "कोई खुला मेस टिकट नहीं।", "Overdue": "देरी", "Missed this week": "इस हफ़्ते छूटे", "Nothing missed this week.": "इस हफ़्ते कुछ नहीं छूटा।",
+  "Meal ratings · 30 days": "खाने की रेटिंग · 30 दिन", "See all ratings": "सभी रेटिंग देखें", "Overall": "कुल", "Mess checks are not set up yet.": "मेस जाँच अभी शुरू नहीं हुई।",
+  "Only the mess in-charge can do this.": "यह सिर्फ़ मेस प्रभारी कर सकते हैं।", "Already opened.": "पहले ही खोला जा चुका है।", "This check is already open or over.": "यह जाँच पहले से खुली या खत्म है।",
+  "There are no committee members yet. Ask the warden to add them.": "अभी कोई समिति सदस्य नहीं है। वार्डन से जोड़ने को कहें।", "The mess is marked closed today.": "आज मेस बंद है।",
+});
+
+const HI_DAYS: Record<string, string> = { Mon: "सोम", Tue: "मंगल", Wed: "बुध", Thu: "गुरु", Fri: "शुक्र", Sat: "शनि", Sun: "रवि" };
+const HI_MONTHS: Record<string, string> = { Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Sept: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" };
+const HI_MEALS: Record<string, string> = { breakfast: "नाश्ता", lunch: "दोपहर का खाना", snacks: "शाम का नाश्ता", dinner: "रात का खाना" };
+
+/**
+ * The text the app writes on a mess check ticket (title, header line, item names, history notes) in Hindi.
+ * What the committee member typed stays as typed. Text that isn't from a mess check is returned unchanged.
+ */
+export function messText(lang: Lang, text: string): string {
+  if (lang !== "hi" || !/^(Mess check failed:|Failed mess check\.|Another check failed\.|.+ Mess (breakfast|lunch|snacks|dinner) check\.)/.test(text)) return text;
+  return text
+    .split("\n")
+    .map((line) => {
+      const title = line.match(/^Mess check failed: (\w+), (\w{3}),? (\d+) (\w+)$/);
+      if (title) return `मेस जाँच में कमी: ${HI_MEALS[title[1]] ?? title[1]}, ${HI_DAYS[title[2]] ?? title[2]} ${title[3]} ${HI_MONTHS[title[4]] ?? title[4]}`;
+      const header = line.match(/^(.+ Mess) (\w+) check\.$/);
+      if (header) return `${HI[header[1]] ?? header[1]}: ${HI_MEALS[header[2]] ?? header[2]} की जाँच।`;
+      const item = line.match(/^(Failed mess check\. |Another check failed\. )?([^:]+): (.*)$/);
+      if (!item) return line;
+      const lead = item[1] ? (item[1].startsWith("Another") ? "एक और कमी। " : "मेस जाँच में कमी। ") : "";
+      return `${lead}${HI[item[2]] ?? item[2]}: ${item[3]}`;
+    })
+    .join("\n");
+}
+
 export function translate(lang: Lang, text: string, vars?: Record<string, string | number>): string {
   const out = (lang === "hi" && HI[text]) || text;
   return vars ? out.replace(/\{(\w+)\}/g, (m, k) => String(vars[k] ?? m)) : out;

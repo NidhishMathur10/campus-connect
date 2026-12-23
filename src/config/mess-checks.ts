@@ -57,6 +57,9 @@ export interface BoardItem {
   record: (Omit<CheckRecord, "photo_path" | "checked_by" | "meal_id" | "item_id"> & { photoUrl: string | null; mine: boolean }) | null;
 }
 export interface BoardStage {
+  /** When the window is due to open; `start` is earlier if the in-charge opened it early. */
+  scheduledStart: string;
+  opened: { by: string; at: string } | null;
   id: string;
   name: string;
   start: string;
@@ -77,6 +80,15 @@ export function canViewCheckHistory(role: Role, department: string | null | unde
   return role === "warden" || role === "dean" || (role === "staff" && department === "Mess In-charge");
 }
 
+/** Opening early only moves the start; the closing time never changes. */
+export const effectiveStart = (scheduled: Date, openedAt: string | null | undefined): Date =>
+  openedAt && Date.parse(openedAt) < scheduled.getTime() ? new Date(openedAt) : scheduled;
+
+/** The in-charge alone: the dashboard and "Ready for check". */
+export function isMessInCharge(role: Role, department: string | null | undefined): boolean {
+  return role === "staff" && department === "Mess In-charge";
+}
+
 /** A campus date + "HH:MM" as a real moment. */
 export const campusTime = (date: string, hhmm: string): Date => new Date(`${date}T${hhmm}:00${MESS_UTC_OFFSET}`);
 
@@ -90,8 +102,8 @@ export const clockOf = (iso: string): string =>
   new Date(iso).toLocaleTimeString("en-US", { timeZone: MESS_TZ, hour: "numeric", minute: "2-digit" });
 
 /** "Wed, 23 Dec" for "2026-12-23". */
-export const dayLabel = (date: string): string =>
-  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+export const dayLabel = (date: string, lang: "en" | "hi" = "en"): string =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: lang === "hi" ? "long" : "short" });
 
 export function shiftDate(date: string, days: number): string {
   return new Date(Date.parse(`${date}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

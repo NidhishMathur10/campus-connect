@@ -1,5 +1,6 @@
 "use client";
 
+import { MessText } from "@/components/i18n/lang";
 import { translate } from "@/lib/i18n/staff";
 import { useLang, useT } from "@/components/i18n/lang";
 import { useCallback, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
@@ -302,7 +303,7 @@ export function ListView({
             <tr key={t.id} onClick={() => onOpen(t.ticket_no)} className="cursor-pointer border-b border-border/60 last:border-0 hover:bg-surface-accent/60">
               <td className="px-3 py-2.5 font-mono text-xs font-bold text-accent-text">{t.ticket_no}</td>
               <td className="max-w-64 px-3 py-2.5">
-                <p className="truncate font-semibold text-text">{t.title}</p>
+                <p className="truncate font-semibold text-text"><MessText text={t.title} /></p>
                 <div className="mt-1 flex flex-wrap gap-1"><TicketFlags ticket={t} /></div>
               </td>
               <td className="px-3 py-2.5"><CategoryBadge category={t.category} /></td>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MessText } from "@/components/i18n/lang";
 import { useT } from "@/components/i18n/lang";
 import { Bump } from "@/components/common/celebrate";
 import { ArrowRight, Copy, Hourglass, MapPin, MoreHorizontal, RotateCcw, Users } from "lucide-react";
@@ -122,7 +123,7 @@ export function BoardCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-bold text-accent-text">{ticket.ticket_no}</p>
-          <p className="line-clamp-2 text-sm leading-snug font-bold text-text">{ticket.title}</p>
+          <p className="line-clamp-2 text-sm leading-snug font-bold text-text"><MessText text={ticket.title} /></p>
         </div>
         {canManage && moves.length > 0 && (
           <DropdownMenu>

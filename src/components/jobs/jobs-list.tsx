@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
-import { CheckCircle2, ChevronDown, ClipboardCheck, LayoutDashboard, Settings, UtensilsCrossed } from "lucide-react";
+import { CheckCircle2, ChevronDown, ClipboardCheck, LayoutDashboard, Settings } from "lucide-react";
 import { NotificationBell } from "@/components/shell/notification-bell";
 import { UserMenu, type ShellUser } from "@/components/shell/user-menu";
 import { Logo } from "@/components/brand/logo";
@@ -73,7 +73,7 @@ function Fold({ label, jobs, open, actions }: { label: string; jobs: JobTicket[]
 
 const BIG_LINK = "flex h-14 items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-lg font-bold text-text hover:bg-surface-2";
 
-export function JobsList({ data, user, userId }: { data: JobsData; user: ShellUser; userId: string }) {
+export function JobsList({ data, user, userId, tabs }: { data: JobsData; user: ShellUser; userId: string; tabs?: React.ReactNode }) {
   const { t, lang, now, applyPatch, onServerData, requestHindi } = useJobs();
 
   // Fresh data from the server: forget the local "just did this" patches that have been saved.
@@ -99,6 +99,7 @@ export function JobsList({ data, user, userId }: { data: JobsData; user: ShellUs
   return (
     <>
       <JobsHeader user={user} userId={userId} />
+      {tabs}
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold tracking-tight text-text">{t.today} · {today.length}</h1>
@@ -126,11 +127,6 @@ export function JobsList({ data, user, userId }: { data: JobsData; user: ShellUs
       <Fold label={t.doneToday} jobs={done} actions={false} />
 
       <div className="mt-6 space-y-3">
-        {user.subtitle === "Mess In-charge" && (
-          <Link href="/mess-menu" className={BIG_LINK}>
-            <UtensilsCrossed className="size-5" /> {t.messMenu}
-          </Link>
-        )}
         <Link href="/staff" className={BIG_LINK}>
           <LayoutDashboard className="size-5" /> {t.advanced}
         </Link>

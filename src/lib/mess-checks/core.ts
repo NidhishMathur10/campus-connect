@@ -3,6 +3,7 @@ import { campusNow, type Meal, type Timings } from "@/config/mess";
 import {
   DEFAULT_CHECK_MEALS,
   DEFAULT_CHECK_MESS,
+  effectiveStart,
   MESS_CHECK_BUCKET,
   PHOTO_KEEP_DAYS,
   stageWindow,
@@ -57,6 +58,14 @@ async function signedUrls(paths: string[]): Promise<Map<string, string>> {
   return new Map((data ?? []).flatMap((d) => (d.path && d.signedUrl ? [[d.path, d.signedUrl] as const] : [])));
 }
 
+interface OpenRow {
+  meal_date: string;
+  meal: Meal;
+  stage_id: string;
+  opened_by_name: string;
+  opened_at: string;
+}
+
 export interface CheckDay {
   date: string;
   closed: { reason: string | null } | null;
@@ -75,11 +84,14 @@ export async function loadCheckDays(
   if (!setup) return null;
   const { settings, stages, items } = setup;
   const db = createAdminClient();
-  const [menu, meals, closures] = await Promise.all([
+  const [menu, meals, closures, opened] = await Promise.all([
     loadMenu(settings.mess),
     db.from("mess_check_meals").select("id, meal_date, meal, ticket:tickets(ticket_no)").eq("mess", settings.mess).in("meal_date", dates),
     db.from("mess_closures").select("closed_date, reason").eq("mess", settings.mess).in("closed_date", dates),
+    // Empty until supabase/mess-early-open.sql has been run.
+    db.from("mess_check_opens").select("meal_date, meal, stage_id, opened_by_name, opened_at").eq("mess", settings.mess).in("meal_date", dates),
   ]);
+  const opens = (opened.data ?? []) as OpenRow[];
   const mealRows = (meals.data ?? []) as unknown as { id: string; meal_date: string; meal: Meal; ticket: { ticket_no: string } | null }[];
   const { data: checkData } = mealRows.length
     ? await db.from("mess_checks").select("*").in("meal_id", mealRows.map((m) => m.id))
@@ -93,7 +105,7 @@ export async function loadCheckDays(
     return {
       date,
       closed: closure ? { reason: closure.reason as string | null } : null,
-      meals: settings.meals.map((meal) => buildMeal(date, meal, menu.timings, { stages, items, settings, mealRows, records, urls, viewerId, closed: !!closure })),
+      meals: settings.meals.map((meal) => buildMeal(date, meal, menu.timings, { stages, items, settings, mealRows, records, opens, urls, viewerId, closed: !!closure })),
     };
   });
 }
@@ -108,6 +120,7 @@ function buildMeal(
     settings: CheckSettings;
     mealRows: { id: string; meal_date: string; meal: Meal; ticket: { ticket_no: string } | null }[];
     records: CheckRecord[];
+    opens: OpenRow[];
     urls: Map<string, string>;
     viewerId?: string;
     closed: boolean;
@@ -117,7 +130,10 @@ function buildMeal(
   const now = Date.now();
   const startedAt = ctx.settings.startedAt ? Date.parse(ctx.settings.startedAt) : Infinity;
   const stages = ctx.stages.map((stage) => {
-    const { start, end } = stageWindow(date, timings[meal].start, stage);
+    const window = stageWindow(date, timings[meal].start, stage);
+    const opened = ctx.opens.find((o) => o.meal_date === date && o.meal === meal && o.stage_id === stage.id);
+    const start = effectiveStart(window.start, opened?.opened_at);
+    const end = window.end;
     const list = ctx.items
       .filter((i) => i.stage_id === stage.id)
       .flatMap((item) => {
@@ -139,7 +155,15 @@ function buildMeal(
           : null;
         return [{ id: item.id, label: item.label, state: state as BoardMeal["stages"][number]["items"][number]["state"], record }];
       });
-    return { id: stage.id, name: stage.name, start: start.toISOString(), end: end.toISOString(), items: list };
+    return {
+      id: stage.id,
+      name: stage.name,
+      start: start.toISOString(),
+      end: end.toISOString(),
+      scheduledStart: window.start.toISOString(),
+      opened: opened ? { by: opened.opened_by_name, at: opened.opened_at } : null,
+      items: list,
+    };
   });
 
   return { meal, date, mark: markOf(stages.flatMap((s) => s.items)), ticketNo: row?.ticket?.ticket_no ?? null, stages };

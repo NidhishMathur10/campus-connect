@@ -1,7 +1,7 @@
-import { T } from "@/components/i18n/lang";
+import { Day, T } from "@/components/i18n/lang";
 import Link from "next/link";
 import { MEAL_LABELS } from "@/config/mess";
-import { clockOf, dayLabel, HISTORY_DAYS, shiftDate } from "@/config/mess-checks";
+import { clockOf, HISTORY_DAYS, shiftDate } from "@/config/mess-checks";
 import type { CheckDay } from "@/lib/mess-checks/core";
 import { CheckRow } from "./check-row";
 import { MealMarkStamp } from "./meal-mark";
@@ -19,7 +19,7 @@ export function HistoryView({ days, end, today }: { days: CheckDay[]; end: strin
         return (
           <section key={d.date} className="space-y-3">
             <h2 className="text-lg font-extrabold text-text">
-              {dayLabel(d.date)}
+              <Day date={d.date} />
               {missed > 0 && <span className="ml-2 text-sm font-bold text-danger-fg"><T k="{n} missed" v={{ n: missed }} /></span>}
             </h2>
             {d.closed && <p className="rounded-lg border border-border bg-surface p-4 text-sm font-semibold text-text"><T k="Mess closed" />{d.closed.reason ? `: ${d.closed.reason}` : ""}</p>}
@@ -38,7 +38,10 @@ export function HistoryView({ days, end, today }: { days: CheckDay[]; end: strin
                     <div key={s.id} className="border-t border-border">
                       <p className="flex justify-between bg-surface-accent px-4 py-2 text-xs font-bold text-text-muted">
                         <span className="text-text"><T k={s.name} /></span>
-                        <span>{clockOf(s.start)} – {clockOf(s.end)}</span>
+                        <span>
+                          {s.opened && <><T k="Opened early by {n}" v={{ n: s.opened.by }} /> · </>}
+                          {clockOf(s.start)} – {clockOf(s.end)}
+                        </span>
                       </p>
                       <ul className="divide-y divide-border">
                         {s.items.map((i) => <CheckRow key={i.id} item={i} />)}

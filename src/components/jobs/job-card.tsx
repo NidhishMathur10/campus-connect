@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { getCategoryStyle } from "@/config/styles";
 import { formatLocation } from "@/lib/format";
 import type { JobTicket } from "@/lib/jobs/types";
+import { messText } from "@/lib/i18n/staff";
 import { cn } from "@/lib/utils";
 import { timeLeftWords, type Text } from "./i18n";
 import { JobActions } from "./job-actions";
@@ -74,6 +75,9 @@ export function JobBadges({ job, t }: { job: JobTicket; t: Text }) {
 export function useJobTitle(job: JobTicket): string {
   const { lang, t, hindiTitle } = useJobs();
   if (job.confidential) return t.confidentialCase;
+  // Mess check titles have a fixed Hindi form, date included.
+  const mess = messText(lang, job.title ?? "");
+  if (mess !== job.title && mess) return mess;
   if (lang === "hi") return hindiTitle(job) ?? job.title ?? t.noTitle;
   return job.title ?? t.noTitle;
 }

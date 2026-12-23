@@ -67,6 +67,9 @@ export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
   ],
 };
 
+/** The mess in-charge's first screen; their "My Jobs" link skips the redirect to it. */
+export const MESS_DESK_NAV: NavItem = { href: "/mess-desk", label: "Dashboard", icon: House, group: "My work" };
+
 /** Extra sidebar item for the mess in-charge (they share the generic staff role). */
 export const MESS_COMMITTEE_NAV: NavItem[] = inGroup("Mess", MESS_MENU, MESS_CHECKS);
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { MessText } from "@/components/i18n/lang";
 import { useT } from "@/components/i18n/lang";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -90,7 +91,7 @@ function MoveForm({
     <>
       <DialogHeader className="text-left">
         <p className="eyebrow">{ticket.ticket_no}</p>
-        <DialogTitle className="text-lg font-extrabold text-text">{ticket.title}</DialogTitle>
+        <DialogTitle className="text-lg font-extrabold text-text"><MessText text={ticket.title} /></DialogTitle>
         <DialogDescription asChild>
           <div className="flex items-center gap-2 pt-1">
             <StatusBadge status={ticket.status} /> <ArrowRight className="size-4 text-text-muted" /> <StatusBadge status={to} />

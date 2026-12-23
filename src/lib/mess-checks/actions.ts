@@ -2,10 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { campusNow, MEALS, messForStudent } from "@/config/mess";
-import { CHECKED_MESSES, clockOf, MAX_MEMBERS, MESS_CHECK_BUCKET, stageWindow } from "@/config/mess-checks";
+import { campusNow, MEAL_LABELS, MEALS, messForStudent } from "@/config/mess";
+import { CHECKED_MESSES, clockOf, effectiveStart, MAX_MEMBERS, MESS_CHECK_BUCKET, stageWindow } from "@/config/mess-checks";
 import { PRIORITIES } from "@/config/routing";
+import { isMessInCharge } from "@/config/mess-checks";
 import { getCurrentProfile } from "@/lib/auth";
+import { inBackground } from "@/lib/email/send";
+import { notify } from "@/lib/notifications";
+import { pushToPeople, type PushRecipient } from "@/lib/push/send";
 import { loadMenu } from "@/lib/mess/core";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ActionResult } from "@/lib/tickets/actions";
@@ -20,6 +24,7 @@ function refresh() {
   revalidatePath("/hostel/mess");
   revalidatePath("/hostel/mess/checks");
   revalidatePath("/mess-checks");
+  revalidatePath("/mess-desk");
 }
 
 // ---------------------------------------------------------------------------
@@ -63,7 +68,14 @@ export async function submitCheck(form: FormData): Promise<ActionResult> {
   if (closed) return { ok: false, error: "The mess is marked closed today." };
 
   const { timings } = await loadMenu(settings.mess);
-  const { start, end } = stageWindow(date, timings[meal].start, stage);
+  const window = stageWindow(date, timings[meal].start, stage);
+  const { data: opened } = await db
+    .from("mess_check_opens")
+    .select("opened_at")
+    .match({ mess: settings.mess, meal_date: date, meal, stage_id: stage.id })
+    .maybeSingle();
+  const start = effectiveStart(window.start, opened?.opened_at);
+  const end = window.end;
   const now = Date.now();
   if (now < start.getTime() || now >= end.getTime()) {
     return { ok: false, error: `${stage.name} can be checked from ${clockOf(start.toISOString())} to ${clockOf(end.toISOString())}.` };
@@ -113,6 +125,51 @@ export async function submitCheck(form: FormData): Promise<ActionResult> {
       return { ok: false, error: "The check is saved, but the ticket could not be created. Please report it under Report a problem." };
     }
   }
+  refresh();
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// Mess In-charge: "Ready for check" (open a stage before its time)
+// ---------------------------------------------------------------------------
+export async function openStageEarly(meal: string, stageId: string): Promise<ActionResult> {
+  const { profile } = await getCurrentProfile();
+  if (!profile || !isMessInCharge(profile.role, profile.department)) return { ok: false, error: "Only the mess in-charge can do this." };
+  const setup = await loadCheckSetup();
+  if (!setup) return { ok: false, error: "Mess checks are not set up yet." };
+  const { settings, stages, items } = setup;
+  const chosen = settings.meals.find((m) => m === meal);
+  const stage = stages.find((s) => s.id === stageId);
+  if (!chosen || !stage || !items.some((i) => i.stage_id === stage.id && !i.retired_at)) return { ok: false, error: "There is nothing to check in this stage." };
+
+  const db = createAdminClient();
+  const date = campusNow().date;
+  const [{ data: closed }, { data: members }, { timings }] = await Promise.all([
+    db.from("mess_closures").select("closed_date").eq("mess", settings.mess).eq("closed_date", date).maybeSingle(),
+    db.from("mess_committee_members").select("profile:profiles!mess_committee_members_user_id_fkey(id, full_name, role)").eq("mess", settings.mess),
+    loadMenu(settings.mess),
+  ]);
+  if (closed) return { ok: false, error: "The mess is marked closed today." };
+  const people = ((members ?? []) as unknown as { profile: PushRecipient }[]).map((m) => m.profile);
+  if (!people.length) return { ok: false, error: "There are no committee members yet. Ask the warden to add them." };
+  const window = stageWindow(date, timings[chosen].start, stage);
+  if (Date.now() >= window.start.getTime()) return { ok: false, error: "This check is already open or over." };
+
+  // The primary key makes this happen once, so members are only told once.
+  const { error } = await db
+    .from("mess_check_opens")
+    .insert({ mess: settings.mess, meal_date: date, meal: chosen, stage_id: stage.id, opened_by: profile.id, opened_by_name: profile.full_name, opened_at: new Date().toISOString() });
+  if (error) {
+    if (error.code === "23505") return { ok: false, error: "Already opened." };
+    console.error("[mess-checks] open", error.message);
+    return { ok: false, error: "Could not open the check. Run supabase/mess-early-open.sql if you have not." };
+  }
+
+  const title = `Ready for check: ${stage.name} (${MEAL_LABELS[chosen].toLowerCase()})`;
+  const body = `Open now until ${clockOf(window.end.toISOString())}.`;
+  const link = "/hostel/mess/checks";
+  await notify(people.map((p) => ({ user_id: p.id, kind: "notice" as const, title, body, link })));
+  inBackground(() => pushToPeople(people, () => ({ title, body, tag: `check-${date}-${chosen}-${stage.id}`, url: link }), { template: "mess_check_ready" }));
   refresh();
   return { ok: true };
 }

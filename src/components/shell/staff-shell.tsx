@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import type { Role } from "@/config/roles";
-import { isActive, MESS_COMMITTEE_NAV, STAFF_NAV, type NavItem } from "./nav-items";
+import { isActive, MESS_COMMITTEE_NAV, MESS_DESK_NAV, STAFF_NAV, type NavItem } from "./nav-items";
 import { useT } from "@/components/i18n/lang";
 import { NotificationBell } from "./notification-bell";
 import { UserAvatar, UserMenu, type ShellUser } from "./user-menu";
@@ -69,7 +69,10 @@ export function StaffShell({
   role: Exclude<Role, "student">;
   children: ReactNode;
 }) {
-  const items = role === "staff" && user.subtitle === "Mess In-charge" ? [...STAFF_NAV[role], ...MESS_COMMITTEE_NAV] : STAFF_NAV[role];
+  const items =
+    role === "staff" && user.subtitle === "Mess In-charge"
+      ? [MESS_DESK_NAV, ...STAFF_NAV[role].map((i) => (i.href === "/jobs" ? { ...i, href: "/jobs?view=jobs" } : i)), ...MESS_COMMITTEE_NAV]
+      : STAFF_NAV[role];
   const showBell = role === "security_officer" || role === "sports_incharge";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
