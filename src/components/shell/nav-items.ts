@@ -47,6 +47,7 @@ const LF_DESK: NavItem = { href: "/lost-found/desk", label: "Lost & Found desk",
 const NOTICES: NavItem = { href: "/notices", label: "Notices", icon: Megaphone };
 const SPORTS_DESK: NavItem = { href: "/sports", label: "Sports equipment", icon: Dumbbell };
 const MESS_MENU: NavItem = { href: "/mess-menu", label: "Mess menu", icon: UtensilsCrossed };
+const MESS_CHECKS: NavItem = { href: "/mess-checks", label: "Mess checks", icon: ClipboardCheck };
 
 
 /** Sidebar items for every non-student role (must agree with ROUTE_ACCESS in config/roles). */
@@ -57,20 +58,20 @@ export const STAFF_NAV: Record<Exclude<Role, "student">, NavItem[]> = {
   sports_incharge: inGroup("Sports", SPORTS_DESK),
   warden: [
     ...inGroup("Tickets", BOARD, HISTORY, ESCALATIONS, INSIGHTS),
-    ...inGroup("Hostel life", NOTICES, MESS_MENU, SPORTS_DESK, LOST_FOUND),
+    ...inGroup("Hostel life", NOTICES, MESS_MENU, MESS_CHECKS, SPORTS_DESK, LOST_FOUND),
     ...inGroup("Admin", DIRECTORY, EMAIL_LOG),
   ],
   dean: [
     ...inGroup("Hostel", ESCALATIONS, INSIGHTS, BOARD, HISTORY, DIRECTORY),
     ...inGroup("Safety", LF_DESK, LOST_FOUND),
     ...inGroup("Sports", SPORTS_DESK),
-    ...inGroup("Mess", MESS_MENU),
+    ...inGroup("Mess", MESS_MENU, MESS_CHECKS),
     ...inGroup("Admin", NOTICES, EMAIL_LOG),
   ],
 };
 
 /** Extra sidebar item for Mess Committee staff (they share the generic staff role). */
-export const MESS_COMMITTEE_NAV: NavItem[] = inGroup("Mess", MESS_MENU);
+export const MESS_COMMITTEE_NAV: NavItem[] = inGroup("Mess", MESS_MENU, MESS_CHECKS);
 
 export function isActive(pathname: string, href: string, items?: NavItem[]): boolean {
   const matches = (h: string) => (h === "/" ? pathname === "/" : pathname === h || pathname.startsWith(`${h}/`));

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Dumbbell, Plus } from "lucide-react";
+import { ClipboardCheck, Dumbbell, Plus } from "lucide-react";
 import { HomeCard } from "@/components/home/home-card";
 import { HostelAtNight } from "@/components/home/hostel-at-night";
 import { OpenComplaints } from "@/components/home/open-complaints";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { MESS_LABELS, messForStudent } from "@/config/mess";
 import { getCurrentProfile, requireProfile } from "@/lib/auth";
 import { loadMenu } from "@/lib/mess/core";
+import { isCommitteeMember, todaysMarks } from "@/lib/mess-checks/core";
 import { listMyTickets } from "@/lib/tickets/queries";
 
 export default async function StudentHome() {
@@ -19,9 +20,11 @@ export default async function StudentHome() {
   const profile = await requireProfile(["student"]);
   const firstName = profile.full_name.split(" ")[0];
   const mess = messForStudent(profile.hostel, profile.wing);
-  const [tickets, menu] = await Promise.all([
+  const [tickets, menu, checks, member] = await Promise.all([
     listMyTickets(profile.id, "active"),
     loadMenu(mess ?? "all").catch(() => null),
+    todaysMarks(mess),
+    mess ? isCommitteeMember(profile.id, mess) : false,
   ]);
 
   return (
@@ -35,7 +38,8 @@ export default async function StudentHome() {
       <div className="grid gap-4 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
         <div className="min-w-0 space-y-4">
           <HostelAtNight room={profile.room} open={tickets.filter((t) => !t.is_confidential).length} />
-          {menu && <TodayMenuCard menu={menu} messLabel={mess ? MESS_LABELS[mess] : "Hostel mess"} nowIso={new Date().toISOString()} />}
+          {menu && <TodayMenuCard menu={menu} messLabel={mess ? MESS_LABELS[mess] : "Hostel mess"} nowIso={new Date().toISOString()} checks={checks} />}
+          {member && <HomeCard title="Mess checks" icon={ClipboardCheck} tone="violet" href="/hostel/mess/checks" linkLabel="Open" />}
         </div>
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <OpenComplaints tickets={tickets} />

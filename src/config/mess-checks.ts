@@ -1,0 +1,98 @@
+import { MESS_TZ, MESS_UTC_OFFSET, type Meal, type MessKey } from "./mess";
+import type { Priority } from "./routing";
+import type { Role } from "./roles";
+
+/** Mess committee checks (CLAUDE.md §26). Stage items and timings live in the database; these are the fixed rules. */
+
+export type CheckedMess = Exclude<MessKey, "all">;
+export const CHECKED_MESSES: CheckedMess[] = ["girls", "old_hostel", "new_hostel"];
+export const DEFAULT_CHECK_MESS: CheckedMess = "new_hostel";
+export const DEFAULT_CHECK_MEALS: Meal[] = ["lunch", "dinner"];
+export const MAX_MEMBERS = 3;
+export const PHOTO_KEEP_DAYS = 60;
+export const MESS_CHECK_BUCKET = "mess-check-photos";
+export const HISTORY_DAYS = 7;
+
+export interface CheckSettings {
+  mess: CheckedMess;
+  meals: Meal[];
+  /** Nothing before this counts as missed. Null until the first member is added. */
+  startedAt: string | null;
+}
+export interface CheckStage {
+  id: string;
+  name: string;
+  opens_min_before: number;
+  closes_min_before: number;
+  sort: number;
+}
+export interface CheckItem {
+  id: string;
+  stage_id: string;
+  label: string;
+  priority: Priority;
+  sort: number;
+  added_at: string;
+  retired_at: string | null;
+}
+export interface CheckRecord {
+  meal_id: string;
+  item_id: string;
+  passed: boolean;
+  note: string | null;
+  photo_path: string | null;
+  photo_deleted_at: string | null;
+  checked_by: string | null;
+  checker_name: string;
+  checked_at: string;
+}
+
+/** "open" = can be checked now; "off" = before checks began, so never counted. */
+export type ItemState = "done" | "upcoming" | "open" | "missed" | "off";
+
+export interface BoardItem {
+  id: string;
+  label: string;
+  state: ItemState;
+  record: (Omit<CheckRecord, "photo_path" | "checked_by" | "meal_id" | "item_id"> & { photoUrl: string | null; mine: boolean }) | null;
+}
+export interface BoardStage {
+  id: string;
+  name: string;
+  start: string;
+  end: string;
+  items: BoardItem[];
+}
+export type MealMark = { kind: "checked"; at: string } | { kind: "problem" } | null;
+export interface BoardMeal {
+  meal: Meal;
+  date: string;
+  mark: MealMark;
+  ticketNo: string | null;
+  stages: BoardStage[];
+}
+
+/** Mess Committee staff (the in-charge), the warden and the Dean read the history. */
+export function canViewCheckHistory(role: Role, department: string | null | undefined): boolean {
+  return role === "warden" || role === "dean" || (role === "staff" && department === "Mess Committee");
+}
+
+/** A campus date + "HH:MM" as a real moment. */
+export const campusTime = (date: string, hhmm: string): Date => new Date(`${date}T${hhmm}:00${MESS_UTC_OFFSET}`);
+
+export function stageWindow(date: string, mealStart: string, stage: CheckStage): { start: Date; end: Date } {
+  const at = campusTime(date, mealStart).getTime();
+  return { start: new Date(at - stage.opens_min_before * 60_000), end: new Date(at - stage.closes_min_before * 60_000) };
+}
+
+/** "9:30 AM" in campus time. */
+export const clockOf = (iso: string): string =>
+  new Date(iso).toLocaleTimeString("en-US", { timeZone: MESS_TZ, hour: "numeric", minute: "2-digit" });
+
+/** "Wed, 23 Dec" for "2026-12-23". */
+export const dayLabel = (date: string): string =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+
+export function shiftDate(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}

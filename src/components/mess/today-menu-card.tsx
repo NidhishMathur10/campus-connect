@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { UtensilsCrossed } from "lucide-react";
 import { HomeCard } from "@/components/home/home-card";
-import { campusNow, formatClock, MEAL_LABELS, mealStatus } from "@/config/mess";
+import { MealMarkStamp } from "@/components/mess-checks/meal-mark";
+import { campusNow, formatClock, MEAL_LABELS, mealStatus, type Meal } from "@/config/mess";
+import type { MealMark } from "@/config/mess-checks";
 import type { MenuData } from "@/lib/mess/types";
 
 /** Compact home card: the meal being served (or next), its dishes, and a link to the full week. */
@@ -11,13 +13,13 @@ export function TodayMenuCard({
   menu,
   messLabel,
   nowIso,
-  checkedAt,
+  checks,
 }: {
   menu: MenuData;
   messLabel: string;
   nowIso: string;
-  /** When this meal was checked ("19:35"). Mess checks are not built yet: pass it only from a real record. */
-  checkedAt?: string | null;
+  /** Today's mess-check stamps, only for students of the checked mess. */
+  checks?: { date: string; marks: Partial<Record<Meal, MealMark>> };
 }) {
   const [now, setNow] = useState(() => campusNow(new Date(nowIso)));
   useEffect(() => {
@@ -47,12 +49,8 @@ export function TodayMenuCard({
         <p className="line-clamp-2 text-sm text-text">{dishes || "No menu has been added for this meal yet."}</p>
         <p className="text-xs font-semibold text-text-muted">{messLabel}</p>
         </div>
-        {checkedAt && (
-          <p className="shrink-0 -rotate-6 rounded-md border-2 border-dashed border-success-fg px-2 py-1 text-center text-xs font-extrabold text-success-fg">
-            ✓ Checked
-            <span className="block">{formatClock(checkedAt)}</span>
-          </p>
-        )}
+        {/* Never yesterday's stamp, and never on tomorrow's breakfast. */}
+        {status.meal && checks?.date === now.date && <MealMarkStamp mark={checks.marks[meal]} />}
       </div>
     </HomeCard>
   );

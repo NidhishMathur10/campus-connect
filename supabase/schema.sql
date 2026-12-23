@@ -1134,3 +1134,96 @@ create policy "meal_ratings_update" on public.meal_ratings for update to authent
 -- Dish-name translations are public text; summaries have no policy (service role only).
 drop policy if exists "mess_translations_select" on public.mess_translations;
 create policy "mess_translations_select" on public.mess_translations for select to authenticated using (true);
+
+-- =====================================================================
+-- Mess committee checks (CLAUDE.md §26)
+-- =====================================================================
+create table if not exists public.mess_committee_members (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  mess       text not null check (mess in ('girls','old_hostel','new_hostel')),
+  added_by   uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.mess_check_stages (
+  id                text primary key,
+  name              text not null,
+  opens_min_before  int  not null,
+  closes_min_before int  not null,
+  sort              int  not null,
+  check (opens_min_before > closes_min_before and closes_min_before >= 0)
+);
+insert into public.mess_check_stages values
+  ('cutting','Cutting',180,120,1), ('cooking','Cooking',120,30,2), ('final','Final',30,0,3)
+on conflict (id) do nothing;
+
+-- Items are retired, never edited, so old meals keep the list they had.
+create table if not exists public.mess_check_items (
+  id         uuid primary key default gen_random_uuid(),
+  stage_id   text not null references public.mess_check_stages(id),
+  label      text not null,
+  priority   public.ticket_priority not null default 'Medium',
+  sort       int not null default 0,
+  added_at   timestamptz not null default now(),
+  retired_at timestamptz
+);
+create unique index if not exists mess_check_items_live
+  on public.mess_check_items (label) where retired_at is null;
+
+insert into public.mess_check_items (stage_id, label, priority, sort)
+select v.stage_id, v.label, v.priority::public.ticket_priority, v.sort
+from (values
+  ('cutting','Vegetables cut properly and cleanly','Medium',1),
+  ('cooking','Clean kitchen and counters','High',1),
+  ('cooking','Hygiene','High',2),
+  ('cooking','Caps and gloves','Medium',3),
+  ('final','Food cooked and tasted','High',1),
+  ('final','Matches the menu','Medium',2),
+  ('final','Drinking water','High',3)
+) as v(stage_id, label, priority, sort)
+where not exists (select 1 from public.mess_check_items);
+
+-- One row per meal, holding its single ticket.
+create table if not exists public.mess_check_meals (
+  id        uuid primary key default gen_random_uuid(),
+  mess      text not null check (mess in ('girls','old_hostel','new_hostel')),
+  meal_date date not null,
+  meal      text not null check (meal in ('breakfast','lunch','snacks','dinner')),
+  ticket_id uuid references public.tickets(id) on delete set null,
+  unique (mess, meal_date, meal)
+);
+
+-- One row per checked item.
+create table if not exists public.mess_checks (
+  meal_id          uuid not null references public.mess_check_meals(id) on delete cascade,
+  item_id          uuid not null references public.mess_check_items(id),
+  passed           boolean not null,
+  note             text,
+  photo_path       text,          -- nullable so a record outlives its photo; the app still requires one for new checks
+  photo_deleted_at timestamptz,
+  checked_by       uuid references public.profiles(id) on delete set null,
+  checker_name     text not null,
+  checked_at       timestamptz not null default now(),
+  window_start     timestamptz not null,
+  window_end       timestamptz not null,
+  primary key (meal_id, item_id)
+);
+
+create table if not exists public.mess_closures (
+  mess        text not null check (mess in ('girls','old_hostel','new_hostel')),
+  closed_date date not null,
+  reason      text,
+  primary key (mess, closed_date)
+);
+
+-- No policies on purpose: only the app's server can read or write these.
+alter table public.mess_committee_members enable row level security;
+alter table public.mess_check_stages      enable row level security;
+alter table public.mess_check_items       enable row level security;
+alter table public.mess_check_meals       enable row level security;
+alter table public.mess_checks            enable row level security;
+alter table public.mess_closures          enable row level security;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('mess-check-photos','mess-check-photos', false, 5242880, array['image/jpeg'])
+on conflict (id) do nothing;

@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Flag, Star } from "lucide-react";
+import { MealMarkStamp } from "@/components/mess-checks/meal-mark";
 import { Button } from "@/components/ui/button";
 import { campusNow, DAY_NAMES, DAY_SHORT, formatClock, MEAL_LABELS, MEALS, mealStarted, type Meal } from "@/config/mess";
+import type { MealMark } from "@/config/mess-checks";
 import type { MenuData, MyRating } from "@/lib/mess/types";
 import { cn } from "@/lib/utils";
 import { DietDot, DietLegend, ItemLine } from "./diet";
@@ -13,7 +15,7 @@ import { LangToggle } from "./lang-toggle";
 import { RateMeal } from "./rate-meal";
 
 /** The week's menu: printed-chart grid on desktop, day tabs on mobile, plus rate / report for today's meals. */
-export function MessMenuView({ menu, messLabel, nowIso, myRatings, canRate }: { menu: MenuData; messLabel: string; nowIso: string; myRatings: MyRating[]; canRate: boolean }) {
+export function MessMenuView({ menu, messLabel, nowIso, myRatings, canRate, checks }: { menu: MenuData; messLabel: string; nowIso: string; myRatings: MyRating[]; canRate: boolean; checks?: { date: string; marks: Partial<Record<Meal, MealMark>> } }) {
   const [now, setNow] = useState(() => campusNow(new Date(nowIso)));
   useEffect(() => {
     setNow(campusNow());
@@ -48,9 +50,12 @@ export function MessMenuView({ menu, messLabel, nowIso, myRatings, canRate }: { 
             const tm = menu.timings[m];
             return (
               <div key={m} className="flex flex-col gap-3 rounded-3xl border border-border bg-surface p-4 shadow-sm">
-                <div>
-                  <p className="font-extrabold text-text">{mealName(m)}</p>
-                  <p className="text-xs font-semibold text-text-muted">{formatClock(tm.start)} – {formatClock(tm.end)}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-extrabold text-text">{mealName(m)}</p>
+                    <p className="text-xs font-semibold text-text-muted">{formatClock(tm.start)} – {formatClock(tm.end)}</p>
+                  </div>
+                  {checks?.date === now.date && <MealMarkStamp mark={checks.marks[m]} />}
                 </div>
                 {rating === m ? (
                   <RateMeal
