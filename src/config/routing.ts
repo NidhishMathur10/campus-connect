@@ -152,3 +152,6 @@ export function routingGuidePromptText(module: TicketModule): string {
   if (module === "security") return table;
   return `${table}\n\nPriority rule: Urgent (SLA 2h) overrides any category for safety hazards — ${SAFETY_HAZARDS}.`;
 }
+
+/** Words that mean a hazard when the AI can't judge (report chat fallback and the server check). */
+export const HAZARD_WORDS = /spark|short.?circuit|fire|smoke|burning|gas smell|exposed wire|current|shock|करंट|आग|धुआ|चिंगारी/i;

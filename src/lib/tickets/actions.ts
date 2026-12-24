@@ -9,7 +9,6 @@ import {
   getRoutingRule,
   isConfidentialCategory,
   MODULE_LABELS,
-  PRIORITIES,
   type Department,
 } from "@/config/routing";
 import { CONFIDENTIAL_REPORTER } from "@/config/safety";
@@ -21,6 +20,8 @@ import { checkEscalations, createSafetyEscalation } from "@/lib/escalations";
 import { photoPublicUrl } from "@/lib/photos";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Profile, Ticket } from "@/lib/types";
+import { unseal } from "./seal";
+import { verifySubmission } from "./verify";
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -39,17 +40,16 @@ function actor(p: Profile, hideName = false) {
 // ---------------------------------------------------------------------------
 // Create
 // ---------------------------------------------------------------------------
+/**
+ * Only what the student really chooses. Moderation, priority, summary, AI details and photo analysis
+ * are decided on the server (./verify.ts); anything else the browser sends is ignored.
+ */
 const CreateTicketSchema = z.object({
   module: z.enum(["hostel", "security"]),
   original_text: z.string().trim().min(3).max(2000),
-  language: z.string().max(10).default("en"),
-  english_text: z.string().max(4000).nullable(),
   title: z.string().trim().min(2).max(120),
-  summary: z.string().max(1500).nullable(),
   category: z.string(),
   department: z.string().nullable(),
-  priority: z.enum(PRIORITIES),
-  is_safety_hazard: z.boolean(),
   location: z.object({
     building: z.string().nullable(),
     floor: z.string().nullable(),
@@ -60,37 +60,20 @@ const CreateTicketSchema = z.object({
   /** Hostel: how many rooms the issue affects (null = not applicable). */
   scope: z.enum(TICKET_SCOPES).nullable().default(null),
   photo_path: z.string().max(300).nullable(),
-  photo_analysis: z
-    .object({ observed: z.string(), matches_complaint: z.boolean(), notes: z.string() })
-    .nullable(),
   details_incomplete: z.boolean(),
   /** Safety & Security: student's choice for "Other safety concern" (other categories are fixed). */
   confidential_choice: z.boolean().default(false),
   /** Safety & Security: "Hide my name from the investigating staff" (confidential tickets only). */
   hide_identity: z.boolean().default(false),
-  is_emergency: z.boolean().default(false),
-  /** "passed" = text (and photo) were moderated by the AI; "unchecked" = AI unavailable, staff see "Not moderated". */
-  moderation: z.enum(["passed", "unchecked"]).default("unchecked"),
-  /** Safety & Security: the photo shows people, so only arc / dean may view it. */
-  photo_has_people: z.boolean().default(false),
-  /** Null when the AI was unavailable and the student filled the ticket by hand. */
-  ai: z
-    .object({
-      model: z.string(),
-      extracted_issue: z.string(),
-      confidence: z.record(z.string(), z.number()),
-      reasons: z.record(z.string(), z.string()),
-      missing_fields: z.array(z.string()),
-      follow_up: z.object({ questions: z.array(z.string()), answer: z.string() }).nullable(),
-      ai_category: z.string(),
-    })
-    .nullable(),
-  duplicate: z
-    .object({ ticket_id: z.uuid(), similarity: z.number().min(0).max(1), reason: z.string() })
-    .nullable(),
+  /** The reply to the AI's follow-up questions, "" if none. */
+  follow_up_answer: z.string().trim().max(1000).default(""),
+  /** Signed verdict from /api/ai/analyze; missing or stale = checked again here. */
+  analysis_token: z.string().max(20_000).nullable().default(null),
+  /** Signed match from /api/ai/duplicates. */
+  duplicate_token: z.string().max(5_000).nullable().default(null),
   /** Which path the pre-submit duplicate check took (kept in ai_meta). Null if it never ran. */
   duplicate_check: z
-    .object({ method: z.enum(["gemini", "keyword"]), model: z.string().nullable() })
+    .object({ method: z.enum(["gemini", "keyword"]), model: z.string().max(100).nullable() })
     .nullable()
     .default(null),
 });
@@ -114,55 +97,62 @@ export async function createTicket(
     ? (t.department as Department)
     : rule.departments[0];
   const isSecurity = t.module === "security";
-  // Safety reports always use the guide's priority (the student can't lower it).
-  const priority = isSecurity
-    ? t.is_emergency
-      ? "Urgent"
-      : rule.defaultPriority
-    : t.is_safety_hazard
-      ? "Urgent"
-      : t.priority;
   // Hostel room number, normalised ("room 204" -> "204"). A ticket with a room defaults to room scope.
   const roomNo = t.module === "hostel" ? normaliseRoom(t.location.room_no) : null;
   const isConfidential = isSecurity && isConfidentialCategory(t.category, t.confidential_choice);
   const hideIdentity = isConfidential && t.hide_identity;
 
-  let photoUrl: string | null = null;
-  if (t.photo_path) {
-    if (!t.photo_path.startsWith(`${profile.id}/`)) return { ok: false, error: "Invalid photo." };
-    photoUrl = photoPublicUrl(t.photo_path);
+  if (t.photo_path && (!t.photo_path.startsWith(`${profile.id}/`) || t.photo_path.includes(".."))) {
+    return { ok: false, error: "Invalid photo." };
   }
+  const checked = await verifySubmission(profile, {
+    module: t.module,
+    original_text: t.original_text,
+    answer: t.follow_up_answer,
+    title: t.title,
+    category: t.category,
+    location: t.location,
+    photo_path: t.photo_path,
+    token: t.analysis_token,
+  });
+  if (!checked.ok) return checked;
+  const v = checked.verdict;
+  const photoUrl = v.photo_path ? photoPublicUrl(v.photo_path) : null;
 
   const admin = createAdminClient();
 
   let dup: { id: string; score: number; reason: string } | null = null;
   // Safety reports never take part in duplicate detection.
-  if (!isSecurity && t.duplicate && t.duplicate.similarity >= DUPLICATE_FLAG_THRESHOLD) {
-    const { data } = await admin.from("tickets").select("id").eq("id", t.duplicate.ticket_id).maybeSingle();
-    if (data) dup = { id: data.id, score: t.duplicate.similarity, reason: t.duplicate.reason };
+  const found = isSecurity
+    ? null
+    : unseal<{ uid: string; id: string; similarity: number; reason: string }>("duplicate", t.duplicate_token);
+  if (found && found.uid === profile.id && found.similarity >= DUPLICATE_FLAG_THRESHOLD) {
+    const { data } = await admin.from("tickets").select("id").eq("id", found.id).eq("module", t.module).maybeSingle();
+    if (data) dup = { id: data.id, score: found.similarity, reason: found.reason };
   }
 
-  const aiMeta = t.ai
+  const a = v.analysis;
+  const aiMeta = a
     ? {
-        model: t.ai.model,
-        extracted_issue: t.ai.extracted_issue,
-        is_safety_hazard: t.is_safety_hazard,
-        category: { confidence: t.ai.confidence.category ?? 0, reason: t.ai.reasons.category ?? "" },
-        department: { confidence: t.ai.confidence.department ?? 0, reason: t.ai.reasons.department ?? "" },
-        priority: { confidence: t.ai.confidence.priority ?? 0, reason: t.ai.reasons.priority ?? "" },
-        missing_fields: t.ai.missing_fields,
-        follow_up: t.ai.follow_up,
-        ...(t.ai.ai_category !== t.category
-          ? { student_override: { field: "category", from: t.ai.ai_category, to: t.category } }
+        model: a.model,
+        extracted_issue: a.extracted_issue,
+        is_safety_hazard: v.is_safety_hazard,
+        category: { confidence: a.confidence.category, reason: a.reasons.category },
+        department: { confidence: a.confidence.department, reason: a.reasons.department },
+        priority: { confidence: a.confidence.priority, reason: a.reasons.priority },
+        missing_fields: a.missing_fields,
+        follow_up: t.follow_up_answer ? { questions: a.questions, answer: t.follow_up_answer } : null,
+        ...(a.category !== t.category
+          ? { student_override: { field: "category", from: a.category, to: t.category } }
           : {}),
       }
-    : { model: "manual", is_safety_hazard: t.is_safety_hazard, manual_entry: true };
-  Object.assign(aiMeta, { moderation: t.ai ? t.moderation : "unchecked" });
-  if (isSecurity) Object.assign(aiMeta, { is_emergency: t.is_emergency });
-  if (isSecurity && photoUrl && t.photo_has_people) Object.assign(aiMeta, { photo_has_people: true });
+    : { model: "manual", is_safety_hazard: v.is_safety_hazard, manual_entry: true };
+  Object.assign(aiMeta, { moderation: v.moderation });
+  if (isSecurity) Object.assign(aiMeta, { is_emergency: v.is_emergency });
+  if (isSecurity && photoUrl && v.photo_has_people) Object.assign(aiMeta, { photo_has_people: true });
   if (t.duplicate_check) {
     Object.assign(aiMeta, {
-      duplicate_check: { ...t.duplicate_check, matched: dup ? t.duplicate?.ticket_id : null },
+      duplicate_check: { ...t.duplicate_check, matched: dup?.id ?? null },
     });
   }
 
@@ -187,16 +177,16 @@ export async function createTicket(
       module: t.module,
       reporter_id: profile.id,
       original_text: t.original_text,
-      language: t.language || "en",
-      english_text: t.english_text,
-      title: t.title,
-      summary: t.summary,
+      language: v.language || "en",
+      english_text: v.english_text,
+      title: v.title,
+      summary: v.summary,
       category: t.category,
       department,
-      priority,
+      priority: v.priority,
       ai_meta: aiMeta,
       photo_url: photoUrl,
-      photo_analysis: t.photo_analysis,
+      photo_analysis: v.photo_analysis,
       building: t.location.building,
       floor: t.location.floor,
       room_no: roomNo,
@@ -212,7 +202,7 @@ export async function createTicket(
       duplicate_score: dup?.score ?? null,
       duplicate_reason: dup?.reason ?? null,
       duplicate_status: dup ? "flagged" : "none",
-      sla_due_at: computeSlaDueAt(t.module, t.category, priority).toISOString(),
+      sla_due_at: computeSlaDueAt(t.module, t.category, v.priority).toISOString(),
     })
     .select("id, ticket_no")
     .single();
@@ -251,7 +241,7 @@ export async function createTicket(
   const { error: evError } = await admin.from("ticket_events").insert(events);
   if (evError) console.error("[createTicket] events", evError.message);
 
-  if (isSecurity && rule.escalateToDean) await createSafetyEscalation({ id: ticket.id, category: t.category, title: t.title });
+  if (isSecurity && rule.escalateToDean) await createSafetyEscalation({ id: ticket.id, category: t.category, title: v.title });
   // Pick staff right away (safety reports and "Other" tickets are skipped inside).
   await autoAssignTicket(ticket.id, "created");
   await checkEscalations({ ticketId: ticket.id });

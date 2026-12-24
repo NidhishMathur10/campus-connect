@@ -20,7 +20,7 @@ import { Logo } from "@/components/brand/logo";
 import { PublicTrackCard } from "@/components/tickets/public-track-card";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { COLLEGE_NAME } from "@/config/college";
+import { COLLEGE_NAME, NO_SIGNUP_MESSAGE } from "@/config/college";
 import { CountUp } from "./count-up";
 import { AnimatedWords, HeroBackdrop } from "./hero-fx";
 import { Reveal } from "./reveal";
@@ -61,8 +61,7 @@ export function LandingPage() {
           <Link href="/" aria-label="CampusConnect home"><Logo /></Link>
           <div className="flex items-center gap-1.5">
             <ThemeToggle variant="auto" />
-            <Button asChild variant="ghost" className="hidden sm:inline-flex"><Link href="/login">Log in</Link></Button>
-            <Button asChild><Link href="/signup">Sign up</Link></Button>
+            <Button asChild><Link href="/login">Log in</Link></Button>
           </div>
         </nav>
       </header>
@@ -80,9 +79,9 @@ export function LandingPage() {
               clear ticket, sends it to the right team and keeps you updated until it&apos;s fixed.
             </p>
             <div className="mt-8 flex animate-slide-up flex-col justify-center gap-3 [animation-delay:800ms] sm:flex-row">
-              <Button asChild size="lg"><Link href="/signup">Sign up <ArrowRight /></Link></Button>
-              <Button asChild size="lg" variant="outline"><Link href="/login">Log in</Link></Button>
+              <Button asChild size="lg"><Link href="/login">Log in <ArrowRight /></Link></Button>
             </div>
+            <p className="mt-3 animate-slide-up text-sm text-text-muted [animation-delay:800ms]">{NO_SIGNUP_MESSAGE}</p>
           </div>
         </HeroBackdrop>
 
@@ -167,10 +166,9 @@ export function LandingPage() {
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-surface-accent to-surface-accent-2 p-8 text-center shadow-sm sm:p-12">
             <ShieldAlert className="mx-auto size-8 text-accent-text" aria-hidden="true" />
             <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-text sm:text-3xl">Ready to get it fixed?</h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm text-text-muted">Sign up with your roll number — it takes under a minute.</p>
+            <p className="mx-auto mt-2 max-w-lg text-sm text-text-muted">{NO_SIGNUP_MESSAGE}. Log in with your roll number.</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <Button asChild size="lg"><Link href="/signup">Sign up</Link></Button>
-              <Button asChild size="lg" variant="outline"><Link href="/login">Log in</Link></Button>
+              <Button asChild size="lg"><Link href="/login">Log in</Link></Button>
             </div>
           </div>
         </section>

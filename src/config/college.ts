@@ -14,3 +14,6 @@ export function loginIdToEmail(loginId: string): string {
 
 /** Ticket number prefix, e.g. CC-1001 (the number comes from a DB sequence). */
 export const TICKET_PREFIX = "CC-";
+
+/** There is no public sign-up: shown on the login, sign-up and landing pages. */
+export const NO_SIGNUP_MESSAGE = "Accounts are given by the college";

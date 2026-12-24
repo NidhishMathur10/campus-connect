@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { MODERATION_MESSAGES, type ModerationStatus } from "@/config/moderation";
+import { MODERATION_MESSAGES } from "@/config/moderation";
 import { isHostelBuilding, normaliseRoom } from "@/config/locations";
-import { getRoutingRule, type TicketModule } from "@/config/routing";
+import { getRoutingRule, HAZARD_WORDS, type TicketModule } from "@/config/routing";
 import { PHOTO_BUCKET } from "@/config/storage";
 import type {
   AnalyzeRequest,
@@ -33,7 +33,6 @@ type Phase = "form" | "chat" | "preview" | "success";
 /** What the duplicate check found, and which path (Gemini or keyword fallback) produced it. */
 type DupResult = { match: DuplicateMatch | null; method: "gemini" | "keyword"; model: string | null };
 
-const HAZARD_WORDS = /spark|short.?circuit|fire|smoke|burning|gas smell|exposed wire|current|shock|करंट|आग|धुआ|चिंगारी/i;
 const DEVANAGARI = /[ऀ-ॿ]/;
 
 async function postJson<T>(url: string, body: unknown, timeoutMs: number): Promise<T | null> {
@@ -92,6 +91,7 @@ function draftFromAnalysis(a: ComplaintAnalysis): TicketDraft {
     location: a.location,
     missing_fields: a.missing_fields,
     ai: { category: a.category, confidence: a.confidence, reasons: a.reasons },
+    token: a.token ?? null,
   };
 }
 
@@ -118,6 +118,7 @@ function manualDraft(d: ReportDraft, module: TicketModule): TicketDraft {
     scope: location.room_no ? "room" : null,
     missing_fields: [],
     ai: null,
+    token: null,
   };
 }
 
@@ -173,12 +174,10 @@ export function ReportFlow({
   const [reply, setReply] = useState<string | null>(null);
   const [ticket, setTicket] = useState<TicketDraft | null>(null);
   const [aiFailed, setAiFailed] = useState(false);
-  // Moderation (same AI call as the analysis): notices, and what gets saved on the ticket.
+  // Moderation (same AI call as the analysis): notices only; the server decides what is saved.
   const [formNotice, setFormNotice] = useState<FormNotice | null>(null);
   const [photoNotice, setPhotoNotice] = useState<string | null>(null);
   const [replyNotice, setReplyNotice] = useState<string | null>(null);
-  const [modStatus, setModStatus] = useState<ModerationStatus>("passed");
-  const [photoHasPeople, setPhotoHasPeople] = useState(false);
   const [checkingDup, setCheckingDup] = useState(false);
   /** Result of the "already reported?" check for the ticket currently shown in the preview. */
   const [dup, setDup] = useState<{ key: string; checking: boolean; result: DupResult | null } | null>(null);
@@ -232,8 +231,6 @@ export function ReportFlow({
   function applyPhotoModeration(a: ComplaintAnalysis, removed: boolean): string | null {
     const p = a.moderation.photo;
     if (!p) return null;
-    // Safety reports: people in a photo are evidence, kept but only visible to the committee / Dean.
-    if (isSecurity && p.contains_people && !removed) setPhotoHasPeople(true);
     if (!removed) return null;
     if (draft.photo) URL.revokeObjectURL(draft.photo.previewUrl);
     setDraft((d) => ({ ...d, photo: null }));
@@ -263,7 +260,6 @@ export function ReportFlow({
     setFormNotice(null);
     setPhotoNotice(null);
     setReplyNotice(null);
-    setModStatus("passed");
     setPhase("chat");
     setRound1(null);
     setFinalAnalysis(null);
@@ -282,7 +278,6 @@ export function ReportFlow({
       if (!res?.ok) {
         // AI unavailable: never trap a real issue. The ticket is saved as "Not moderated".
         setAiFailed(true);
-        setModStatus("unchecked");
         goPreview(manualDraft(draft, module));
         return;
       }
@@ -313,6 +308,7 @@ export function ReportFlow({
         location: round1.location,
         photoPath,
         followUp: { questions: round1.follow_up_questions, answer },
+        previousToken: round1.token ?? null,
         previousPhotoAnalysis: round1.photo_analysis,
       });
       if (res?.ok) {
@@ -331,7 +327,6 @@ export function ReportFlow({
         setFinalAnalysis(res.analysis);
         goPreview(draftFromAnalysis(res.analysis));
       } else {
-        setModStatus("unchecked");
         // Keep round 1 and attach the answer so nothing the student typed is lost.
         toast.message("Couldn't re-check with AI — we added your answer to the ticket.");
         setFinalAnalysis(round1);
@@ -380,8 +375,6 @@ export function ReportFlow({
 
   function reset() {
     setFormNotice(null);
-    setPhotoHasPeople(false);
-    setModStatus("passed");
     if (draft.photo) URL.revokeObjectURL(draft.photo.previewUrl);
     setDraft(freshDraft());
     setUploaded(null);
@@ -463,36 +456,18 @@ export function ReportFlow({
     const res = await createTicket({
       module,
       original_text: draft.text.trim(),
-      language: ticket.language,
-      english_text: ticket.english_text,
       title: ticket.title.trim(),
-      summary: ticket.summary,
       category: ticket.category,
       department: ticket.department || null,
-      priority: ticket.priority,
-      is_safety_hazard: ticket.is_safety_hazard,
       location: ticket.location,
       scope: ticket.scope,
       photo_path: photoPath,
-      photo_analysis: ticket.photo_analysis,
       details_incomplete: ticket.missing_fields.length > 0,
       confidential_choice: ticket.confidential_choice,
       hide_identity: ticket.hide_identity,
-      is_emergency: ticket.is_emergency,
-      moderation: modStatus,
-      photo_has_people: photoHasPeople && !!photoPath,
-      ai: finalAnalysis
-        ? {
-            model: finalAnalysis.model,
-            extracted_issue: finalAnalysis.extracted_issue,
-            confidence: finalAnalysis.confidence,
-            reasons: finalAnalysis.reasons,
-            missing_fields: ticket.missing_fields,
-            follow_up: reply != null && round1 ? { questions: round1.follow_up_questions, answer: reply } : null,
-            ai_category: finalAnalysis.category,
-          }
-        : null,
-      duplicate: dupOf ? { ticket_id: dupOf.id, similarity: dupOf.similarity, reason: dupOf.reason } : null,
+      follow_up_answer: reply ?? "",
+      analysis_token: ticket.token,
+      duplicate_token: dupOf?.token ?? null,
       duplicate_check: check ? { method: check.method, model: check.model } : null,
     });
     if (!res.ok) {

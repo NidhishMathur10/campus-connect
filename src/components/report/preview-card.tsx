@@ -15,6 +15,8 @@ import type { PhotoAnalysis } from "@/lib/types";
 
 /** Editable ticket draft shown on the preview card. */
 export interface TicketDraft {
+  /** Signed server verdict for this draft (null when the AI was unavailable). */
+  token: string | null;
   title: string;
   summary: string;
   extracted_issue: string;

@@ -461,8 +461,6 @@ drop policy if exists "tickets_insert" on public.tickets;
 drop policy if exists "tickets_update" on public.tickets;
 create policy "tickets_select" on public.tickets for select to authenticated
   using (public.can_view_ticket(id, reporter_id, department, assigned_to, module));
-create policy "tickets_insert" on public.tickets for insert to authenticated
-  with check (reporter_id = auth.uid() and public.app_role()::text = 'student');
 create policy "tickets_update" on public.tickets for update to authenticated
   using (public.can_manage_ticket(department, assigned_to, module))
   with check (public.can_manage_ticket(department, assigned_to, module));
@@ -479,11 +477,6 @@ create policy "events_select" on public.ticket_events for select to authenticate
       or (type not in ('override','duplicate_flagged','duplicate_dismissed') and not is_internal)
     )
   );
-create policy "events_insert" on public.ticket_events for insert to authenticated
-  with check (
-    actor_id = auth.uid()
-    and exists (select 1 from public.tickets t where t.id = ticket_id and public.can_view_ticket(t.id, t.reporter_id, t.department, t.assigned_to, t.module))
-  );
 
 -- ticket_followers ("Me too")
 drop policy if exists "followers_select" on public.ticket_followers;
@@ -491,8 +484,6 @@ drop policy if exists "followers_insert" on public.ticket_followers;
 drop policy if exists "followers_delete" on public.ticket_followers;
 create policy "followers_select" on public.ticket_followers for select to authenticated
   using (user_id = auth.uid() or public.app_role()::text <> 'student');
-create policy "followers_insert" on public.ticket_followers for insert to authenticated
-  with check (user_id = auth.uid());
 create policy "followers_delete" on public.ticket_followers for delete to authenticated
   using (user_id = auth.uid());
 
@@ -573,8 +564,6 @@ create policy "complaint_photos_read" on storage.objects for select to authentic
   using (bucket_id = 'complaint-photos');
 create policy "complaint_photos_upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'complaint-photos' and (storage.foldername(name))[1] = auth.uid()::text);
-create policy "complaint_photos_delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'complaint-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- =====================================================================
 -- Lost & Found (students report, the security_officer manages)

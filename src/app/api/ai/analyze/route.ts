@@ -5,6 +5,8 @@ import { AnalyzeRequestSchema, type AnalyzeResponse } from "@/lib/ai/complaint";
 import { getCurrentProfile } from "@/lib/auth";
 import { logModeration, deleteStoredPhoto } from "@/lib/moderation";
 import { downloadComplaintPhoto } from "@/lib/photos";
+import { openAnalysis, sealAnalysis } from "@/lib/tickets/verify";
+import { textHash } from "@/lib/tickets/seal";
 
 /** POST /api/ai/analyze — CLAUDE.md §6.1 analyzeComplaint for the signed-in student. */
 export async function POST(request: Request) {
@@ -33,13 +35,27 @@ export async function POST(request: Request) {
     if (!photo) return reply({ ok: false, error: "Our AI assistant couldn't read this right now." });
   }
 
+  // Round 2 builds on round 1 as the server saw it, not as the browser reports it.
+  const sealed = body.followUp ? openAnalysis(body.previousToken) : null;
+  const prior =
+    sealed &&
+    sealed.uid === userId &&
+    sealed.module === body.module &&
+    sealed.text === textHash(body.text) &&
+    sealed.photo === (body.photoPath ?? null)
+      ? sealed
+      : null;
+  const followUp = body.followUp
+    ? { questions: prior?.questions ?? body.followUp.questions, answer: body.followUp.answer }
+    : null;
+
   const result = await analyzeComplaint({
     module: body.module,
     text: body.text,
     location: body.location,
     photo,
-    followUp: body.followUp ?? null,
-    previousPhotoAnalysis: body.previousPhotoAnalysis ?? null,
+    followUp,
+    previousPhotoAnalysis: prior ? prior.result.photo_analysis : (body.previousPhotoAnalysis ?? null),
   });
 
   if (!result.ok) {
@@ -57,6 +73,24 @@ export async function POST(request: Request) {
     if (body.photoPath) await deleteStoredPhoto(body.photoPath);
   }
   await logModeration(profile, body.module, analysis.moderation);
+
+  // Only text that passed gets a token. A round 2 without a valid round 1 gets none either,
+  // so createTicket checks it again.
+  if (analysis.moderation.text.level === "allow" && (!followUp || prior)) {
+    analysis.is_emergency ||= !!prior?.result.is_emergency;
+    analysis.token = sealAnalysis(
+      {
+        uid: userId,
+        module: body.module,
+        text: body.text,
+        answer: followUp?.answer ?? "",
+        photo: photoRemoved ? null : (body.photoPath ?? null),
+        contains_people: prior ? prior.contains_people : !!analysis.moderation.photo?.contains_people,
+        questions: followUp ? followUp.questions : analysis.follow_up_questions,
+      },
+      analysis,
+    );
+  }
 
   return reply({ ok: true, analysis, photoRemoved });
 }

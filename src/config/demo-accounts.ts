@@ -78,3 +78,18 @@ export function isDemoEmail(email: string, domain: string): boolean {
   const e = email.trim().toLowerCase();
   return DEMO_ACCOUNTS.some((a) => demoAccountEmail(a, domain) === e);
 }
+
+export interface DemoLogin {
+  password: string;
+  groups: typeof DEMO_GROUPS;
+  accounts: DemoAccount[];
+}
+
+/**
+ * Quick-login buttons for the login page. Server only: SHOW_DEMO_LOGIN is read at request time and is
+ * off unless it is exactly "true", so a live site never sends the demo list or password to the browser.
+ */
+export function demoLogin(): DemoLogin | null {
+  if (process.env.SHOW_DEMO_LOGIN !== "true") return null;
+  return { password: DEMO_PASSWORD, groups: DEMO_GROUPS, accounts: DEMO_ACCOUNTS.filter((a) => !a.hidden) };
+}

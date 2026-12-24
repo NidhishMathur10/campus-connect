@@ -55,6 +55,8 @@ export const AnalyzeRequestSchema = z.object({
     .object({ observed: z.string(), matches_complaint: z.boolean(), notes: z.string() })
     .nullable()
     .optional(),
+  /** Round 2: the signed token round 1 returned (src/lib/tickets/verify.ts). */
+  previousToken: z.string().max(20_000).nullable().optional(),
 });
 export type AnalyzeRequest = z.infer<typeof AnalyzeRequestSchema>;
 
@@ -161,6 +163,8 @@ export interface ComplaintAnalysis {
   /** Text + photo moderation from the same Gemini call. */
   moderation: ModerationResult;
   model: string;
+  /** Signed copy of the server's verdict; createTicket only trusts results that carry it. */
+  token?: string;
 }
 
 export type AnalyzeResponse =
@@ -204,6 +208,8 @@ export interface DuplicateMatch {
   created_at: string;
   similarity: number;
   reason: string;
+  /** Signed copy of this match, so createTicket can flag it without trusting the browser. */
+  token?: string;
   /** True when the student reported the matching ticket themselves. */
   is_own: boolean;
   already_following: boolean;

@@ -24,7 +24,7 @@ Also required: Hindi complaint entry, recurring-issue analysis.
 - Gemini via `@google/genai` SDK, called ONLY from server code (route handlers / server actions). Model name from env `GEMINI_MODEL` (default: latest Gemini Flash model). Always use structured JSON output with a response schema; validate with zod.
 - Deploy: Vercel
 - Database: hostel-only needs its OWN Supabase project. Never run `schema.sql` or `npm run seed` on the hackathon project (both refuse when they find its `questions` table).
-- Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `NEXT_PUBLIC_COLLEGE_NAME`; email (§15): `COLLEGE_EMAIL_DOMAIN`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `DEMO_NOTIFY_EMAIL`; WhatsApp (§18): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `DEMO_NOTIFY_WHATSAPP`, `WHATSAPP_AUTOMATED_ENABLED`; demo helper (§19): `NEXT_PUBLIC_DEMO_MODE`
+- Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `NEXT_PUBLIC_COLLEGE_NAME`; email (§15): `COLLEGE_EMAIL_DOMAIN`, `APP_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `DEMO_NOTIFY_EMAIL`; WhatsApp (§18): `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `DEMO_NOTIFY_WHATSAPP`, `WHATSAPP_AUTOMATED_ENABLED`; demo helper (§19): `NEXT_PUBLIC_DEMO_MODE`; demo quick login (§4): `SHOW_DEMO_LOGIN` (server only, off unless `true`; never set on the live site)
 - Never expose service role key or Gemini key to the browser.
 
 ## 3. Config (keep in `src/config/*.ts`, single source of truth)
@@ -57,15 +57,15 @@ Washing machines (selectable IDs): New Hostel Ground NH-G-W1..W4; New Hostel 3rd
 Priority rules: Urgent (SLA 2h) overrides any category for safety hazards — sparking, exposed wires, flooding near electricals, gas smell, fire risk, injury risk.
 
 ## 4. Roles & access
-- student — self sign-up (full name, roll number, hostel, wing, room, password). Roll number is the username; internally email = `<rollno>@campusconnect.app`. Sees only own tickets (plus tickets they joined via "Me too").
+- student — no public sign-up: accounts are given by the college (`/signup` and the login page say so; Supabase "Allow new users to sign up" stays OFF). Roll number is the username; internally email = `<rollno>@campusconnect.app`. Sees only own tickets (plus tickets they joined via "Me too").
 - staff — belongs to one department; sees and manages tickets of that department.
 - warden — admin of Hostel module; sees all hostel tickets (never security tickets); can escalate to Dean.
 - security_officer / arc — Safety & Security module staff (see §12).
 - sports_incharge — issues and takes back sports equipment.
 - dean — Dean of Student Affairs; sees hostel escalations + everything read-only.
-Staff/admin accounts are seeded only (no staff sign-up).
+Staff/admin accounts are seeded only.
 
-Seeded demo accounts (password `demo1234` for all), shown as one-click quick-login buttons on the login page (Mr. Sharma is listed under Admins via `loginGroup`; their permissions are still `staff` in Mess In-charge):
+Seeded demo accounts (password `demo1234` for all), shown as one-click quick-login buttons on the login page only when `SHOW_DEMO_LOGIN=true` (Mr. Sharma is listed under Admins via `loginGroup`; their permissions are still `staff` in Mess In-charge):
 - Students: Aarav Mehta (2616400101, New Hostel, room 204), Priya Singh (2616400102, Old Hostel Girls Wing, room G-108), Rahul Verma (2616400103, Old Hostel Boys Wing, room B-305), Kabir Khanna (2616400104, New Hostel, room 204 — Aarav's roommate, for the "Me too" demo). Three more seeded New Hostel 2nd-floor students (Vikram 207, Ishaan 212, Dev 219; `hidden: true` in `demo-accounts.ts`, no quick-login button) exist only to make the floor-level seed pattern realistic; two more hidden students (Ananya 2616400108, Sahil 2616400109) add sports loan history and mess ratings.
 - Staff: Ramesh, Mahesh (Estate / Maintenance); Suresh, Dinesh (Electrical Maintenance); Kamla, Sunita (Housekeeping); Rohit, Ankit (IT Cell); Mr. Sharma (Mess In-charge)
 - Warden: Mr. Rao · Dean: Dr. Iyer (Dean of Student Affairs)
@@ -98,7 +98,7 @@ Run `checkEscalations()` after any ticket create/update and when admin dashboard
 Escalations go to the Dean. Escalated tickets show a red "Escalated" badge to staff and student. The Dean can acknowledge and add a directive (also logged as a ticket event).
 
 ## 8. Screens
-- /login (roll no + password, sign-up link, demo quick-login buttons), /signup
+- /login (roll no + password, "Accounts are given by the college", demo quick-login buttons only with `SHOW_DEMO_LOGIN`), /signup (closed notice)
 - **Student navigation (mobile first):** four tabs, Home `/`, Complaints `/tickets`, Mess `/hostel/mess`, Lost & Found `/lost-found` (bottom bar on mobile, top pill on laptop). The header also has a Notices button (`/hostel/notices`, unread badge). There is no Hostel or Safety tab and no tab bar inside the Hostel pages. Student screens use `StudentFrame` → `StudentShell` and have a plain background (no grid or glow).
 - / (student home), top to bottom on phones: "Hi <first name>" (no paragraph); urgent notices as a compact strip (title opens the notice; हिन्दी; Got it), only while one is unacknowledged, with a "View all notices" link; the hostel drawing (§9); compact current/next meal card (→ full menu); **My open complaints** (3 latest, progress windows, "View all", friendly empty state; confidential reports show as "Confidential report", never their title); a link to Sports equipment; large **Report a problem** button (→ `/report`) at the bottom, the only report link on home. Laptops (`lg`): the alert stays full width, then two columns (drawing, meal, sports | open complaints), then the Report button under both. The Complaints tab has a Report button at its top. Notices are reached from the header button.
 - /report (students): the one entry point, two choices, **Hostel problem** (→ `/hostel`) and **Safety (confidential)** (→ `/safety`, emergency numbers at the top). Gym and court problems are hostel problems; `/hostel` also links to sports equipment borrowing.
@@ -175,7 +175,7 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - The logged-in "Track by ticket number" keeps working (it also never shows security tickets).
 
 ## 15. Email notifications (nodemailer)
-- **Addresses:** `profiles.email` is the contact address (login stays `<rollno>@campusconnect.app`). It must end with `@<COLLEGE_EMAIL_DOMAIN>` (default `zenithschool.ai`, case-insensitive, rules in `src/config/email.ts`; the client forms get the domain as a prop). Students enter it at sign-up (pre-filled `<rollno>@zenithschool.ai`, editable; error "Please use your college email (@zenithschool.ai)"); every user can change it on `/profile` (user menu → Profile). Emails are unique. Users without an email are simply not emailed.
+- **Addresses:** `profiles.email` is the contact address (login stays `<rollno>@campusconnect.app`). It must end with `@<COLLEGE_EMAIL_DOMAIN>` (default `zenithschool.ai`, case-insensitive, rules in `src/config/email.ts`; the client forms get the domain as a prop). Every user can change it (error "Please use your college email (@zenithschool.ai)") on `/profile` (user menu → Profile). Emails are unique. Users without an email are simply not emailed.
 - **Sending:** `src/lib/email/` — `send.ts` (SMTP transport from env, `inBackground()` = Next.js `after()`, `deliver()` logs every attempt to `email_log`), `templates.ts` (navy/white HTML + plain text), `notify.ts` (who gets what). Missing `SMTP_HOST` = skipped silently. Failures are logged (`email_log.status = 'failed'` + error) and never affect the user's action. Gmail SMTP (App password) or Mailpit (`localhost:1025`, no auth).
 - **Demo redirect:** if `DEMO_NOTIFY_EMAIL` is set, mail for seeded demo accounts (`isDemoEmail`) goes there with "[Demo: originally to x@zenithschool.ai]" on top; real users get mail at their own address. `npm run seed` gives every demo account an address (students `<rollno>@`, staff name-based like `ramesh@`, `dr.iyer@`, `prof.das@`).
 - **Emails:** ticket created → reporter; Assigned / In Progress / Resolved (staff note + "Please confirm it's fixed") → reporter + all followers ("Me too" and merged); Merged into CC-xxxx → duplicate's reporter + followers; assignment → assigned staff; escalation → Dean with AI brief + recommended action (sent once, after the brief is written; `escalations.emailed_at`).
@@ -189,7 +189,7 @@ Emergency panel (always on the Safety report page; red when `is_emergency`): Cam
 - **Photo:** allow = the issue/place; privacy = identifiable faces → "This photo shows people. Please retake it without faces."; block = explicit/gory/offensive/memes/unrelated. Rejected photos are removed from the form and **deleted from storage** by `/api/ai/analyze` (and their `photo_analysis` dropped); the student can retake or continue without. If Gemini's own safety filter refuses a request that has a photo, the photo is dropped and treated as blocked and the text is analysed alone (the only extra call, failure path only). **Safety module:** a photo with people is allowed as evidence (`ai_meta.photo_has_people`), and the photo URL/analysis is removed server-side (`redactPhoto` in `staff-queries.ts`) for everyone except `arc` and `dean`.
 - **Failures:** if the AI is unavailable (or the photo can't be read for checking) the complaint is still allowed, `ai_meta.moderation = "unchecked"` and staff see a grey "Not moderated" badge (cards, list, drawer); checked tickets store `"passed"`.
 - **Log + flag:** `moderation_log` (user_id, roll_no, module, kind, level, reason — never the complaint text) records every rephrase/privacy/block. 3+ `block` rows in 24h list the roll number with the count on the warden's Ticket Board (`ModerationFlags`). No automatic bans.
-- **Limit:** moderation runs in the report flow (browser → `/api/ai/analyze`); `createTicket` trusts the result, like the rest of the flow.
+- **Server check:** `createTicket` never trusts the browser for moderation, priority, summary or photo analysis. `/api/ai/analyze` returns a signed token (`lib/tickets/seal.ts`); `lib/tickets/verify.ts` reuses that result only if the user, text, reply and photo still match, otherwise it runs the analysis again (AI down = "Not moderated", priority from the routing guide + hazard words). Duplicate flags need the signed token from `/api/ai/duplicates`. Students have no direct insert rights on `tickets`, `ticket_events` or `ticket_followers` (`supabase/lock-direct-writes.sql`).
 - **Schema:** adds `moderation_log` (RLS: warden reads).
 
 ## 17. Theme (light / dark / system)

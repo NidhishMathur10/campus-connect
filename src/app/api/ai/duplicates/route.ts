@@ -3,6 +3,7 @@ import { z } from "zod";
 import { DuplicateRequestSchema, type DuplicateResponse } from "@/lib/ai/complaint";
 import { findDuplicates } from "@/lib/ai/duplicates";
 import { getCurrentProfile } from "@/lib/auth";
+import { seal } from "@/lib/tickets/seal";
 
 /** POST /api/ai/duplicates — CLAUDE.md §6.4: "may already be reported as CC-xxxx?" */
 export async function POST(request: Request) {
@@ -17,6 +18,10 @@ export async function POST(request: Request) {
   try {
     const result = await findDuplicates(parsed.data, userId);
     if (!result.ok) console.error("[api/ai/duplicates]", result.error);
+    if (result.ok && result.match) {
+      const { id, similarity, reason } = result.match;
+      result.match.token = seal("duplicate", { uid: userId, id, similarity, reason });
+    }
     return reply(result);
   } catch (err) {
     console.error("[api/ai/duplicates]", err);
