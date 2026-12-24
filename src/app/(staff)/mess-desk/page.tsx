@@ -5,6 +5,7 @@ import { CheckCircle2, ClipboardX, Star, Ticket, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { PriorityBadge, StatusBadge } from "@/components/common/badges";
 import { PageHeader } from "@/components/common/page-header";
+import { InstallApp, PushToggle } from "@/components/push/push-controls";
 import { FoodAlertPanel } from "@/components/mess-food/food-alert-panel";
 import { FoodHistory } from "@/components/mess-food/food-history";
 import { loadFoodHistory, loadOpenAlerts, sweepFoodAlerts } from "@/lib/mess-food/core";
@@ -124,7 +125,7 @@ export default async function MessDeskPage() {
                   <div>
                     <h3 className="text-lg font-extrabold text-text">{t(MEAL_LABELS[m.meal])}</h3>
                     <p className="text-sm text-text-muted">{items.length ? t("{d} of {n} checked", { d: items.filter((i) => i.record).length, n: items.length }) : t("Nothing to check")}</p>
-                    {m.ticketNo && <Link href={`/jobs/${m.ticketNo}`} className="text-sm font-bold text-accent-text hover:underline">{t("Ticket")} {m.ticketNo}</Link>}
+                    {m.ticketNo && <Link href={`/staff?t=${m.ticketNo}`} className="text-sm font-bold text-accent-text hover:underline">{t("Ticket")} {m.ticketNo}</Link>}
                   </div>
                   <MealMarkStamp mark={m.mark} />
                 </div>
@@ -142,7 +143,7 @@ export default async function MessDeskPage() {
           ) : (
             <div className="divide-y divide-border">
               {tickets.map((x) => (
-                <Link key={x.id} href={`/jobs/${x.ticket_no}`} className="block space-y-1.5 px-4 py-3 hover:bg-surface-2">
+                <Link key={x.id} href={`/staff?t=${x.ticket_no}`} className="block space-y-1.5 px-4 py-3 hover:bg-surface-2">
                   <span className="block text-sm font-bold text-text">{messText(lang, x.title)}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
                     {x.ticket_no}
@@ -191,6 +192,11 @@ export default async function MessDeskPage() {
             </Link>
           </div>
         </Panel>
+      </div>
+
+      <div className="mt-5 space-y-3">
+        <PushToggle audience="staff" lang={lang} />
+        <InstallApp lang={lang} />
       </div>
     </div>
   );

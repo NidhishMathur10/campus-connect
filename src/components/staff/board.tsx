@@ -44,6 +44,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { BUILDINGS } from "@/config/locations";
+import { isMessInCharge } from "@/config/mess-checks";
 import {
   
   DEPARTMENTS,
@@ -77,6 +78,8 @@ import { AssigneeAvatar, BoardCard, TicketFlags } from "./board-card";
 import { useMoveFlow } from "./move-dialog";
 import { Age, SlaCountdown, useNow } from "./time-bits";
 import { TicketDrawer } from "./ticket-drawer";
+import { QuickJobActions } from "./quick-job-actions";
+import { messText } from "@/lib/i18n/staff";
 
 const ALL_CATEGORIES = [...new Set<string>([...HOSTEL_CATEGORIES, ...SECURITY_CATEGORIES])];
 const PRIORITY_RANK: Record<string, number> = { Urgent: 0, High: 1, Medium: 2, Low: 3 };
@@ -419,6 +422,12 @@ export function StaffBoard({
   const lang = useLang();
   const [view, setView] = useState<"board" | "list">("board");
   const [selected, setSelected] = useState<string | null>(selectedTicketNo);
+  // A notification tapped while the board is already open only changes the address: open that ticket.
+  const [linked, setLinked] = useState(selectedTicketNo);
+  if (linked !== selectedTicketNo) {
+    setLinked(selectedTicketNo);
+    setSelected(selectedTicketNo);
+  }
   const [activeId, setActiveId] = useState<string | null>(null);
   const justDragged = useRef(false);
 
@@ -429,7 +438,7 @@ export function StaffBoard({
 
   const live = useLiveTickets({
     onTicketInsert: useCallback((t: Ticket) => {
-      toast.info(translate(lang, "New ticket {t} in {c}", { t: t.ticket_no, c: translate(lang, t.category) }), { description: t.title });
+      toast.info(translate(lang, "New ticket {t} in {c}", { t: t.ticket_no, c: translate(lang, t.category) }), { description: messText(lang, t.title) });
     }, [lang]),
   });
 
@@ -659,6 +668,9 @@ export function StaffBoard({
               <div key={t.id} className="space-y-1">
                 <StatusBadge status={t.status} className="text-[11px]" />
                 {cardFor(t)}
+                {isMessInCharge(viewer.role, viewer.department) && canManageTicket(viewer, t) && (
+                  <QuickJobActions ticket={t} followers={t.follower_count} />
+                )}
               </div>
             ))}
           </div>
@@ -675,6 +687,7 @@ export function StaffBoard({
         onChanged={() => router.refresh()}
         onOpenTicket={openTicket}
         onRequestMove={requestMove}
+        quickActions={isMessInCharge(viewer.role, viewer.department)}
       />
 
       {moveDialog}

@@ -9,6 +9,7 @@ import { EmailForm } from "@/components/profile/email-form";
 import { WhatsappForm } from "@/components/profile/whatsapp-form";
 import { InstallApp, PushToggle } from "@/components/push/push-controls";
 import { collegeEmailDomain } from "@/config/email";
+import { isMessInCharge } from "@/config/mess-checks";
 import { ROLE_LABELS } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
 
@@ -27,14 +28,15 @@ export default async function ProfilePage() {
   ];
 
   const worker = profile.role === "staff" || profile.role === "security_officer";
+  const inCharge = isMessInCharge(profile.role, profile.department);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader eyebrow={<T k="Account" />} title={<T k="Profile" />} description={<T k="Your details and where we send ticket updates." />} />
 
       {worker && (
-        <Link href="/jobs" className="flex h-14 items-center justify-center gap-2 rounded-lg border border-border bg-surface text-lg font-bold text-text lg:hidden">
-          <ArrowLeft className="size-5" /> <T k="My Jobs" />
+        <Link href={inCharge ? "/staff" : "/jobs"} className="flex h-14 items-center justify-center gap-2 rounded-lg border border-border bg-surface text-lg font-bold text-text lg:hidden">
+          <ArrowLeft className="size-5" /> <T k={inCharge ? "Tickets" : "My Jobs"} />
         </Link>
       )}
 

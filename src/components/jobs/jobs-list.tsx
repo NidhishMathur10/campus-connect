@@ -73,7 +73,7 @@ function Fold({ label, jobs, open, actions }: { label: string; jobs: JobTicket[]
 
 const BIG_LINK = "flex h-14 items-center justify-center gap-2 rounded-2xl border border-border bg-surface text-lg font-bold text-text hover:bg-surface-2";
 
-export function JobsList({ data, user, userId, tabs }: { data: JobsData; user: ShellUser; userId: string; tabs?: React.ReactNode }) {
+export function JobsList({ data, user, userId }: { data: JobsData; user: ShellUser; userId: string }) {
   const { t, lang, now, applyPatch, onServerData, requestHindi } = useJobs();
 
   // Fresh data from the server: forget the local "just did this" patches that have been saved.
@@ -99,7 +99,6 @@ export function JobsList({ data, user, userId, tabs }: { data: JobsData; user: S
   return (
     <>
       <JobsHeader user={user} userId={userId} />
-      {tabs}
 
       <div className="mb-3 flex items-center justify-between gap-3">
         <h1 className="text-3xl font-extrabold tracking-tight text-text">{t.today} · {today.length}</h1>

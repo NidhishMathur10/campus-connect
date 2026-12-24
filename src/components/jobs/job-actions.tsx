@@ -15,7 +15,7 @@ import { useJobs } from "./jobs-provider";
 const BIG = "h-16 rounded-2xl text-lg font-bold min-w-0 gap-1 px-1.5 whitespace-normal leading-tight";
 
 /** Start / Done / Need help for one job. Each tap shows a friendly message with a 5-second Undo. */
-export function JobActions({ job }: { job: JobTicket }) {
+export function JobActions({ job, onAction }: { job: JobTicket; onAction?: () => void }) {
   const { t, schedule } = useJobs();
   const [doneOpen, setDoneOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -29,6 +29,7 @@ export function JobActions({ job }: { job: JobTicket }) {
       message: paused ? t.savedResume : t.savedStart,
       run: () => startJob(job.id),
     });
+    onAction?.();
   }
 
   function finish(note: string, photoPath: string | null) {
@@ -39,6 +40,7 @@ export function JobActions({ job }: { job: JobTicket }) {
       message: t.savedDone,
       run: () => completeJob(job.id, { note, photoPath }),
     });
+    onAction?.();
   }
 
   function help(kind: HelpKind) {
@@ -51,6 +53,7 @@ export function JobActions({ job }: { job: JobTicket }) {
           : {};
     const message = { parts: t.savedParts, person: t.savedPerson, access: t.savedAccess, not_mine: t.savedNotMine }[kind];
     schedule({ ticket: job, patch, message, run: () => needHelp(job.id, kind) });
+    onAction?.();
   }
 
   return (

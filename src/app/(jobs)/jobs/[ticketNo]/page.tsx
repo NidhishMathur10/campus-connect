@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { JobDetailView } from "@/components/jobs/job-detail";
+import { isMessInCharge } from "@/config/mess-checks";
 import { ROLE_LABELS } from "@/config/roles";
 import { requireProfile } from "@/lib/auth";
 import { normaliseTicketNo } from "@/lib/format";
@@ -17,6 +18,8 @@ export default async function JobPage({ params }: { params: Promise<{ ticketNo: 
   const profile = await requireProfile(["staff", "security_officer"]);
   const ticketNo = normaliseTicketNo((await params).ticketNo);
   if (!ticketNo) notFound();
+  // Job links (phone alerts, old bookmarks) open on the board for the mess in-charge.
+  if (isMessInCharge(profile.role, profile.department)) redirect(`/staff?t=${ticketNo}`);
 
   const viewer = { id: profile.id, role: profile.role, department: profile.department };
   const detail = await getStaffTicketDetail(ticketNo, viewer);

@@ -64,7 +64,7 @@ export function JobDetailView({
     <>
       <JobsHeader user={user} userId={userId} />
 
-      <Link href="/jobs?view=jobs" className="mb-4 inline-flex h-11 items-center gap-1.5 text-base font-bold text-text-muted hover:text-text">
+      <Link href="/jobs" className="mb-4 inline-flex h-11 items-center gap-1.5 text-base font-bold text-text-muted hover:text-text">
         <ArrowLeft className="size-5" /> {t.back}
       </Link>
 

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { Bell, BellOff, PackageSearch, Ticket, Megaphone, Dumbbell } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useLang, useT } from "@/components/i18n/lang";
+import { messText } from "@/lib/i18n/staff";
 import { createClient } from "@/lib/supabase/client";
 import { timeAgo } from "@/lib/format";
 import type { AppNotification } from "@/lib/types";
@@ -179,8 +180,8 @@ function BellInner({ userId, align = "end", className, badgeClassName }: BellPro
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className={cn("block text-sm", n.read_at ? "font-medium text-text" : "font-bold text-text")}>{n.title}</span>
-                    {n.body && <span className="block truncate text-xs text-text-muted">{n.body}</span>}
+                    <span className={cn("block text-sm", n.read_at ? "font-medium text-text" : "font-bold text-text")}>{messText(lang, n.title)}</span>
+                    {n.body && <span className="block truncate text-xs text-text-muted">{messText(lang, n.body)}</span>}
                     <span className="block text-[11px] text-text-muted">{timeAgo(n.created_at, undefined, lang)}</span>
                   </span>
                   {!n.read_at && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent-blue" />}
@@ -189,9 +190,10 @@ function BellInner({ userId, align = "end", className, badgeClassName }: BellPro
               return (
                 <li key={n.id}>
                   {n.link ? (
-                    <Link href={n.link} className="flex gap-3 rounded-xl p-2 hover:bg-surface-accent">
-                      {inner}
-                    </Link>
+                    // A menu item, so tapping it also closes the menu (it used to stay over the new screen).
+                    <DropdownMenuItem asChild className="items-start gap-3 rounded-xl p-2">
+                      <Link href={n.link}>{inner}</Link>
+                    </DropdownMenuItem>
                   ) : (
                     <div className="flex gap-3 rounded-xl p-2">{inner}</div>
                   )}

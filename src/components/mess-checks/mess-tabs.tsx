@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { BarChart3, ClipboardCheck, House, Pencil, Wrench } from "lucide-react";
+import { BarChart3, ClipboardCheck, House, Pencil, Ticket } from "lucide-react";
 import { T } from "@/components/i18n/lang";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { id: "overview", label: "Overview", href: "/mess-desk", icon: House },
-  { id: "jobs", label: "Jobs", href: "/jobs?view=jobs", icon: Wrench },
+  { id: "tickets", label: "Tickets", href: "/staff", icon: Ticket },
   { id: "menu", label: "Menu", href: "/mess-menu", icon: Pencil },
   { id: "checks", label: "Checks", href: "/mess-checks", icon: ClipboardCheck },
   { id: "ratings", label: "Ratings", href: "/mess-menu?tab=ratings", icon: BarChart3 },

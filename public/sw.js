@@ -34,11 +34,13 @@ self.addEventListener("notificationclick", (event) => {
       for (const client of windows) {
         if (new URL(client.url).origin !== self.location.origin) continue;
         try {
-          if ("navigate" in client) await client.navigate(target);
+          // Focus first: the tap's permission to bring the app forward runs out while a page loads.
+          await client.focus();
+          await client.navigate(target);
+          return;
         } catch {
-          /* navigation can be refused; focusing is still useful */
+          break; // this window can't be moved (e.g. not controlled yet): open a new one instead
         }
-        return client.focus();
       }
       return self.clients.openWindow(target);
     })(),

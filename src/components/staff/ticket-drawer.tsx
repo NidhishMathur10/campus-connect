@@ -65,6 +65,7 @@ import type { FieldMeta, Ticket } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { assigneeOptions, mapIds, type MoveRequest } from "./move-dialog";
 import { SlaCountdown, useNow } from "./time-bits";
+import { QuickJobActions } from "./quick-job-actions";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -227,7 +228,9 @@ function ActionsPanel({
   run,
   busy,
   onRequestMove,
+  hideMoves,
 }: {
+  hideMoves?: boolean;
   detail: StaffTicketDetail;
   viewer: Viewer;
   staff: StaffMember[];
@@ -327,6 +330,7 @@ function ActionsPanel({
                 disabled={busy === "assign"}
               />
             </div>
+            {!hideMoves && (
             <div className="space-y-1.5">
               <Label>{tr("Move status")}</Label>
               <div className="flex flex-wrap gap-1.5">
@@ -338,6 +342,7 @@ function ActionsPanel({
                 ))}
               </div>
             </div>
+            )}
           </div>
 
           {ticket.sla_paused_at && (
@@ -592,7 +597,10 @@ export function TicketDrawer({
   onChanged,
   onOpenTicket,
   onRequestMove,
+  quickActions,
 }: {
+  /** Mess In-charge: big Start / Done / Need help instead of "Move status". */
+  quickActions?: boolean;
   open: boolean;
   /** Null while loading. */
   detail: StaffTicketDetail | null;
@@ -642,6 +650,7 @@ export function TicketDrawer({
             busy={busy}
             onOpenTicket={onOpenTicket}
             onRequestMove={onRequestMove}
+            onQuickAction={quickActions ? onClose : undefined}
           />
         ) : (
           <div className="space-y-4 p-6">
@@ -668,7 +677,9 @@ function DrawerBody({
   busy,
   onOpenTicket,
   onRequestMove,
+  onQuickAction,
 }: {
+  onQuickAction?: () => void;
   detail: StaffTicketDetail;
   viewer: Viewer;
   staff: StaffMember[];
@@ -740,7 +751,8 @@ function DrawerBody({
         </button>
       )}
 
-      {canManage && <ActionsPanel detail={detail} viewer={viewer} staff={staff} run={run} busy={busy} onRequestMove={onRequestMove} />}
+      {canManage && onQuickAction && <QuickJobActions ticket={ticket} followers={followerCount} onAction={onQuickAction} />}
+      {canManage && <ActionsPanel detail={detail} viewer={viewer} staff={staff} run={run} busy={busy} onRequestMove={onRequestMove} hideMoves={!!onQuickAction && ticket.status !== "Resolved"} />}
       <EscalationPanel detail={detail} viewer={viewer} run={run} busy={busy} />
 
       <Section title="AI analysis" icon={Sparkles}>
